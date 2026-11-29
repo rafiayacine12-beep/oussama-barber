@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Fiche client · Réservation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F7F5F2;color:#17140F;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:20px 16px 60px}h1{font-size:26px;margin:8px 0 4px}h2{font-size:18px;margin:28px 0 8px}
+p.s{margin:0 0 12px;color:#6b645a}.c{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+label.k{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eee;cursor:pointer}label.k:last-child{border:0}
+label.k input{width:22px;height:22px;margin-top:2px;flex:none}label.k.on span{text-decoration:line-through;opacity:.5}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}label.f small{font-weight:400;color:#8a8378}
+input.t{width:100%;padding:12px;border:1px solid #d9d3c9;border-radius:12px;font:inherit;background:#fff}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.r3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.svc{background:#faf8f5;border:1px solid #e8e2d8;border-radius:12px;padding:10px;margin-bottom:8px;position:relative}
+button{font:inherit;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
+.go{background:#E2570A;color:#fff;width:100%;margin-top:18px;padding:15px}.mini{background:#eee;color:#17140F;font-size:14px;padding:8px 14px}
+.rm{position:absolute;right:8px;top:8px;background:none;color:#b00;padding:2px 6px;font-size:13px}
+.err{color:#b00020;font-size:14px;margin-top:8px}.ok{background:#E8F7EE;border:1px solid #9ad7b0;border-radius:12px;padding:12px;margin-top:14px;font-size:14px}
+textarea{width:100%;height:90px;margin-top:8px;border:1px solid #d9d3c9;border-radius:12px;padding:10px;font:12px monospace}
+</style></head><body><div class="w">
+<h1>Fiche dyal s-salon 💈</h1>
+<p class="s">Kmml had l-fiche (5 dqayq). Mn be3d ghadi t-seft l-jawab l l-mo3allem w houwa kaykml l-installation.</p>
+
+<h2>1 · Chno khassek t7ddr</h2>
+<div class="c" id="todo">
+<label class="k"><input type="checkbox"><span>Gmail dyal s-salon (compte jdid wla li kat-khdem bih). L-email w l-password <b>ghir nta li t-3tihom l l-mo3allem</b>, mashi f had l-fiche.</span></label>
+<label class="k"><input type="checkbox"><span>Téléphone 9rib lik, bach l-code d 2-étapes ykteb lik.</span></label>
+<label class="k"><input type="checkbox"><span>Logo dyal s-salon (ila 3ndek) w 5-6 photos mzyanin dyal s-salon w l-9ess.</span></label>
+<label class="k"><input type="checkbox"><span>L-lista dyal les services w l-prix.</span></label>
+<label class="k"><input type="checkbox"><span>Smiyat l-coiffeurs.</span></label>
+<label class="k"><input type="checkbox"><span>Code admin dyalek: 4 arqam (ma t3tihch l-chi wa7ed).</span></label>
+</div>
+
+<h2>2 · L-ma3loumat dyal s-salon</h2>
+<div class="c">
+<label class="f" for="salon">Smiyt s-salon</label><input class="t" id="salon" placeholder="Ex: Barber Star">
+<div class="r"><div><label class="f" for="ville">Ville</label><input class="t" id="ville" placeholder="Salé"></div><div><label class="f" for="adresse">Adresse</label><input class="t" id="adresse" placeholder="Tabriquet"></div></div>
+<div class="r"><div><label class="f" for="wa">WhatsApp</label><input class="t" id="wa" type="tel" placeholder="06 12 34 56 78"></div><div><label class="f" for="tel">Téléphone <small>(ila mkhtalef)</small></label><input class="t" id="tel" type="tel"></div></div>
+<div class="r"><div><label class="f" for="instagram">Instagram <small>(ikhtiyari)</small></label><input class="t" id="instagram" placeholder="lien"></div><div><label class="f" for="facebook">Facebook <small>(ikhtiyari)</small></label><input class="t" id="facebook" placeholder="lien"></div></div>
+<label class="f" for="maps">Lien Google Maps <small>(ikhtiyari)</small></label><input class="t" id="maps">
+<div class="r"><div><label class="f" for="de">7ell mn</label><input class="t" id="de" type="time" value="10:00"></div><div><label class="f" for="a">Sedd 3la</label><input class="t" id="a" type="time" value="21:00"></div></div>
+<label class="f" for="team">Coiffeurs <small>(smiyat mfrqin b virgule)</small></label><input class="t" id="team" placeholder="Amine, Imad">
+<label class="f">Services <small>(smiya + prix + dqayq)</small></label><div id="svcs"></div>
+<button class="mini" id="add" type="button">+ Zid service</button>
+<div class="r"><div><label class="f" for="pin">Code admin (4 arqam)</label><input class="t" id="pin" inputmode="numeric" maxlength="8" placeholder="Ex: 4821"></div><div><label class="f" for="email">Email notifications <small>(ikhtiyari)</small></label><input class="t" id="email" type="email"></div></div>
+</div>
+<div class="err" id="err"></div>
+<button class="go" id="go" type="button">Sift l-jawab l l-mo3allem</button>
+<div id="res" class="ok" hidden></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),K="fiche_v1";
+let svcs=[{nom:"",prix:"",duree:"30"}];
+const FIELDS=["salon","ville","adresse","wa","tel","instagram","facebook","maps","de","a","team","pin","email"];
+try{const d=JSON.parse(localStorage.getItem(K)||"{}");FIELDS.forEach(f=>{if(d[f])$(f).value=d[f]});if(d.svcs&&d.svcs.length)svcs=d.svcs}catch(e){}
+function drawS(){$("svcs").innerHTML=svcs.map((s,i)=>`<div class="svc"><button class="rm" type="button" data-rm="${i}">Mse7</button><input class="t" data-i="${i}" data-f="nom" placeholder="Smiyt service (Ex: Coupe)" value="${(s.nom||"").replace(/"/g,"&quot;")}"><div class="r3"><input class="t" data-i="${i}" data-f="prix" inputmode="numeric" placeholder="Prix (DH)" value="${s.prix||""}"><input class="t" data-i="${i}" data-f="duree" inputmode="numeric" placeholder="Dqayq (30)" value="${s.duree||""}"></div></div>`).join("")}
+function save(){const d={svcs};FIELDS.forEach(f=>d[f]=$(f).value);try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+drawS();
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.i!==undefined)svcs[+t.dataset.i][t.dataset.f]=t.value;save()});
+document.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox")t.closest("label").classList.toggle("on",t.checked)});
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.id==="add"){svcs.push({nom:"",prix:"",duree:"30"});drawS();save()}
+ if(t.dataset.rm!==undefined){svcs.splice(+t.dataset.rm,1);if(!svcs.length)svcs.push({nom:"",prix:"",duree:"30"});drawS();save()}});
+$("go").onclick=async()=>{
+ const miss=[];if(!$("salon").value.trim())miss.push("smiyt s-salon");if(!$("wa").value.trim())miss.push("WhatsApp");if(!$("team").value.trim())miss.push("coiffeurs");
+ if(!/^\d{4,8}$/.test($("pin").value.trim()))miss.push("code admin (4 arqam)");
+ const sv=svcs.filter(s=>(s.nom||"").trim());if(!sv.length)miss.push("service wa7ed 3la l-a9al");else if(sv.some(s=>!(+s.prix>0)))miss.push("prix dyal kol service");
+ if(miss.length){$("err").textContent="Mazal naqs: "+miss.join(" · ");return}
+ $("err").textContent="";
+ const o={};FIELDS.forEach(f=>o[f]=$(f).value.trim());o.svcs=sv.map(s=>({nom:s.nom.trim(),desc:"",prix:String(s.prix),duree:String(s.duree||30)}));
+ const bytes=new TextEncoder().encode(JSON.stringify(o));let b="";bytes.forEach(c=>b+=String.fromCharCode(c));
+ const code="FICHE1:"+btoa(b);
+ const r=$("res");r.hidden=false;r.innerHTML="Jahz ✓ Copi had l-code w seftou l l-mo3allem f WhatsApp:<textarea readonly id=cd></textarea><button class='mini' id=cp type=button style='margin-top:8px'>Copier</button>";
+ $("cd").value=code;
+ $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(code)}catch(e){$("cd").select();document.execCommand("copy")}$("cp").textContent="Tcopia ✓"};
+ try{await navigator.clipboard.writeText(code);$("cp").textContent="Tcopia ✓"}catch(e){}
+};
+</script></body></html>
