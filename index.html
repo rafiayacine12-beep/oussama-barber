@@ -826,6 +826,60 @@ html[lang=ar] .welcome h1{max-width:none}
 .homefix.show .cta{pointer-events:auto}
 @media(min-width:720px){.homefix{display:none}}
 @media (prefers-reduced-motion:reduce){.homefix{transition:none}}
+
+/* ===== motion pack ===== */
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes rise-s{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes unveil{from{opacity:0;transform:translateY(14px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,22px) scale(1.18)}}
+@keyframes sheen{0%,60%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes popc{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes tick{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes rip{from{transform:scale(0);opacity:.45}to{transform:scale(1);opacity:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* home entrance (staggered) */
+.home .hbar{animation:rise .6s var(--e) both}
+.home .welcome h1{animation:unveil .8s var(--e) .1s both}
+.home .welcome p{animation:rise .7s var(--e) .22s both}
+.home .chips{animation:rise .7s var(--e) .3s both}
+.home .next{animation:rise-s .8s var(--e) .4s both}
+.home .trust li{animation:rise .6s var(--e) both}
+.home .trust li:nth-child(1){animation-delay:.6s}.home .trust li:nth-child(2){animation-delay:.68s}.home .trust li:nth-child(3){animation-delay:.76s}
+.home .quick a{animation:rise-s .6s var(--e) both}
+.home .quick a:nth-child(1){animation-delay:.7s}.home .quick a:nth-child(2){animation-delay:.78s}.home .quick a:nth-child(3){animation-delay:.86s}
+.next::after{animation:blob 9s ease-in-out infinite}
+.next .cta{position:relative;overflow:hidden}
+.next .cta::after,.homefix .cta::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:sheen 4.2s ease-in-out 1.6s infinite;pointer-events:none}
+.homefix .cta{position:relative;overflow:hidden}
+.pole{animation-duration:1.6s}
+/* cards/slots arrive one by one */
+.svc-strip button,.shop-strip .pcard,.svc button,.team button,.pgrid .pcard{animation:rise-s .5s var(--e) both}
+.svc-strip button:nth-child(2),.svc button:nth-child(2),.team button:nth-child(2),.shop-strip .pcard:nth-child(2),.pgrid .pcard:nth-child(2){animation-delay:.06s}
+.svc-strip button:nth-child(3),.svc button:nth-child(3),.team button:nth-child(3),.shop-strip .pcard:nth-child(3),.pgrid .pcard:nth-child(3){animation-delay:.12s}
+.svc-strip button:nth-child(4),.svc button:nth-child(4),.team button:nth-child(4),.shop-strip .pcard:nth-child(4),.pgrid .pcard:nth-child(4){animation-delay:.18s}
+.svc-strip button:nth-child(n+5),.svc button:nth-child(n+5),.team button:nth-child(n+5),.shop-strip .pcard:nth-child(n+5),.pgrid .pcard:nth-child(n+5){animation-delay:.24s}
+.days button{animation:rise-s .45s var(--e) both}
+.days button:nth-child(5n+2){animation-delay:.04s}.days button:nth-child(5n+3){animation-delay:.08s}.days button:nth-child(5n+4){animation-delay:.12s}.days button:nth-child(5n){animation-delay:.16s}
+.times button{animation:rise-s .4s var(--e) both}
+.times button:nth-child(4n+2){animation-delay:.03s}.times button:nth-child(4n+3){animation-delay:.06s}.times button:nth-child(4n){animation-delay:.09s}
+.field,.recap{animation:rise .5s var(--e) both}
+.field:nth-child(2){animation-delay:.06s}.field:nth-child(3){animation-delay:.12s}
+.svc button[aria-pressed=true],.team button[aria-checked=true],.days button[aria-checked=true],.times button[aria-checked=true]{animation:popc .32s var(--e)}
+.svc button[aria-pressed=true] .box svg path,[aria-checked=true] .box svg path{stroke-dasharray:24;animation:tick .3s ease-out .05s both}
+.ticket{animation-timing-function:var(--e)}
+.done .ticket{animation-duration:.9s}
+/* scroll-driven (Chrome/Android, graceful fallback elsewhere) */
+@supports (animation-timeline:view()){
+  .home .block,.home .infocard{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+  .hero-bg{animation:hbg linear both;animation-timeline:scroll(root);animation-range:0 400px}
+  @keyframes hbg{to{transform:translateY(-70px);opacity:.3}}
+  .top{animation:topin linear both;animation-timeline:scroll(root);animation-range:0 60px}
+  @keyframes topin{from{box-shadow:0 0 0 rgba(11,18,32,0)}to{box-shadow:0 8px 24px -12px rgba(11,18,32,.18)}}
+}
+/* button ripple */
+.cta,.btn,.seeall{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rip .6s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.rip{display:none}}
 </style>
 </head>
 <body>
@@ -2525,6 +2579,22 @@ loadConfig();
     fix.setAttribute('aria-hidden',show?'false':'true');
     btn.tabIndex=show?0:-1;
   },{threshold:0}).observe(box);
+})();
+</script>
+<script>
+/* micro-interactions: ripple + haptics (Android) */
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var buzz=function(ms){try{if(!rm&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target.closest&&e.target.closest('.cta,.btn,.seeall');
+    if(t&&!t.disabled&&!rm){
+      var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.6,sp=document.createElement('span');
+      sp.className='rip';sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+      t.appendChild(sp);setTimeout(function(){sp.remove()},650);
+    }
+    if(e.target.closest&&e.target.closest('.cta,.btn,.svc button,.team button,.days button,.times button,.quick a,.padd,[data-go]'))buzz(8);
+  },{passive:true});
 })();
 </script>
 </body>
