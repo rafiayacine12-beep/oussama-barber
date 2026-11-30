@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script>
 /* =====================================================================
@@ -104,13 +104,13 @@ Object.assign(CONFIG, window.SITE_CONFIG || {});
 </script>
 <style>
 :root{
-  --bg:#FFFFFF; --s1:#F6F5F3; --s2:#EEECE8; --line:#E4E1DB; --ink:#17140F; --ink2:#3B362E; --mute:#716B62;
-  --or:#E2560A; --or2:#C34807; --orsoft:#FFF1E7; --orline:#F6C9AA;
+  --bg:#FFFFFF; --s1:#F4F6FB; --s2:#E9EDF6; --line:#E3E8F2; --ink:#0B1220; --ink2:#334155; --mute:#64748B;
+  --or:#3B5BFF; --or2:#2744D8; --orsoft:#EEF2FF; --orline:#C9D4FF;
   --ok:#14874C; --oksoft:#E6F5EC; --red:#C8322A; --redsoft:#FCEBEA; --wa:#25D366;
-  --display:"Big Shoulders Display", Impact, sans-serif;
-  --body:"Instrument Sans", system-ui, sans-serif;
-  --r-s:12px; --r-m:16px; --r-l:22px;
-  --shadow:0 1px 2px rgba(23,20,15,.04),0 6px 20px rgba(23,20,15,.06);
+  --display:"Plus Jakarta Sans",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,sans-serif;
+  --r-s:14px; --r-m:18px; --r-l:28px;
+  --shadow:0 1px 2px rgba(11,18,32,.04),0 10px 30px rgba(11,18,32,.07);
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -188,9 +188,9 @@ h2{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;lette
 .chip.status.closed i{background:var(--red);box-shadow:0 0 0 3px var(--redsoft)}
 .chip.status b{font-weight:700}
 
-.next{margin-top:22px;background:var(--or);color:#fff;border-radius:var(--r-l);padding:20px;box-shadow:0 14px 34px rgba(226,86,10,.28);position:relative;overflow:hidden}
+.next{margin-top:22px;background:var(--or);color:#fff;border-radius:var(--r-l);padding:20px;box-shadow:0 14px 34px rgba(59,91,255,.28);position:relative;overflow:hidden}
 .next::after{content:"";position:absolute;top:-30px;inset-inline-end:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
-.next .k{font-size:13px;color:#FFE3D1;display:flex;align-items:center;gap:8px;position:relative}
+.next .k{font-size:13px;color:#DCE4FF;display:flex;align-items:center;gap:8px;position:relative}
 .next .dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:0 0 8px;animation:ping 2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 .next .v{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.05;margin:6px 0 16px;position:relative}
@@ -323,7 +323,7 @@ html[lang=ar] .how h3{font-family:"Noto Kufi Arabic",sans-serif;letter-spacing:0
 .days button{padding:12px 0 10px;border-radius:var(--r-m);background:var(--bg);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:86px;justify-content:center}
 .days button:hover:not(:disabled){border-color:#CFCAC1}
 .days button[aria-checked=true]{background:var(--or);border-color:var(--or);color:#fff}
-.days button[aria-checked=true] .w,.days button[aria-checked=true] .m{color:#FFE3D1}
+.days button[aria-checked=true] .w,.days button[aria-checked=true] .m{color:#DCE4FF}
 .days button:disabled{background:var(--s1);border-color:transparent;color:#B9B4AB;cursor:not-allowed}
 .days button:disabled .w,.days button:disabled .m{color:#C6C1B8}
 .days .w{font-size:12px;color:var(--mute);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
@@ -607,7 +607,7 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 @media (prefers-reduced-motion:reduce){.prn-ic::before{animation:none}.prn[data-stage=printing] .prn-feed{animation:none}.prn-leds i{animation:none!important}}
 .ticket .tp{padding:20px 22px 18px;text-align:center;background:var(--or);color:#fff;border-radius:16px 16px 0 0}
 .ticket .brand{font-family:var(--display);font-weight:900;font-size:26px;letter-spacing:.06em;text-transform:uppercase}
-.ticket .addr{font-size:12px;color:#FFE3D1}
+.ticket .addr{font-size:12px;color:#DCE4FF}
 .ticket .when{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;margin:14px 0 4px}
 .ticket .day{font-weight:700;font-size:16px}
 .ticket .tear{position:relative;height:0;border-top:2px dashed var(--line);margin:0 18px}
@@ -725,7 +725,7 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 html[dir=rtl] .manage .backlink svg{transform:scaleX(-1)}
 
 /* ---------- arabic ---------- */
-html[lang=ar] body{font-family:"Noto Kufi Arabic","Instrument Sans",sans-serif;line-height:1.7}
+html[lang=ar] body{font-family:"Noto Kufi Arabic","Plus Jakarta Sans",sans-serif;line-height:1.7}
 html[lang=ar] .welcome h1{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;font-size:34px;line-height:1.3}
 html[lang=ar] h2,html[lang=ar] .block h3,html[lang=ar] .ticket .day,html[lang=ar] .next .v{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;letter-spacing:0}
 html[lang=ar] h2{font-size:30px;line-height:1.35}
@@ -746,6 +746,37 @@ html[lang=ar] .block h3{font-size:21px}
 .hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.62) 55%,var(--bg) 100%)}
 @keyframes heroKb{from{transform:scale(1.05) translate(0,0)}to{transform:scale(1.18) translate(-2%,-2%)}}
 @media (prefers-reduced-motion:reduce){.hero-bg i.on{transform:scale(1.05)}}
+
+/* ===== theme v2 : clair moderne ===== */
+body{background:#fff;letter-spacing:-.005em}
+h1,h2,h3,.sign,.mini,.next .v,.svc .meta b,.svc-strip .pr b,.days .n{font-family:var(--display);letter-spacing:-.025em}
+h2{font-size:32px;line-height:1.1;font-weight:800}
+.welcome h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.block h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sign{font-size:24px;line-height:.95;font-weight:800;letter-spacing:-.02em;text-transform:none}
+.sign small{font-size:.5em;letter-spacing:.28em;text-transform:uppercase;font-weight:700}
+.mini{letter-spacing:-.01em;text-transform:none;font-weight:800}
+.pole{width:8px;height:38px;border-radius:6px;box-shadow:0 0 0 1.5px var(--ink)}
+.top{background:rgba(255,255,255,.82);border-bottom:1px solid var(--line)}
+.steps li{height:5px}
+.chip{background:var(--s1);border:1px solid var(--line);height:34px;font-weight:600}
+.next{background:linear-gradient(135deg,#0B1220 0%,#1B2A6B 55%,#3B5BFF 120%);box-shadow:0 20px 44px rgba(27,42,107,.28);border-radius:28px;padding:22px}
+.next::after{width:190px;height:190px;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);top:-50px}
+.next .v{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.next .cta{background:#fff;color:#0B1220}
+.next .cta:hover{background:#EEF2FF}
+.cta{font-weight:700;box-shadow:0 8px 20px rgba(59,91,255,.25)}
+.cta:disabled{box-shadow:none}
+.btn.wa{box-shadow:0 8px 20px rgba(37,211,102,.22)}
+.quick a,.svc button,.team button,.days button,.svc-strip button{border-width:1px;box-shadow:0 1px 2px rgba(11,18,32,.03)}
+.quick a:hover,.svc button:hover,.team button:hover,.svc-strip button:active{box-shadow:var(--shadow)}
+.svc button[aria-pressed=true],.team button[aria-checked=true]{box-shadow:0 0 0 3px #DCE4FF}
+.days button[aria-checked=true]{box-shadow:0 10px 22px rgba(59,91,255,.28)}
+.infocard{background:var(--s1);border:1px solid var(--line)}
+.tag{background:#0B1220}
+.foot{color:#94A3B8}
+.fullimg,.svc .ph{background:#EEF2FF}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .next .v,html[lang=ar] .sign{letter-spacing:0}
 </style>
 </head>
 <body>
@@ -2151,7 +2182,7 @@ function toastMsg(m){
 }
 function confetti(){
   const box = document.createElement("div"); box.className = "confetti";
-  const cols = [getComputedStyle(document.documentElement).getPropertyValue("--or").trim() || "#E2560A", "#17140F", "#FFD166", "#1FAF5B", "#fff"];
+  const cols = [getComputedStyle(document.documentElement).getPropertyValue("--or").trim() || "#3B5BFF", "#17140F", "#FFD166", "#1FAF5B", "#fff"];
   for (let i = 0; i < 70; i++){ const c = document.createElement("i");
     c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${(Math.random() - .5) * 160}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .4}s;${i % 5 === 4 ? "outline:1px solid #ddd;" : ""}`;
     box.appendChild(c); }
@@ -2183,8 +2214,8 @@ async function ticketPng(tk){
   try { await document.fonts.ready; } catch(e){}
   const W = 1080, H = 1500, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), css = getComputedStyle(document.documentElement);
-  const OR = css.getPropertyValue("--or").trim() || "#E2560A", OR2 = css.getPropertyValue("--or2").trim() || "#C34807", INK = "#17140F";
-  const disp = '"Big Shoulders Display", Impact, sans-serif', body = lang === "ar" ? '"Noto Kufi Arabic", sans-serif' : '"Instrument Sans", system-ui, sans-serif';
+  const OR = css.getPropertyValue("--or").trim() || "#3B5BFF", OR2 = css.getPropertyValue("--or2").trim() || "#2744D8", INK = "#17140F";
+  const disp = '"Plus Jakarta Sans", system-ui, sans-serif', body = lang === "ar" ? '"Noto Kufi Arabic", sans-serif' : '"Plus Jakarta Sans", system-ui, sans-serif';
   const rtl = lang === "ar"; x.direction = rtl ? "rtl" : "ltr";
   x.fillStyle = "#F6F5F3"; x.fillRect(0, 0, W, H);
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
