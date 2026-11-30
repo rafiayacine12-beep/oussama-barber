@@ -35,6 +35,8 @@ const CONFIG = {
   ville:    "Salé",
   adresse:  "Tabriquet, Salé",
   mapsUrl:  "https://maps.google.com/?q=Barber+Junior+Tabriquet+Sal%C3%A9",
+  couleur: "",                     // ex: "#1F9D55" = couleur principale dyal salon (khawi = bleu par défaut)
+  logo: "",                        // ex: "images/logo.png" = logo dyal salon (khawi = l-pole)
   instagram: "",                   // ex: "barber.junior" (bla @). Khawi = ma kayban. (katbeddel men l-admin → Salon → Infos)
   facebook: "",                    // lien dyal la page Facebook (katbeddel men l-admin → Salon → Infos)
   whatsapp: "212655778899",        // 212 + numéro bla 0
@@ -105,6 +107,28 @@ const CONFIG = {
 };
 Object.assign(CONFIG, window.SITE_CONFIG || {});
 /* ===================================================================== */
+
+/* per-salon theme: CONFIG.couleur (hex) + CONFIG.logo (image url) */
+(function(){
+  try {
+    var c = (typeof CONFIG !== "undefined" && CONFIG.couleur || "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(c)){
+      var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+      var mix = function(k, t){ return "#" + [r, g, b].map(function(v){ return ("0" + Math.round(v + (t - v) * k).toString(16)).slice(-2); }).join(""); };
+      var R = document.documentElement.style;
+      R.setProperty("--or", c); R.setProperty("--or2", mix(.22, 0)); R.setProperty("--orsoft", mix(.92, 255)); R.setProperty("--orline", mix(.7, 255));
+      R.setProperty("--grad", "linear-gradient(135deg,#0B1220 0%," + mix(.55, 0) + " 55%," + c + " 130%)");
+      var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#FFFFFF");
+    }
+    if (CONFIG.logo){
+      document.addEventListener("DOMContentLoaded", function(){
+        var p = document.querySelector(".logo .pole"); if (!p) return;
+        var im = document.createElement("img"); im.src = CONFIG.logo; im.alt = ""; im.className = "logo-img"; im.width = 42; im.height = 42;
+        p.replaceWith(im);
+      });
+    }
+  } catch(e){}
+})();
 </script>
 <style>
 :root{
@@ -702,7 +726,7 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 .card .s{font-size:14px;color:var(--mute)}
 .card .acts2{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .card .acts2 .btn{flex:1;min-height:46px;padding:12px;font-size:15px}
-.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;margin:0 -22px;padding-inline:22px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;padding-bottom:6px;scrollbar-width:none;margin:0 -22px;padding-inline:22px}
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:0 0 70%;max-width:300px;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-m);scroll-snap-align:start;background:var(--s1)}
 .wait{margin-top:14px;text-align:start}
@@ -868,6 +892,16 @@ html[lang=ar] .welcome h1{max-width:none}
 .cta,.btn,.seeall{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;background:currentColor;pointer-events:none;transform:scale(0);animation:rip .6s ease-out forwards}
 @media (prefers-reduced-motion:reduce){.rip{display:none}}
+
+.quick{grid-template-columns:repeat(2,1fr)}
+.chip.live{color:#065F46;background:#ECFDF5;border-color:#A7F3D0}
+.chip.live.full{color:#9A3412;background:#FFF7ED;border-color:#FED7AA}
+.logo-img{width:42px;height:42px;border-radius:12px;object-fit:cover;flex:0 0 42px}
+.team-strip{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;margin:0 -22px;padding:2px 22px 6px}
+.team-strip::-webkit-scrollbar{display:none}
+.team-strip>div{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.team-strip .av{box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--orline)}
+.gal img{border-radius:22px;box-shadow:0 14px 30px -18px rgba(11,18,32,.4)}
 </style>
 </head>
 <body>
@@ -898,7 +932,7 @@ html[lang=ar] .welcome h1{max-width:none}
     <div class="welcome">
       <h1 id="hello" tabindex="-1" data-t="welcomeT"></h1>
       <p data-t="welcomeS"></p>
-      <div class="chips"><span class="chip status" id="openChip"><i></i><b></b></span><span class="chip" id="where"></span></div>
+      <div class="chips"><span class="chip status" id="openChip"><i></i><b></b></span><span class="chip" id="where"></span><span class="chip live" id="liveChip" hidden></span></div>
     </div>
     <div class="demo" id="demo" data-t="demo" hidden></div>
 
@@ -910,19 +944,23 @@ html[lang=ar] .welcome h1{max-width:none}
       <button class="cta block-btn" type="button" data-go="1" data-t="cta"></button>
     </div>
 
-    <ul class="trust" aria-label="">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust1"></span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust2"></span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-t="trust3"></span></li>
-    </ul>
-
     <div id="homeCards"></div>
 
     <div class="quick" id="quick"></div>
 
     <div class="block">
-      <div class="bhead"><h3 data-t="svcT"></h3><button type="button" class="seeall" data-go="1" data-t="seeAll"></button></div>
+      <div class="bhead"><h3 data-t="svcT"></h3></div>
       <div class="svc-strip" id="svcStrip"></div>
+    </div>
+
+    <div class="block" id="teamBlock" hidden>
+      <div class="bhead"><h3 data-t="teamT"></h3></div>
+      <div class="team-strip" id="teamStrip"></div>
+    </div>
+
+    <div class="block" id="galBlock" hidden>
+      <div class="bhead"><h3 data-t="galleryT"></h3></div>
+      <div class="gal" id="gal"></div>
     </div>
 
     <div class="block" id="shopBlock" hidden>
@@ -1122,7 +1160,7 @@ const I18N = {
     stPending:"Kaytsenna l-confirmation", stConfirmed:"Mconfirmé ✅", stRefused:"Tlghat",
     errBlocked:"Ma ymkench tréservi b had n-numéro. Tsel b salon f WhatsApp.", errLimit:"3endek deja réservation jaya b had n-numéro. Lghiha 9bel ma tdir wa7da jdida.",
     welcomeT:"Mrehba bik 👋", welcomeS:"Réservi l-blassa dyalek f 30 seconde, bla ma t3ayet wla ttsenna f s-salon.",
-    openNow:"M7loul daba", closedNow:"Msdod daba", trust1:"Bla tsennay", trust2:"Confirmation f WhatsApp", trust3:"Khlas f l-mahal", seeShop:"Chouf kolchi", shopT:"Boutique", shopS:"Les produits li kanste3mlo f s-salon. Commandi w khod-hom kifma bghiti.", shopSearch:"9elleb 3la produit…", shopAll:"Kolchi", shopNone:"Ma l9ina 7ta produit.", pAdd:"Zid l panier", pAdded:"Tzad l panier ✓", pOut:"Ma b9ach", pLeft:"B9aw ghir {n}", pIn:"Kayn f stock", cart:"Panier", cartEmpty:"Panier khawi", cartEmptyS:"Zid chi produit bach tcommandi.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Kifach bghiti tkhod l-commande?", mWa:"Commande f WhatsApp", mWaS:"Kansiftou l-commande l s-salon f WhatsApp", mSalon:"Nkhod-ha mn s-salon", mSalonS:"Kanwjjdouha lik · tkhelles f s-salon", mLiv:"Livraison l d-dar", mLivS:"Tkhelles mlli twslek", infoT:"L-ma3loumat dyalek", cityL:"L-mdina", addrL:"L-adresse", addrPh:"L-7ay, z-zen9a, ra9m d-dar…", noteL:"Mola7ada (ikhtiyari)", orderB:"Confirmer la commande", freeLeft:"Zid {n} w livraison twelli gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande wslat ✅", doneWa:"Sift l-message f WhatsApp bach nconfirmiw l-commande dyalek.", doneSalon:"Ghadi nwjjdou l-commande dyalek. Tkhelles mlli tji l s-salon.", doneLiv:"Ghadi n3iyto lik bach nconfirmiw. Tkhelles mlli twslek l-commande.", sendWa:"Sift f WhatsApp", keepShop:"Kemmel tchouf l-boutique", errStock:"Chi produit ma b9ach kafi f stock — tchecki l-panier.", errAddr:"Kteb l-mdina w l-adresse.", errOrder:"Ma tsjjlatch l-commande. 3awed.", shopT1:"Produits pro", shopT2:"Khlas 3and l-istilam", shopT3:"Livraison {d}", waOrder:"Salam 👋 bghit ncommandi mn {salon}:", waTotal:"Total", waMode:"Tari9a", waName:"Smiya", waAddr:"Adresse", againT:"Nefs l-merra li fatet?", againB:"Réservi nefs l-7aja", fastB:"⚡ Khod had l-blassa", fastNote:"Khtar l-service, w ndiwk nichan l {when}.", fastMiss:"Had l-wa9t ma b9ach khawi l had service — khtar wa9t akhor.", reschB:"Beddel l-wa9t", reschNote:"Katbeddel réservation #{id}. L-9dima katlgha wa7dha mlli tconfirmi.", reschOk:"Tbeddel l-wa9t ✓", reschFail:"Ma qdernach nbeddlo l-wa9t. B9at réservation l-9dima.", reschLost:"Ma qdernach nbeddlo l-wa9t. Tsel bina f WhatsApp.", instT:"Zid {salon} l téléphone dyalek", instS:"L-merra l-jaya treservi b brek wa7da, b7al application.", instB:"Zid daba", instNo:"Ma bghitch", instIos:"Brek 3la ⬆️ (Partager) l-te7t, mn ba3d \"Sur l\u2019écran d\u2019accueil\".", instAnd:"Brek 3la ⋮ l-fo9, mn ba3d \"Ajouter à l\u2019écran d\u2019accueil\".", lyT:"Mrehba f s-salon 👋", lyS:"Lyoum, had l-wa9t khawi — khtar wa7ed:", lyFull:"Lyoum 3amer. Dkhel l liste d\u2019attente w n3iyto lik ila t7llat blassa.", lyWait:"Dkhel l liste d\u2019attente", lyLoad:"Kanchoufo l-wa9t l-khawi…", lyClosed:"S-salon msdod lyoum. Réservi l nhar akhor.", prnProc:"Kansjlo réservation dyalek…", prnPrint:"Kantb3o l-ticket dyalek…", prnDone:"Ticket dyalek wajed", prnPend:"Ticket wajed · f-ntidar confirmation", howT:"Kifach treservi? 4 khotawat sahlin", how1:"Khtar l-service", how1s:"Coupe, dégradé, barbe… l-prix bayn 9bel ma tkhtar.", how2:"Khtar l-coiffeur", how2s:"Wla khtar \"Ay wa7ed\" bach takhod asra3 blassa.", how3:"Khtar n-nhar w s-sa3a", how3s:"Kayban lik ghir l-wa9t l-khawi.", how4:"Kteb smiytek w raqmek", how4s:"Katjik confirmation f WhatsApp. Tkhelles f s-salon.", howCta:"Yallah, bda daba",
+    openNow:"M7loul daba", liveFree:"{n} blayes khawyin lyoum", liveFull:"Lyoum kamel", closedNow:"Msdod daba", trust1:"Bla tsennay", trust2:"Confirmation f WhatsApp", trust3:"Khlas f l-mahal", seeShop:"Chouf kolchi", shopT:"Boutique", shopS:"Les produits li kanste3mlo f s-salon. Commandi w khod-hom kifma bghiti.", shopSearch:"9elleb 3la produit…", shopAll:"Kolchi", shopNone:"Ma l9ina 7ta produit.", pAdd:"Zid l panier", pAdded:"Tzad l panier ✓", pOut:"Ma b9ach", pLeft:"B9aw ghir {n}", pIn:"Kayn f stock", cart:"Panier", cartEmpty:"Panier khawi", cartEmptyS:"Zid chi produit bach tcommandi.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Kifach bghiti tkhod l-commande?", mWa:"Commande f WhatsApp", mWaS:"Kansiftou l-commande l s-salon f WhatsApp", mSalon:"Nkhod-ha mn s-salon", mSalonS:"Kanwjjdouha lik · tkhelles f s-salon", mLiv:"Livraison l d-dar", mLivS:"Tkhelles mlli twslek", infoT:"L-ma3loumat dyalek", cityL:"L-mdina", addrL:"L-adresse", addrPh:"L-7ay, z-zen9a, ra9m d-dar…", noteL:"Mola7ada (ikhtiyari)", orderB:"Confirmer la commande", freeLeft:"Zid {n} w livraison twelli gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande wslat ✅", doneWa:"Sift l-message f WhatsApp bach nconfirmiw l-commande dyalek.", doneSalon:"Ghadi nwjjdou l-commande dyalek. Tkhelles mlli tji l s-salon.", doneLiv:"Ghadi n3iyto lik bach nconfirmiw. Tkhelles mlli twslek l-commande.", sendWa:"Sift f WhatsApp", keepShop:"Kemmel tchouf l-boutique", errStock:"Chi produit ma b9ach kafi f stock — tchecki l-panier.", errAddr:"Kteb l-mdina w l-adresse.", errOrder:"Ma tsjjlatch l-commande. 3awed.", shopT1:"Produits pro", shopT2:"Khlas 3and l-istilam", shopT3:"Livraison {d}", waOrder:"Salam 👋 bghit ncommandi mn {salon}:", waTotal:"Total", waMode:"Tari9a", waName:"Smiya", waAddr:"Adresse", againT:"Nefs l-merra li fatet?", againB:"Réservi nefs l-7aja", fastB:"⚡ Khod had l-blassa", fastNote:"Khtar l-service, w ndiwk nichan l {when}.", fastMiss:"Had l-wa9t ma b9ach khawi l had service — khtar wa9t akhor.", reschB:"Beddel l-wa9t", reschNote:"Katbeddel réservation #{id}. L-9dima katlgha wa7dha mlli tconfirmi.", reschOk:"Tbeddel l-wa9t ✓", reschFail:"Ma qdernach nbeddlo l-wa9t. B9at réservation l-9dima.", reschLost:"Ma qdernach nbeddlo l-wa9t. Tsel bina f WhatsApp.", instT:"Zid {salon} l téléphone dyalek", instS:"L-merra l-jaya treservi b brek wa7da, b7al application.", instB:"Zid daba", instNo:"Ma bghitch", instIos:"Brek 3la ⬆️ (Partager) l-te7t, mn ba3d \"Sur l\u2019écran d\u2019accueil\".", instAnd:"Brek 3la ⋮ l-fo9, mn ba3d \"Ajouter à l\u2019écran d\u2019accueil\".", lyT:"Mrehba f s-salon 👋", lyS:"Lyoum, had l-wa9t khawi — khtar wa7ed:", lyFull:"Lyoum 3amer. Dkhel l liste d\u2019attente w n3iyto lik ila t7llat blassa.", lyWait:"Dkhel l liste d\u2019attente", lyLoad:"Kanchoufo l-wa9t l-khawi…", lyClosed:"S-salon msdod lyoum. Réservi l nhar akhor.", prnProc:"Kansjlo réservation dyalek…", prnPrint:"Kantb3o l-ticket dyalek…", prnDone:"Ticket dyalek wajed", prnPend:"Ticket wajed · f-ntidar confirmation", howT:"Kifach treservi? 4 khotawat sahlin", how1:"Khtar l-service", how1s:"Coupe, dégradé, barbe… l-prix bayn 9bel ma tkhtar.", how2:"Khtar l-coiffeur", how2s:"Wla khtar \"Ay wa7ed\" bach takhod asra3 blassa.", how3:"Khtar n-nhar w s-sa3a", how3s:"Kayban lik ghir l-wa9t l-khawi.", how4:"Kteb smiytek w raqmek", how4s:"Katjik confirmation f WhatsApp. Tkhelles f s-salon.", howCta:"Yallah, bda daba",
     qMap:"Kifach nwsel", qCall:"3ayet", svcT:"Les services w l-prix", seeAll:"Réservi",
     followT:"Tab3ouna", mapRow:"Kifach twsel l s-salon",
     tkBarber:"Coiffeur dyalek", tkS1:"Tsjjlat", tkS2:"Confirmation", tkS3:"Nhar r-rendez-vous", tkIn:"Ba9i {x}", tkNow:"Daba! 💈", tkPast:"Daz", tkD:"nhar", tkH:"sa3a", tkM:"dq",
@@ -1179,7 +1217,7 @@ const I18N = {
     stPending:"En attente de confirmation", stConfirmed:"Confirmé ✅", stRefused:"Annulée",
     errBlocked:"Impossible de réserver avec ce numéro. Contactez le salon sur WhatsApp.", errLimit:"Vous avez déjà une réservation à venir avec ce numéro. Annulez-la avant d'en faire une autre.",
     welcomeT:"Bienvenue 👋", welcomeS:"Réservez votre place en 30 secondes, sans appeler ni attendre au salon.",
-    openNow:"Ouvert", closedNow:"Fermé", trust1:"Sans attente", trust2:"Confirmation WhatsApp", trust3:"Paiement au salon", seeShop:"Tout voir", shopT:"Boutique", shopS:"Les produits qu\u2019on utilise au salon. Commande et récupère-les comme tu veux.", shopSearch:"Rechercher un produit…", shopAll:"Tout", shopNone:"Aucun produit trouvé.", pAdd:"Ajouter au panier", pAdded:"Ajouté au panier ✓", pOut:"Épuisé", pLeft:"Plus que {n}", pIn:"En stock", cart:"Panier", cartEmpty:"Ton panier est vide", cartEmptyS:"Ajoute un produit pour commander.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Comment veux-tu recevoir ta commande ?", mWa:"Commander sur WhatsApp", mWaS:"On envoie la commande au salon sur WhatsApp", mSalon:"Retrait au salon", mSalonS:"On la prépare · paiement au salon", mLiv:"Livraison à domicile", mLivS:"Paiement à la livraison", infoT:"Tes informations", cityL:"Ville", addrL:"Adresse", addrPh:"Quartier, rue, n° de maison…", noteL:"Remarque (facultatif)", orderB:"Confirmer la commande", freeLeft:"Plus que {n} pour la livraison gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande reçue ✅", doneWa:"Envoie le message sur WhatsApp pour confirmer ta commande.", doneSalon:"On prépare ta commande. Paiement au salon.", doneLiv:"On t\u2019appelle pour confirmer. Paiement à la livraison.", sendWa:"Envoyer sur WhatsApp", keepShop:"Continuer mes achats", errStock:"Un produit n\u2019a plus assez de stock — vérifie ton panier.", errAddr:"Indique la ville et l\u2019adresse.", errOrder:"La commande n\u2019a pas été enregistrée. Réessaie.", shopT1:"Produits pros", shopT2:"Paiement à la réception", shopT3:"Livraison {d}", waOrder:"Bonjour 👋 je souhaite commander chez {salon} :", waTotal:"Total", waMode:"Mode", waName:"Nom", waAddr:"Adresse", againT:"Comme la dernière fois ?", againB:"Réserver la même chose", fastB:"⚡ Prendre ce créneau", fastNote:"Choisis le service, on t\u2019emmène directement à {when}.", fastMiss:"Ce créneau n\u2019est plus libre pour ce service — choisis-en un autre.", reschB:"Changer l\u2019heure", reschNote:"Tu modifies la réservation #{id}. L\u2019ancienne sera annulée automatiquement.", reschOk:"Heure modifiée ✓", reschFail:"Impossible de changer l\u2019heure. Ton ancienne réservation est gardée.", reschLost:"Impossible de changer l\u2019heure. Contacte-nous sur WhatsApp.", instT:"Ajoute {salon} à ton téléphone", instS:"La prochaine fois, tu réserves en un clic, comme une appli.", instB:"Ajouter", instNo:"Non merci", instIos:"Touche ⬆️ (Partager) en bas, puis « Sur l\u2019écran d\u2019accueil ».", instAnd:"Touche ⋮ en haut, puis « Ajouter à l\u2019écran d\u2019accueil ».", lyT:"Bienvenue au salon 👋", lyS:"Aujourd\u2019hui, ces créneaux sont libres — choisis-en un :", lyFull:"Complet aujourd\u2019hui. Rejoins la liste d\u2019attente, on t\u2019appelle si une place se libère.", lyWait:"Rejoindre la liste d\u2019attente", lyLoad:"Recherche des créneaux libres…", lyClosed:"Le salon est fermé aujourd\u2019hui. Réserve pour un autre jour.", prnProc:"Enregistrement de ta réservation…", prnPrint:"Impression de ton ticket…", prnDone:"Ton ticket est prêt", prnPend:"Ticket prêt · en attente de confirmation", howT:"Comment réserver ? 4 étapes simples", how1:"Choisis le service", how1s:"Coupe, dégradé, barbe… le prix est affiché.", how2:"Choisis le coiffeur", how2s:"Ou « Peu importe » pour la place la plus rapide.", how3:"Choisis le jour et l\u2019heure", how3s:"Seuls les créneaux libres sont affichés.", how4:"Ton prénom et ton numéro", how4s:"Confirmation sur WhatsApp. Paiement au salon.", howCta:"Commencer maintenant",
+    openNow:"Ouvert", liveFree:"{n} créneaux libres aujourd\u2019hui", liveFull:"Complet aujourd\u2019hui", closedNow:"Fermé", trust1:"Sans attente", trust2:"Confirmation WhatsApp", trust3:"Paiement au salon", seeShop:"Tout voir", shopT:"Boutique", shopS:"Les produits qu\u2019on utilise au salon. Commande et récupère-les comme tu veux.", shopSearch:"Rechercher un produit…", shopAll:"Tout", shopNone:"Aucun produit trouvé.", pAdd:"Ajouter au panier", pAdded:"Ajouté au panier ✓", pOut:"Épuisé", pLeft:"Plus que {n}", pIn:"En stock", cart:"Panier", cartEmpty:"Ton panier est vide", cartEmptyS:"Ajoute un produit pour commander.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Comment veux-tu recevoir ta commande ?", mWa:"Commander sur WhatsApp", mWaS:"On envoie la commande au salon sur WhatsApp", mSalon:"Retrait au salon", mSalonS:"On la prépare · paiement au salon", mLiv:"Livraison à domicile", mLivS:"Paiement à la livraison", infoT:"Tes informations", cityL:"Ville", addrL:"Adresse", addrPh:"Quartier, rue, n° de maison…", noteL:"Remarque (facultatif)", orderB:"Confirmer la commande", freeLeft:"Plus que {n} pour la livraison gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande reçue ✅", doneWa:"Envoie le message sur WhatsApp pour confirmer ta commande.", doneSalon:"On prépare ta commande. Paiement au salon.", doneLiv:"On t\u2019appelle pour confirmer. Paiement à la livraison.", sendWa:"Envoyer sur WhatsApp", keepShop:"Continuer mes achats", errStock:"Un produit n\u2019a plus assez de stock — vérifie ton panier.", errAddr:"Indique la ville et l\u2019adresse.", errOrder:"La commande n\u2019a pas été enregistrée. Réessaie.", shopT1:"Produits pros", shopT2:"Paiement à la réception", shopT3:"Livraison {d}", waOrder:"Bonjour 👋 je souhaite commander chez {salon} :", waTotal:"Total", waMode:"Mode", waName:"Nom", waAddr:"Adresse", againT:"Comme la dernière fois ?", againB:"Réserver la même chose", fastB:"⚡ Prendre ce créneau", fastNote:"Choisis le service, on t\u2019emmène directement à {when}.", fastMiss:"Ce créneau n\u2019est plus libre pour ce service — choisis-en un autre.", reschB:"Changer l\u2019heure", reschNote:"Tu modifies la réservation #{id}. L\u2019ancienne sera annulée automatiquement.", reschOk:"Heure modifiée ✓", reschFail:"Impossible de changer l\u2019heure. Ton ancienne réservation est gardée.", reschLost:"Impossible de changer l\u2019heure. Contacte-nous sur WhatsApp.", instT:"Ajoute {salon} à ton téléphone", instS:"La prochaine fois, tu réserves en un clic, comme une appli.", instB:"Ajouter", instNo:"Non merci", instIos:"Touche ⬆️ (Partager) en bas, puis « Sur l\u2019écran d\u2019accueil ».", instAnd:"Touche ⋮ en haut, puis « Ajouter à l\u2019écran d\u2019accueil ».", lyT:"Bienvenue au salon 👋", lyS:"Aujourd\u2019hui, ces créneaux sont libres — choisis-en un :", lyFull:"Complet aujourd\u2019hui. Rejoins la liste d\u2019attente, on t\u2019appelle si une place se libère.", lyWait:"Rejoindre la liste d\u2019attente", lyLoad:"Recherche des créneaux libres…", lyClosed:"Le salon est fermé aujourd\u2019hui. Réserve pour un autre jour.", prnProc:"Enregistrement de ta réservation…", prnPrint:"Impression de ton ticket…", prnDone:"Ton ticket est prêt", prnPend:"Ticket prêt · en attente de confirmation", howT:"Comment réserver ? 4 étapes simples", how1:"Choisis le service", how1s:"Coupe, dégradé, barbe… le prix est affiché.", how2:"Choisis le coiffeur", how2s:"Ou « Peu importe » pour la place la plus rapide.", how3:"Choisis le jour et l\u2019heure", how3s:"Seuls les créneaux libres sont affichés.", how4:"Ton prénom et ton numéro", how4s:"Confirmation sur WhatsApp. Paiement au salon.", howCta:"Commencer maintenant",
     qMap:"Itinéraire", qCall:"Appeler", svcT:"Services & prix", seeAll:"Réserver",
     followT:"Suivez-nous", mapRow:"Comment venir au salon",
     tkBarber:"Votre coiffeur", tkS1:"Envoyée", tkS2:"Confirmation", tkS3:"Jour du rendez-vous", tkIn:"Dans {x}", tkNow:"C'est maintenant ! 💈", tkPast:"Passé", tkD:"j", tkH:"h", tkM:"min",
@@ -1236,7 +1274,7 @@ const I18N = {
     stPending:"في انتظار التأكيد", stConfirmed:"مؤكد ✅", stRefused:"ملغى",
     errBlocked:"لا يمكن الحجز بهذا الرقم. تواصل مع الصالون عبر واتساب.", errLimit:"لديك حجز قادم بهذا الرقم. ألغه قبل أن تحجز موعدًا جديدًا.",
     welcomeT:"مرحبا بك 👋", welcomeS:"احجز مكانك في 30 ثانية، بدون اتصال ولا انتظار في الصالون.",
-    openNow:"مفتوح الآن", closedNow:"مغلق الآن", trust1:"بدون انتظار", trust2:"تأكيد عبر واتساب", trust3:"الدفع في المحل", seeShop:"شوف الكل", shopT:"المتجر", shopS:"المنتجات اللي كنستعملو فالصالون. طلب وخودهم كيف بغيتي.", shopSearch:"قلّب على منتوج…", shopAll:"الكل", shopNone:"ما لقينا حتى منتوج.", pAdd:"زيد للسلة", pAdded:"تزاد للسلة ✓", pOut:"سالى", pLeft:"بقاو غير {n}", pIn:"متوفر", cart:"السلة", cartEmpty:"السلة خاوية", cartEmptyS:"زيد شي منتوج باش تطلب.", subT:"المجموع", delT:"التوصيل", freeT:"مجاني", totT:"الإجمالي", modeT:"كيفاش بغيتي تاخد الطلب؟", mWa:"الطلب فواتساب", mWaS:"كنصيفطو الطلب للصالون فواتساب", mSalon:"ناخدو من الصالون", mSalonS:"كنوجدوه ليك · الخلاص فالصالون", mLiv:"التوصيل للدار", mLivS:"الخلاص ملي يوصلك", infoT:"المعلومات ديالك", cityL:"المدينة", addrL:"العنوان", addrPh:"الحي، الزنقة، رقم الدار…", noteL:"ملاحظة (اختياري)", orderB:"تأكيد الطلب", freeLeft:"زيد {n} والتوصيل يولي مجاني", freeOk:"التوصيل مجاني ✓", doneT:"الطلب وصل ✅", doneWa:"صيفط الرسالة فواتساب باش نأكدو الطلب ديالك.", doneSalon:"غادي نوجدو الطلب ديالك. الخلاص ملي تجي للصالون.", doneLiv:"غادي نعيطو ليك باش نأكدو. الخلاص ملي يوصلك الطلب.", sendWa:"صيفط فواتساب", keepShop:"كمّل تشوف المتجر", errStock:"شي منتوج ما بقاش كافي — شوف السلة.", errAddr:"كتب المدينة والعنوان.", errOrder:"ما تسجلش الطلب. عاود.", shopT1:"منتجات احترافية", shopT2:"الخلاص عند الاستلام", shopT3:"التوصيل {d}", waOrder:"السلام 👋 بغيت نطلب من {salon}:", waTotal:"الإجمالي", waMode:"الطريقة", waName:"السمية", waAddr:"العنوان", againT:"نفس المرة الفايتة؟", againB:"احجز نفس الشي", fastB:"⚡ خود هاد الموعد", fastNote:"اختار الخدمة، ونديوك نيشان ل {when}.", fastMiss:"هاد الوقت ما بقاش خاوي لهاد الخدمة — اختار وقت آخر.", reschB:"بدّل الوقت", reschNote:"كتبدّل الحجز #{id}. القديم كيتلغى بوحدو ملي تأكد.", reschOk:"تبدّل الوقت ✓", reschFail:"ما قدرناش نبدلو الوقت. بقى الحجز القديم.", reschLost:"ما قدرناش نبدلو الوقت. تواصل معنا فواتساب.", instT:"زيد {salon} لتيليفونك", instS:"المرة الجاية تحجز بضغطة وحدة، بحال تطبيق.", instB:"زيد دابا", instNo:"لا شكرا", instIos:"ضغط على ⬆️ (مشاركة) لتحت، ومن بعد «إضافة إلى الشاشة الرئيسية».", instAnd:"ضغط على ⋮ لفوق، ومن بعد «إضافة إلى الشاشة الرئيسية».", lyT:"مرحبا بك فالصالون 👋", lyS:"اليوم، هاد الأوقات خاوية — اختار واحد:", lyFull:"اليوم عامر. دخل للائحة الانتظار ونعيطو ليك إلا تحلات بلاصة.", lyWait:"دخل للائحة الانتظار", lyLoad:"كنقلبو على الأوقات الخاوية…", lyClosed:"الصالون مسدود اليوم. احجز ليوم آخر.", prnProc:"كنسجلو الحجز ديالك…", prnPrint:"كنطبعو التيكي ديالك…", prnDone:"التيكي ديالك واجد", prnPend:"التيكي واجد · فانتظار التأكيد", howT:"كيفاش تحجز؟ 4 خطوات ساهلين", how1:"اختر الخدمة", how1s:"حلاقة، ديگرادي، لحية… الثمن ظاهر.", how2:"اختر الحلاق", how2s:"ولا اختر «أي حلاق» باش تاخد أسرع موعد.", how3:"اختر اليوم والساعة", how3s:"غير المواعيد الخاوية اللي كتبان.", how4:"اكتب سميتك ونمرتك", how4s:"كيوصلك التأكيد فواتساب. الخلاص فالمحل.", howCta:"يالاه، بدا دابا",
+    openNow:"مفتوح الآن", liveFree:"{n} مواعيد متاحة اليوم", liveFull:"اليوم كامل", closedNow:"مغلق الآن", trust1:"بدون انتظار", trust2:"تأكيد عبر واتساب", trust3:"الدفع في المحل", seeShop:"شوف الكل", shopT:"المتجر", shopS:"المنتجات اللي كنستعملو فالصالون. طلب وخودهم كيف بغيتي.", shopSearch:"قلّب على منتوج…", shopAll:"الكل", shopNone:"ما لقينا حتى منتوج.", pAdd:"زيد للسلة", pAdded:"تزاد للسلة ✓", pOut:"سالى", pLeft:"بقاو غير {n}", pIn:"متوفر", cart:"السلة", cartEmpty:"السلة خاوية", cartEmptyS:"زيد شي منتوج باش تطلب.", subT:"المجموع", delT:"التوصيل", freeT:"مجاني", totT:"الإجمالي", modeT:"كيفاش بغيتي تاخد الطلب؟", mWa:"الطلب فواتساب", mWaS:"كنصيفطو الطلب للصالون فواتساب", mSalon:"ناخدو من الصالون", mSalonS:"كنوجدوه ليك · الخلاص فالصالون", mLiv:"التوصيل للدار", mLivS:"الخلاص ملي يوصلك", infoT:"المعلومات ديالك", cityL:"المدينة", addrL:"العنوان", addrPh:"الحي، الزنقة، رقم الدار…", noteL:"ملاحظة (اختياري)", orderB:"تأكيد الطلب", freeLeft:"زيد {n} والتوصيل يولي مجاني", freeOk:"التوصيل مجاني ✓", doneT:"الطلب وصل ✅", doneWa:"صيفط الرسالة فواتساب باش نأكدو الطلب ديالك.", doneSalon:"غادي نوجدو الطلب ديالك. الخلاص ملي تجي للصالون.", doneLiv:"غادي نعيطو ليك باش نأكدو. الخلاص ملي يوصلك الطلب.", sendWa:"صيفط فواتساب", keepShop:"كمّل تشوف المتجر", errStock:"شي منتوج ما بقاش كافي — شوف السلة.", errAddr:"كتب المدينة والعنوان.", errOrder:"ما تسجلش الطلب. عاود.", shopT1:"منتجات احترافية", shopT2:"الخلاص عند الاستلام", shopT3:"التوصيل {d}", waOrder:"السلام 👋 بغيت نطلب من {salon}:", waTotal:"الإجمالي", waMode:"الطريقة", waName:"السمية", waAddr:"العنوان", againT:"نفس المرة الفايتة؟", againB:"احجز نفس الشي", fastB:"⚡ خود هاد الموعد", fastNote:"اختار الخدمة، ونديوك نيشان ل {when}.", fastMiss:"هاد الوقت ما بقاش خاوي لهاد الخدمة — اختار وقت آخر.", reschB:"بدّل الوقت", reschNote:"كتبدّل الحجز #{id}. القديم كيتلغى بوحدو ملي تأكد.", reschOk:"تبدّل الوقت ✓", reschFail:"ما قدرناش نبدلو الوقت. بقى الحجز القديم.", reschLost:"ما قدرناش نبدلو الوقت. تواصل معنا فواتساب.", instT:"زيد {salon} لتيليفونك", instS:"المرة الجاية تحجز بضغطة وحدة، بحال تطبيق.", instB:"زيد دابا", instNo:"لا شكرا", instIos:"ضغط على ⬆️ (مشاركة) لتحت، ومن بعد «إضافة إلى الشاشة الرئيسية».", instAnd:"ضغط على ⋮ لفوق، ومن بعد «إضافة إلى الشاشة الرئيسية».", lyT:"مرحبا بك فالصالون 👋", lyS:"اليوم، هاد الأوقات خاوية — اختار واحد:", lyFull:"اليوم عامر. دخل للائحة الانتظار ونعيطو ليك إلا تحلات بلاصة.", lyWait:"دخل للائحة الانتظار", lyLoad:"كنقلبو على الأوقات الخاوية…", lyClosed:"الصالون مسدود اليوم. احجز ليوم آخر.", prnProc:"كنسجلو الحجز ديالك…", prnPrint:"كنطبعو التيكي ديالك…", prnDone:"التيكي ديالك واجد", prnPend:"التيكي واجد · فانتظار التأكيد", howT:"كيفاش تحجز؟ 4 خطوات ساهلين", how1:"اختر الخدمة", how1s:"حلاقة، ديگرادي، لحية… الثمن ظاهر.", how2:"اختر الحلاق", how2s:"ولا اختر «أي حلاق» باش تاخد أسرع موعد.", how3:"اختر اليوم والساعة", how3s:"غير المواعيد الخاوية اللي كتبان.", how4:"اكتب سميتك ونمرتك", how4s:"كيوصلك التأكيد فواتساب. الخلاص فالمحل.", howCta:"يالاه، بدا دابا",
     qMap:"الطريق", qCall:"اتصل", svcT:"الخدمات والأسعار", seeAll:"احجز",
     followT:"تابعونا", mapRow:"كيف تصل إلى الصالون",
     tkBarber:"حلاقك", tkS1:"تم الإرسال", tkS2:"التأكيد", tkS3:"يوم الموعد", tkIn:"بعد {x}", tkNow:"حان الوقت! 💈", tkPast:"انتهى", tkD:"يوم", tkH:"س", tkM:"د",
@@ -1473,8 +1511,7 @@ function renderStatic(){
   $("#addrTxt").textContent = CONFIG.adresse;
   $("#quick").innerHTML =
     `<a class="wa" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1c-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5s0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4s.2-1.3.2-1.4c-.1-.2-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.3c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.3 8.3 0 1 1 12 20.3z"/></svg></i>WhatsApp</a>
-     <a class="maplink" href="#" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></i>${t("qMap")}</a>
-     <a href="tel:+${esc(CONFIG.whatsapp)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></i>${t("qCall")}</a>`;
+     <a class="maplink" href="#" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></i>${t("qMap")}</a>`;
   $("#footTxt").textContent = "© " + new Date().getFullYear() + " " + CONFIG.salon + " · " + CONFIG.ville;
   renderSvcStrip();
   $("#demo").hidden = !DEMO;
@@ -1536,6 +1573,21 @@ function renderHeroNext(){
   } else if (n.type === "full"){ v.textContent = t("nextFull"); k.textContent = t("nextDefault"); $("#fastBtn").hidden = true; }
   else { v.textContent = t("nextFallback"); k.textContent = CONFIG.salon; $("#fastBtn").hidden = true; }
 }
+
+/* live: free slots left today (from real bookings) */
+async function liveToday(){
+  try {
+    const chip = $("#liveChip"); if (!chip) return;
+    const d = new Date(), h = hoursFor(d);
+    if (!h){ chip.hidden = true; return; }
+    const date = iso(d), list = await fetchDay(date);
+    const free = slotsFor(date, list, CONFIG.creneau, workers(date)).filter(x => x.free).length;
+    const m = nowMin();
+    if (m >= toMin(h[1])){ chip.hidden = true; return; }
+    chip.hidden = false; chip.classList.toggle("full", free === 0);
+    chip.textContent = free === 0 ? t("liveFull") : t("liveFree", { n: free });
+  } catch(e){}
+}
 async function heroNext(){
   try {
     /* instant paint from last visit (valid 10 min, slot still in the future), then refresh */
@@ -1554,11 +1606,11 @@ async function heroNext(){
       if (!hoursFor(d)) continue;
       const date = iso(d), list = await fetchDay(date);
       const s = slotsFor(date, list, CONFIG.creneau, workers(date)).find(x => x.free);
-      if (s){ st.next = { type:"slot", date, m:s.m }; store.set("ob_next", { date, m:s.m, t:Date.now() }); renderHeroNext(); return; }
+      if (s){ st.next = { type:"slot", date, m:s.m }; store.set("ob_next", { date, m:s.m, t:Date.now() }); renderHeroNext(); liveToday(); return; }
     }
     st.next = { type:"full" };
   } catch(e){ st.next = { type:"err" }; }
-  renderHeroNext();
+  renderHeroNext(); liveToday();
 }
 
 /* ---------- 1. service ---------- */

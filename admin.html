@@ -693,6 +693,11 @@ h2{font-size:32px;line-height:1.1;font-weight:800}
 .foot{color:#94A3B8}
 .fullimg,.svc .ph{background:#EEF2FF}
 html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .next .v,html[lang=ar] .sign{letter-spacing:0}
+
+.trialbar{text-align:center;font-weight:700;font-size:13px;padding:9px 14px;background:#EEF2FF;color:#2744D8;border-bottom:1px solid #C9D4FF}
+.trialbar.warn{background:#FFF7ED;color:#9A3412;border-color:#FED7AA}
+.trialbar.bad{background:#FEF2F2;color:#991B1B;border-color:#FCA5A5}
+.trialbar a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -721,6 +726,7 @@ html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .next .v,html[l
 
 <!-- ============ APP ============ -->
 <div id="app" hidden>
+  <div class="trialbar" id="trialBar" hidden></div>
   <header><div class="wrap">
     <div class="brand"><i aria-hidden="true"></i><span>Barber<small>Admin</small></span></div>
     <div class="hdr-r">
@@ -2530,8 +2536,21 @@ async function loadStats(){
 }
 
 /* ---------- start ---------- */
+
+/* trial countdown (only when TRIAL_END is set in the backend) */
+async function paintTrial(){
+  try {
+    const j = await fetch(ADMIN.apiUrl + "?action=config", { cache:"no-store" }).then(x => x.json());
+    const tr = j && j.trial, bar = $("#trialBar"); if (!tr || !bar) return;
+    const d = tr.days, c = String(tr.contact || "").replace(/\D/g, "");
+    const wa = c ? ` · <a href="https://wa.me/${c}" target="_blank" rel="noopener">Kellem l-mol l-système</a>` : "";
+    bar.className = "trialbar" + (d <= 0 ? " bad" : d <= 1 ? " warn" : "");
+    bar.innerHTML = d < 0 ? "L-essai tsala" + wa : d === 0 ? "Lyoum akher nhar dyal l-essai" + wa : "Essai gratuit · J-" + d + " (7ta " + esc(tr.end) + ")" + wa;
+    bar.hidden = false;
+  } catch(e){}
+}
 async function start(){
-  $("#login").hidden = true; $("#app").hidden = false;
+  $("#login").hidden = true; $("#app").hidden = false; paintTrial();
   if (!ROLE){ try { const j = await call("login"); if (!j.ok) return; setWho(j); } catch(e){ if (e.message !== "auth") $("#loginErr").textContent = "Ma kaynach connexion."; return; } }
   else applyRole();
   if (location.hash === "#boutique" && isOwner()) setTab("shop"); else setTab("home");
