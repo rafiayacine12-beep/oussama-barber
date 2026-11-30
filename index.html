@@ -20,7 +20,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
+<script>function loadKufi(){if(document.getElementById('kufi'))return;var l=document.createElement('link');l.id='kufi';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&display=swap';document.head.appendChild(l)}</script>
 <script src="config.js"></script>
 <script>
 /* =====================================================================
@@ -1336,7 +1340,15 @@ async function loyalty(phone){
   const r = await fetch(CONFIG.apiUrl + "?action=loyalty&phone=" + encodeURIComponent(phone), { cache:"no-store" });
   return r.json();
 }
-async function fetchDay(date){
+const inflightDay = {};
+function fetchDay(date){
+  if (st.bookings[date] && Date.now() - st.bookings[date].t < 30000) return Promise.resolve(st.bookings[date].list);
+  if (inflightDay[date]) return inflightDay[date];
+  const p = _fetchDay(date); inflightDay[date] = p;
+  const done = () => { delete inflightDay[date]; }; p.then(done, done);
+  return p;
+}
+async function _fetchDay(date){
   if (st.bookings[date] && Date.now() - st.bookings[date].t < 30000) return st.bookings[date].list;
   let list;
   if (DEMO) list = store.get(demoKey, []).filter(b => b.date === date);
@@ -1520,7 +1532,7 @@ function renderStatic(){
 function setLang(l){
   if (!I18N[l]) return;
   lang = l; store.set("ob_lang", l);
-  document.documentElement.lang = l === "ar" ? "ar" : "fr";
+  document.documentElement.lang = l === "ar" ? "ar" : "fr"; if (l === "ar") loadKufi();
   document.documentElement.dir = T().dir;
   renderStatic(); renderHeroNext(); renderShopHome(); if (!$("#cSheet").hidden) renderCart();
   if (st.step === 6 && TK) showTicket(true, TK); else show(st.step, { noFocus:true });
@@ -1555,12 +1567,23 @@ function renderHeroNext(){
 }
 async function heroNext(){
   try {
+    /* instant paint from last visit (valid 10 min, slot still in the future), then refresh */
+    const c = store.get("ob_next", null);
+    if (c && c.date && Date.now() - c.t < 600000 && !st.next){
+      const cd = fromIso(c.date); cd.setHours(0, c.m, 0, 0);
+      if (cd.getTime() > Date.now() + CONFIG.delaiMin * 60000){ st.next = { type:"slot", date:c.date, m:c.m }; renderHeroNext(); }
+    }
+    /* warm the next 3 open days in parallel (deduped by fetchDay) */
+    for (let i = 0, n = 0; i < 7 && n < 3; i++){
+      const d = new Date(); d.setDate(d.getDate()+i);
+      if (hoursFor(d)){ n++; fetchDay(iso(d)).catch(() => {}); }
+    }
     for (let i = 0; i < 7; i++){
       const d = new Date(); d.setDate(d.getDate()+i);
       if (!hoursFor(d)) continue;
       const date = iso(d), list = await fetchDay(date);
       const s = slotsFor(date, list, CONFIG.creneau, workers(date)).find(x => x.free);
-      if (s){ st.next = { type:"slot", date, m:s.m }; renderHeroNext(); return; }
+      if (s){ st.next = { type:"slot", date, m:s.m }; store.set("ob_next", { date, m:s.m, t:Date.now() }); renderHeroNext(); return; }
     }
     st.next = { type:"full" };
   } catch(e){ st.next = { type:"err" }; }
@@ -2554,7 +2577,7 @@ if (CONFIG.metaPixelId){
 if ("serviceWorker" in navigator && location.protocol === "https:") window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 
 /* ---------- init ---------- */
-document.documentElement.lang = lang === "ar" ? "ar" : "fr";
+document.documentElement.lang = lang === "ar" ? "ar" : "fr"; if (lang === "ar") loadKufi();
 document.documentElement.dir = T().dir;
 renderStatic(); renderGallery(); renderTeamStrip(); heroBg(); renderShopHome();
 try { history.replaceState({ s:0 }, ""); } catch(e){}
