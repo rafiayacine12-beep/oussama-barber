@@ -145,6 +145,7 @@ async function api(op, data){
   } catch(e){ throw new Error("Ma kaynach connexion m3a Hub"); }
   if (!j.ok){
     if (j.error === "pin"){ doLogout("Code ghalat"); throw new Error("auth"); }
+    if (j.error === "op" && op !== "remote") throw new Error("Hub 9dim: 7ett Code.gs jdid f Apps Script dyal Hub, w dir Deploy → New version");
     throw new Error((ERR[j.error] || j.error || "Mochkil") + (j.detail ? " — " + j.detail : ""));
   }
   return j;
