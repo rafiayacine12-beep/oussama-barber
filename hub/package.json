@@ -1,0 +1,8 @@
+{
+  "name": "barber-hub",
+  "private": true,
+  "version": "2.0.0",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

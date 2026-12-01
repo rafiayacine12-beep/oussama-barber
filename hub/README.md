@@ -1,9 +1,10 @@
 # Barber Hub
 
-Platforme dyal mol l-système: clients, essai/blocage, stats, paiements, assistant d'installation.
+Platforme dyal mol l-système: clients, essai/blocage, stats, paiements, site otomatik par client.
 
-- `Code.gs` : backend Apps Script (Gmail dyalek) + Google Sheet (Clients, Paiements). Script property `hubpin` = code sirri.
-- `index.html` : dashboard (telephone + ordinateur). Kay7ott URL dyal l-Hub mra we7da f l'appareil.
+- `index.html` : dashboard (telephone + ordinateur).
+- `api/hub.js` : API (Vercel Function). Data f Vercel Blob (crypté). Bla Apps Script, bla Google Sheet.
+- Première visite: khtar code sirri. Mn ba3d ⚙ Réglages → Vercel token (bach ysayb sites).
 - Kol salon: `backend/Code.gs` (racine) fih `MASTER_KEY` bach l-Hub y7kem fih.
 
-Projet Vercel separé: Root Directory = `hub`.
+Projet Vercel séparé: Root Directory = `hub`. Kayhtaj Blob store connecté (BLOB_READ_WRITE_TOKEN).

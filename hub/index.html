@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Barber Hub</title>
-<script src="config.js"></script>
 <style>
 :root{--bg:#F5F6FA;--card:#fff;--ink:#101828;--mut:#667085;--line:#E4E7EC;--pri:#2744D8;--pri2:#EEF2FF;--ok:#12805C;--ok2:#E7F6EF;--warn:#B54708;--warn2:#FFF4E5;--bad:#B42318;--bad2:#FEECEB;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -75,26 +74,15 @@ pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:1
 </head>
 <body>
 
-<!-- 1) URL dyal Hub (mra we7da) -->
-<div class="center" id="setup" hidden>
-  <div class="box card">
-    <div class="logo">Barber <span>Hub</span></div>
-    <p class="muted">7ott URL dyal Apps Script dyal Hub (li kat-sali b <b>/exec</b>). Mra we7da bark f had l'appareil.</p>
-    <input id="setupUrl" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocapitalize="off">
-    <div class="err" id="setupErr"></div>
-    <button class="btn pri" id="setupGo" style="width:100%;margin-top:6px">Kml</button>
-  </div>
-</div>
-
 <!-- 2) PIN -->
 <div class="center" id="login" hidden>
   <div class="box card">
     <div class="logo">Barber <span>Hub</span></div>
-    <p class="muted">Dkhl l-code sirri dyalek.</p>
+    <p class="muted" id="loginMsg">Dkhl l-code sirri dyalek.</p>
     <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code">
+    <input id="pin2" type="password" inputmode="numeric" placeholder="3awd kteb l-code" style="margin-top:8px" hidden>
     <div class="err" id="loginErr"></div>
     <button class="btn pri" id="loginGo" style="width:100%;margin-top:6px">Dkhl</button>
-    <p style="text-align:center;margin:14px 0 0"><a href="#" id="changeUrl" class="muted">Beddel URL dyal Hub</a></p>
   </div>
 </div>
 
@@ -111,6 +99,7 @@ pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:1
       <button class="tab" data-tab="stats">Stats</button>
       <button class="tab" data-tab="pay">Paiements</button>
       <button class="tab" data-tab="new">+ Salon jdid</button>
+      <button class="tab" data-tab="set">⚙ Réglages</button>
     </nav>
   </header>
   <main class="wrap">
@@ -118,6 +107,7 @@ pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:1
     <section id="v-stats" hidden></section>
     <section id="v-pay" hidden></section>
     <section id="v-new" hidden></section>
+    <section id="v-set" hidden></section>
   </main>
 </div>
 
@@ -129,14 +119,14 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&am
 const ls = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
 const RAW_CODE = "https://raw.githubusercontent.com/rafiayacine12-beep/oussama-barber/main/backend/Code.gs";
 
-let HUB = ls.get("hubUrl") || ((window.HUB_CONFIG || {}).apiUrl || "");
+const HUB = "/api/hub";
 let PIN = ls.get("hubPin");
 const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "clients" };
 
 /* ---------- helpers ---------- */
 function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
-const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Khass tzid vercel_token f Script properties dyal Hub", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
+const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
 async function api(op, data){
   let j;
   try {
@@ -145,7 +135,7 @@ async function api(op, data){
   } catch(e){ throw new Error("Ma kaynach connexion m3a Hub"); }
   if (!j.ok){
     if (j.error === "pin"){ doLogout("Code ghalat"); throw new Error("auth"); }
-    if (j.error === "op" && op !== "remote") throw new Error("Hub 9dim: 7ett Code.gs jdid f Apps Script dyal Hub, w dir Deploy → New version");
+    if (j.error === "op" && op !== "remote") throw new Error("Hub 9dim");
     throw new Error((ERR[j.error] || j.error || "Mochkil") + (j.detail ? " — " + j.detail : ""));
   }
   return j;
@@ -160,21 +150,30 @@ const clientName = id => (S.clients.find(c => c.id === id) || {}).nom || "—";
 function setBusy(btn, on){ if (btn) btn.disabled = !!on; }
 
 /* ---------- auth / boot ---------- */
-function show(id){ ["setup","login","app"].forEach(x => $("#" + x).hidden = x !== id); }
+function show(id){ ["login","app"].forEach(x => $("#" + x).hidden = x !== id); }
+let SETUP = false;
 function doLogout(msg){ ls.del("hubPin"); PIN = ""; $("#loginErr").textContent = msg || ""; $("#pin").value = ""; show("login"); }
 async function boot(){
-  if (!HUB){ show("setup"); return; }
-  if (!PIN){ show("login"); return; }
-  try { await load(true); show("app"); setTab(S.tab); } catch(e){ if (e.message !== "auth"){ show("login"); $("#loginErr").textContent = e.message; } }
+  try {
+    const r = await fetch(HUB, { method:"POST", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ op:"status" }) }).then(x => x.json());
+    if (!r.ok) throw new Error(ERR[r.error] || r.error);
+    SETUP = !!r.setup;
+  } catch(e){ show("login"); $("#loginErr").textContent = e.message || "Ma kaynach connexion"; return; }
+  $("#pin2").hidden = !SETUP; $("#loginMsg").textContent = SETUP ? "Merhba! Khtar code sirri (4 irqam 3la l-a9al). Ghadi t7tajo kol mra." : "Dkhl l-code sirri dyalek.";
+  $("#loginGo").textContent = SETUP ? "Sjjel l-code" : "Dkhl";
+  if (SETUP || !PIN){ show("login"); return; }
+  try { await load(); show("app"); setTab(S.tab); } catch(e){ if (e.message !== "auth"){ show("login"); $("#loginErr").textContent = e.message; } }
 }
-$("#setupGo").onclick = () => { const u = $("#setupUrl").value.trim(); if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){ $("#setupErr").textContent = "URL ghalat (khasso ybda b https://script.google.com/macros/s/ w ysali b /exec)"; return; } HUB = u; ls.set("hubUrl", u); show("login"); };
-$("#changeUrl").onclick = e => { e.preventDefault(); ls.del("hubUrl"); HUB = ""; $("#setupUrl").value = ""; show("setup"); };
 $("#loginGo").onclick = async () => {
   const p = $("#pin").value.trim(); if (!p) return;
   const b = $("#loginGo"); setBusy(b, true); $("#loginErr").textContent = "";
-  PIN = p;
-  try { await api("login"); ls.set("hubPin", p); await load(true); show("app"); setTab("clients"); }
-  catch(e){ if (e.message !== "auth") { PIN = ""; $("#loginErr").textContent = e.message; } }
+  try {
+    if (SETUP){
+      if (p !== $("#pin2").value.trim()){ $("#loginErr").textContent = "L-jouj ma b7alhomch"; setBusy(b, false); return; }
+      PIN = p; await api("setup"); SETUP = false; $("#pin2").hidden = true;
+    }
+    PIN = p; await api("login"); ls.set("hubPin", p); await load(); show("app"); setTab("clients");
+  } catch(e){ if (e.message !== "auth") { PIN = ""; $("#loginErr").textContent = e.message; } }
   setBusy(b, false);
 };
 $("#pin").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginGo").click(); });
@@ -188,11 +187,11 @@ function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S
 function setTab(t){
   S.tab = t;
   $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["clients","stats","pay","new"].forEach(x => $("#v-" + x).hidden = x !== t);
+  ["clients","stats","pay","new","set"].forEach(x => $("#v-" + x).hidden = x !== t);
   renderAll();
 }
 $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.tab); };
-function renderAll(){ if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else renderNew(); }
+function renderAll(){ if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else if (S.tab === "set") renderSettings(); else renderNew(); }
 
 /* ---------- Clients ---------- */
 function renderClients(){
@@ -336,6 +335,25 @@ function renderPay(){
   };
 }
 $("#v-pay").onclick = async e => { const b = e.target.closest("[data-del]"); if (!b || !confirm("Msse7 had khlass?")) return; try { apply(await api("delpay", { id:b.dataset.del })); renderPay(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
+
+/* ---------- Réglages ---------- */
+async function renderSettings(){
+  const el = $("#v-set"); el.innerHTML = '<div class="empty">…</div>';
+  let g = { hasToken:false, team:"", user:"" };
+  try { g = await api("getsettings"); } catch(e){ if (e.message !== "auth") toast(e.message); return; }
+  el.innerHTML = `<h2 style="margin-top:14px">Vercel (bach Hub ysayb site otomatik)</h2>
+    <div class="card">${g.hasToken ? `<div class="warn" style="background:var(--ok2);color:var(--ok)">Token mconnecti ✓ ${g.user ? "· " + esc(g.user) : ""} ${g.team ? "· team " + esc(g.team) : ""}</div>` : `<p class="muted" style="margin-top:0">Khass token mra we7da: <b>vercel.com/account/tokens</b> → Create Token (Scope: team dyalek) → copi → 7ottou hna.</p>`}
+      <label>Vercel token</label><input id="s_tok" type="password" placeholder="${g.hasToken ? "••••••••  (7ott jdid bach tbdl)" : "7ott token hna"}" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="s_save">Sjjel w tchecki</button>${g.hasToken ? `<button class="btn bad" id="s_clear">Msse7 token</button>` : ""}</div></div>
+    <h2>WhatsApp dyalek</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Kayban l-client mli ytsala l'essai.</p><input id="s_me" inputmode="tel" value="${esc(ls.get("myContact"))}" placeholder="06…"><button class="btn" id="s_mesave" style="margin-top:10px">Sjjel</button></div>
+    <h2>Code sirri</h2>
+    <div class="card"><label>Code jdid</label><input id="s_pin" type="password" inputmode="numeric" placeholder="4 irqam 3la l-a9al"><button class="btn" id="s_pinsave" style="margin-top:10px">Beddel l-code</button></div>`;
+  $("#s_save").onclick = async () => { const b = $("#s_save"); setBusy(b, true); try { const r = await api("savesettings", { token: $("#s_tok").value }); toast("Token s7i7 ✓"); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); setBusy(b, false); } };
+  const c = $("#s_clear"); if (c) c.onclick = async () => { if (!confirm("Msse7 l-token?")) return; try { await api("savesettings", { clear:true }); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); } };
+  $("#s_mesave").onclick = () => { ls.set("myContact", phoneDigits($("#s_me").value)); toast("Tsjjel ✓"); };
+  $("#s_pinsave").onclick = async () => { const p = $("#s_pin").value.trim(); try { await api("changepin", { newpin:p }); PIN = p; ls.set("hubPin", p); $("#s_pin").value = ""; toast("L-code tbddel ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } };
+}
 
 /* ---------- + Salon jdid ---------- */
 const rnd6 = () => String(Math.floor(100000 + Math.random() * 900000));
