@@ -223,7 +223,7 @@ function card(c){
   const last = st && st.lastBooking ? st.lastBooking : "—";
   const blocked = c.statut === "bloque" || c.statut === "expire";
   return `<div class="card cl" data-id="${esc(c.id)}">
-    <div class="top"><div><h3>${esc(c.nom)}</h3><div class="sub">${esc(c.ville)}${c.telephone ? " · " + esc(c.telephone) : ""}</div></div>${badge(c)}</div>
+    <div class="top"><div><h3>${esc(c.nom)}</h3><div class="sub">${esc(c.ville)}${c.telephone ? " · " + esc(c.telephone) : ""}</div></div>${badge(c)}</div>${c.info && c.info.ok !== false && c.info.v && c.info.v < 13 ? `<div class="muted" style="color:#C34807;font-weight:700;margin-top:6px">⚠ Code.gs 9dim (v${c.info.v}) — 7ett l'code jdid f Apps Script bach ybano l produits w tswer demo</div>` : ""}
     ${st ? `<div class="nums"><div><b>${st.last7}</b><span>7 jours</span></div><div><b>${st.total}</b><span>Total</span></div><div><b>${st.today}</b><span>Lyoum</span></div></div>
     <div class="muted" style="margin-bottom:10px">Akher réservation: ${esc(last)}${c.info_at ? " · check " + esc(c.info_at.slice(5)) : ""}</div>` : `<div class="muted" style="margin:10px 0">Ma kaynach stats mazal.</div>`}
     ${warn ? `<div class="warn">${esc(warn)}</div>` : ""}
