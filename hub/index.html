@@ -69,6 +69,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1p
 .step{display:flex;gap:10px;margin:12px 0}.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
 .step.done .n{background:var(--ok)}
 pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:12px;overflow:auto;max-height:140px;margin:8px 0}
+.locked{opacity:.4;pointer-events:none;user-select:none}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 </style>
 </head>
@@ -135,7 +136,7 @@ const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "client
 /* ---------- helpers ---------- */
 function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
-const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande" };
+const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Khass tzid vercel_token f Script properties dyal Hub", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
 async function api(op, data){
   let j;
   try {
@@ -144,7 +145,7 @@ async function api(op, data){
   } catch(e){ throw new Error("Ma kaynach connexion m3a Hub"); }
   if (!j.ok){
     if (j.error === "pin"){ doLogout("Code ghalat"); throw new Error("auth"); }
-    throw new Error(ERR[j.error] || j.error || "Mochkil");
+    throw new Error((ERR[j.error] || j.error || "Mochkil") + (j.detail ? " — " + j.detail : ""));
   }
   return j;
 }
@@ -362,6 +363,7 @@ function buildCode(raw, c){
   const q = s => String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   const set = (name, val) => { raw = raw.replace(new RegExp("const " + name + " = '[^']*';"), () => "const " + name + " = '" + q(val) + "';"); };
   set("ADMIN_PIN", c.admin_pin || rnd6()); set("SALON", c.nom); set("MASTER_KEY", c.master_key);
+  raw = raw.replace(/const DEFAULT_TEAM = \[[^\]]*\];/, () => "const DEFAULT_TEAM = ['Coiffeur'];");
   set("TRIAL_CONTACT", ls.get("myContact") || ""); if (c.site_url) set("SITE_URL", c.site_url.replace(/\/$/, ""));
   return raw;
 }
@@ -371,45 +373,56 @@ function configJs(c, url){
 }
 function openKit(c){
   const days = Number(ls.get("trialDays")) || 3, mk = c.master_key;
-  const connected = !!(c.api_url && c.statut !== "nouveau");
+  const hasSite = !!c.site_url, auto = !!c.site_slug, connected = !!(c.api_url && c.statut !== "nouveau");
+  const lock = hasSite ? "" : "locked";
   openModal(`<h2 style="margin-top:0">Kit: ${esc(c.nom)}</h2>
-    <div class="step"><div class="n">1</div><div style="flex:1"><b>Copi l'code jahez</b><div class="muted">Fih smiya, code admin w clé dyal Hub. Kay-t-jib mn GitHub.</div><button class="btn pri sm" id="k_copy" style="margin-top:6px">Copier Code.gs</button></div></div>
-    <div class="step"><div class="n">2</div><div style="flex:1"><b>F Gmail dyal l-client</b>
+    <div class="step ${hasSite ? "done" : ""}"><div class="n">1</div><div style="flex:1"><b>Site dyal salon</b>
+      ${hasSite ? `<div class="muted">Wjd ✓ <a href="${esc(c.site_url)}" target="_blank" rel="noopener">${esc(c.site_url)}</a></div>${auto ? `<button class="btn sm" id="k_site" style="margin-top:6px">Jddd site (7ddet)</button>` : ""}`
+        : `<div class="muted">Hub kaysayb lih site jdid b smiyto (3 d9ayeq). Ma ghat9dr tkml l'étapes li mn ba3d 7ta ykon wjd.</div><button class="btn pri sm" id="k_site" style="margin-top:6px">Sayb site otomatik</button>`}
+      <div class="err" id="k_serr"></div></div></div>
+    <div class="${lock}">
+    <div class="step"><div class="n">2</div><div style="flex:1"><b>Copi l'code jahez</b><div class="muted">Fih smiya, code admin, clé dyal Hub w lien dyal site. Kay-t-jib mn GitHub.</div><button class="btn pri sm" id="k_copy" style="margin-top:6px">Copier Code.gs</button></div></div>
+    <div class="step"><div class="n">3</div><div style="flex:1"><b>F Gmail dyal l-client</b>
       <div class="muted">Google Sheet jdida → Extensions → Apps Script → msse7 kolchi w 7ott l'code → Deploy → New deployment → Web app → <i>Execute as: Me</i> · <i>Who has access: Anyone</i> → Authorize → copi URL (kat-sali b /exec).</div></div></div>
-    <div class="step ${connected ? "done" : ""}"><div class="n">3</div><div style="flex:1"><b>7ott URL w bda l'essai (${days} jours)</b>
+    <div class="step ${connected ? "done" : ""}"><div class="n">4</div><div style="flex:1"><b>7ott URL w bda l'essai (${days} jours)</b>
+      <div class="muted">Hub kay-rbt l'site b Apps Script otomatik${auto ? "" : " (site manuel: copi config.js ta7t)"}.</div>
       <input id="k_url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(c.api_url)}" style="margin-top:6px" inputmode="url">
-      <button class="btn ok sm" id="k_go" style="margin-top:6px">Verifier w bda l'essai</button><div class="err" id="k_err" style="color:var(--bad)"></div></div></div>
-    <div class="step"><div class="n">4</div><div style="flex:1"><b>Site dyal l-client</b>
-      <div class="muted">Copi had l-fichier <b>config.js</b> f repo dyal l-client (GitHub dyalek), mn ba3d Vercel.</div>
-      <pre id="k_cfg">${esc(configJs(c, c.api_url))}</pre><button class="btn sm" id="k_cfgc">Copier config.js</button></div></div>
+      <button class="btn ok sm" id="k_go" style="margin-top:6px">Verifier w bda l'essai</button><div class="err" id="k_err"></div>
+      ${(auto || !hasSite) ? "" : `<pre id="k_cfg">${esc(configJs(c, c.api_url))}</pre><button class="btn sm" id="k_cfgc">Copier config.js</button>`}</div></div>
     <div class="step"><div class="n">5</div><div style="flex:1"><b>Sift l-client l-liens</b>
       <button class="btn sm" id="k_msg" style="margin-top:6px">Copier message WhatsApp</button> <button class="btn sm" id="k_wa" ${c.telephone ? "" : "disabled"}>Ft7 WhatsApp</button></div></div>
+    </div>
     <div class="muted" style="margin:6px 0 10px">Code admin: <b>${esc(c.admin_pin)}</b> · Clé: <b>${esc(mk.slice(0, 6))}…</b> (m7fouda f Hub)</div>
     <button class="btn" id="k_close" style="width:100%">Sd</button>`);
   $("#k_close").onclick = () => { closeModal(); renderAll(); };
+  const reopen = j => { const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0 && j.client) S.clients[k] = j.client; openKit(S.clients[k]); };
+  const site = $("#k_site");
+  if (site) site.onclick = async () => {
+    setBusy(site, true); site.textContent = "Kaysayb… (7ta 30 s)"; $("#k_serr").textContent = "";
+    try { const j = await api("deploysite", { id:c.id }); toast("Site wjd ✓"); reopen(j); }
+    catch(e){ if (e.message !== "auth"){ $("#k_serr").textContent = e.message; site.textContent = "3awd"; setBusy(site, false); } }
+  };
   $("#k_copy").onclick = async () => {
     const b = $("#k_copy"); setBusy(b, true);
     try { const r = await fetch(RAW_CODE, { cache:"no-store" }); if (!r.ok) throw 0; const raw = await r.text(); if (raw.indexOf("MASTER_KEY") < 0) throw 0; copy(buildCode(raw, c)); }
     catch(e){ toast("Ma9dertch njib l'code mn GitHub"); }
     setBusy(b, false);
   };
-  $("#k_url").oninput = () => { $("#k_cfg").textContent = configJs(c, $("#k_url").value.trim()); };
-  $("#k_cfgc").onclick = () => copy($("#k_cfg").textContent);
+  const cfg = $("#k_cfg"); if (cfg) { $("#k_url").oninput = () => { cfg.textContent = configJs(c, $("#k_url").value.trim()); }; $("#k_cfgc").onclick = () => copy(cfg.textContent); }
   $("#k_go").onclick = async () => {
     const u = $("#k_url").value.trim(), er = $("#k_err"); er.textContent = "";
     if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){ er.textContent = "URL ghalat."; return; }
-    const b = $("#k_go"); setBusy(b, true);
+    const b = $("#k_go"); setBusy(b, true); b.textContent = "Kayverifi…";
     try {
       await api("save", { data:{ id:c.id, api_url:u } });
       await api("remote", { id:c.id, rop:"ping" });
-      const j = await api("remote", { id:c.id, rop:"settrial", days, contact: ls.get("myContact") });
-      const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0) S.clients[k] = j.client;
-      toast("Salon mconnecti ✓ · l'essai bda"); openKit(S.clients[k]);
-    } catch(e){ if (e.message !== "auth") er.textContent = e.message; }
-    setBusy(b, false);
+      let j = await api("remote", { id:c.id, rop:"settrial", days, contact: ls.get("myContact") });
+      if (c.site_slug){ try { j = await api("deploysite", { id:c.id }); } catch(e2){ if (e2.message === "auth") throw e2; toast("L'essai bda, walakin l'site ma tjeddedch: " + e2.message); } }
+      toast("Salon mconnecti ✓ · l'essai bda"); reopen(j);
+    } catch(e){ if (e.message !== "auth"){ er.textContent = e.message; b.textContent = "Verifier w bda l'essai"; setBusy(b, false); } }
   };
-  const site = () => (c.site_url || "").replace(/\/$/, "");
-  const msg = () => `Salam ${c.nom} 👋\nHada site dyal réservation dyalk:\n${site() || "(lien dyal site)"}\n\nPage dyalk (admin): ${site() ? site() + "/admin.html" : "(lien)"}\nCode: ${c.admin_pin}\n\nL'essai ${days} jours bda daba. Ila 3jbk, ${c.prix_dh || 500} DH marra we7da.`;
+  const base = () => (c.site_url || "").replace(/\/$/, "");
+  const msg = () => `Salam ${c.nom} 👋\nHada site dyal réservation dyalk:\n${base()}\n\nPage dyalk (admin): ${base()}/admin.html\nCode: ${c.admin_pin}\n\nL'essai ${days} jours bda daba. Ila 3jbk, ${c.prix_dh || 500} DH marra we7da.`;
   $("#k_msg").onclick = () => copy(msg());
   $("#k_wa").onclick = () => window.open("https://wa.me/" + phoneDigits(c.telephone) + "?text=" + encodeURIComponent(msg()), "_blank");
 }
