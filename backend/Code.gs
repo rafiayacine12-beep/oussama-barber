@@ -33,6 +33,8 @@ const SALON = 'Barber Junior';
 // ESSAI GRATUIT: 'YYYY-MM-DD' = akher nhar dyal l-essai. Men b3dou l-réservations w l-admin kaytsddo. Khawi = bla limite (client li khlles).
 const TRIAL_END = '';
 const TRIAL_CONTACT = '';                 // numéro WhatsApp dyalek (212…) bach l-client yt3awd m3ak mli ytsala l-essai
+// HUB: clé sirriya li kat5li l-hub (platforme dyal mol l-système) y7kem f had salon (essai/blocage/payé/stats). Khawi = l-hub ma ykhdmch. Beddlha GHIR f Apps Script (repo public)
+const MASTER_KEY = '';
 // Équipe par défaut (mra lowla). Mn b3d kolchi katbeddlo men page admin → onglet "Équipe".
 const DEFAULT_TEAM = ['Junior', 'Yassine', 'Aymane'];
 const DEFAULT_HOURS = ['11:00', '21:00'];
@@ -82,11 +84,17 @@ function toMin_(s) { const p = s.split(':'); return Number(p[0]) * 60 + Number(p
 function hh_(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
 function phone_(p) { let d = String(p || '').replace(/\D/g, ''); if (d.indexOf('212') === 0) d = '0' + d.slice(3); return d; }
 function txt_(v) { return "'" + v; }
+function trialState_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('trial') || 'null') || {}; } catch (e) { return {}; } }
 function trial_() {
-  if (!TRIAL_END) return null;
-  const p = String(TRIAL_END).split('-').map(Number), q = today_().split('-').map(Number);
+  const o = trialState_();
+  if (o.paid) return null;                                   // khlles → bla limite
+  const end = (o.end !== undefined && o.end !== null) ? o.end : TRIAL_END;
+  const contact = (o.contact !== undefined && o.contact !== null) ? o.contact : TRIAL_CONTACT;
+  if (o.blocked) return { end: end || '', days: -1, expired: true, contact: contact };   // blocage mn l-hub
+  if (!end) return null;
+  const p = String(end).split('-').map(Number), q = today_().split('-').map(Number);
   const days = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(q[0], q[1] - 1, q[2])) / 86400000);
-  return { end: TRIAL_END, days: days, expired: days < 0, contact: TRIAL_CONTACT };
+  return { end: end, days: days, expired: days < 0, contact: contact };
 }
 function today_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
 function id_() { return Utilities.getUuid().slice(0, 8).toUpperCase(); }
@@ -309,11 +317,67 @@ function loyalty_(phone) {
   return { ok: true, visits: visits };
 }
 
+/* ---------------- HUB (contrôle à distance) ---------------- */
+function masterKey_() { return PropertiesService.getScriptProperties().getProperty('masterkey') || MASTER_KEY || ''; }
+function ts_(v) { if (v instanceof Date) return v.getTime(); const t = Date.parse(String(v).replace(/^'/, '')); return isNaN(t) ? 0 : t; }
+function saveTrial_(o) { PropertiesService.getScriptProperties().setProperty('trial', JSON.stringify(o)); }
+function master_(b) {
+  const cache = CacheService.getScriptCache(), fails = Number(cache.get('mkfails') || 0);
+  const mk = masterKey_();
+  if (!mk) return { ok: false, error: 'nokey' };
+  if (fails >= 8) return { ok: false, error: 'locked' };
+  if (String(b.key || '') !== mk) { cache.put('mkfails', String(fails + 1), 900); return { ok: false, error: 'key' }; }
+  cache.remove('mkfails');
+  const o = trialState_();
+  switch (b.op) {
+    case 'ping': return { ok: true, v: 12 };
+    case 'info': {
+      const t = today_(), now = Date.now();
+      const rows = rows_('Reservations').filter(r => r.date !== '' && !cancelled_(r.statut || 'confirmé'));
+      const d7 = t7_();
+      let total = 0, last7 = 0, today = 0, upcoming = 0, pend = 0, absent = 0, lastTs = 0;
+      rows.forEach(r => {
+        const d = day_(r.date); total++;
+        if (d === t) today++;
+        if (d >= t) upcoming++;
+        if (d >= d7) last7++;
+        if (pending_(r.statut)) pend++;
+        if (absent_(r.statut)) absent++;
+        const c = ts_(r.cree_le); if (c > lastTs) lastTs = c;
+      });
+      let orders = 0; try { orders = rows_('Commandes').filter(r => r.id).length; } catch (e) {}
+      const c = config_();
+      return { ok: true, v: 12, salon: (c.salon && c.salon.nom) || SALON, trial: trial_(), paid: !!o.paid, blocked: !!o.blocked,
+        stats: { total: total, last7: last7, today: today, upcoming: upcoming, pending: pend, absent: absent, orders: orders,
+                 lastBooking: lastTs ? Utilities.formatDate(new Date(lastTs), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '' },
+        team: (c.coiffeurs || []).length };
+    }
+    case 'settrial': {                         // end = 'YYYY-MM-DD' (wla 'days' = ch7al mn nhar mn lyoum)
+      let end = b.end;
+      if (!isDate_(end)) {
+        const n = Number(b.days);
+        if (!(n >= 0 && n <= 3650)) return { ok: false, error: 'date' };
+        const d = new Date(); d.setDate(d.getDate() + n); end = Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      o.end = end; o.paid = false; o.blocked = false;
+      if (b.contact !== undefined) o.contact = String(b.contact).replace(/\D/g, '');
+      saveTrial_(o); return { ok: true, trial: trial_() };
+    }
+    case 'block':   o.blocked = true; saveTrial_(o); return { ok: true, trial: trial_() };
+    case 'unblock': o.blocked = false; saveTrial_(o); return { ok: true, trial: trial_() };
+    case 'paid':    o.paid = true; o.blocked = false; saveTrial_(o); return { ok: true, trial: trial_() };
+    case 'contact': o.contact = String(b.contact || '').replace(/\D/g, ''); saveTrial_(o); return { ok: true };
+    default: return { ok: false, error: 'op' };
+  }
+}
+function t7_() { const d = new Date(); d.setDate(d.getDate() - 7); return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+
 /* ---------------- POST ---------------- */
 const READ_OPS = ['login', 'list', 'pending', 'blocked', 'blocks', 'waitlist', 'stats', 'getnotif', 'getconfig', 'getshop', 'orders'];
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'json' }); }
+  if (b.action === 'master') return json_(master_(b));   // l-hub: khddam 7ta ila l-essai tsala / l-salon mblokee
   const tr = trial_();
   if (tr && tr.expired && ['book', 'order', 'waitlist', 'admin'].indexOf(b.action || 'book') >= 0) return json_({ ok: false, error: 'trial' });
   // L-9raya (admin) ma kat7tajch lock: kaytjbdo b jouj f nefs l-wa9t → l-admin kayt7el dghya
