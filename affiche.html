@@ -38,7 +38,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webk
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" onclick="print()">Imprimer / PDF</button><span>A4 · kayt-ma3louma men l-URL (nom, url, couleur, tel, adresse)</span></div>
+<div class="bar"><button type="button" onclick="print()">Imprimer / PDF</button><span>A4 · otomatik men l-salon: smiya, adresse, tel w QR dyal site dyalek</span></div>
 <main class="sheet" id="sheet">
   <div class="top"><small>Réservation en ligne</small><h1 id="nom">Barber Junior</h1></div>
   <p class="hook">Réservi <em>f 30 seconde</em><br>bla ma t3ayet, bla ma ttsenna</p>
@@ -48,16 +48,19 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webk
   <p class="foot"><b id="adr">Tabriquet, Salé</b><br><span id="tel"></span></p>
   <p class="url" id="url"></p>
 </main>
+<script src="config.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  var nom = q.get("nom") || "Barber Junior", url = q.get("url") || location.origin + "/";
+  var C = window.SITE_CONFIG || {};
+  var nom = q.get("nom") || C.salon || "Barber Junior", url = q.get("url") || location.origin + "/";
   var c = q.get("couleur"); if (c && /^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty("--c", c);
   document.getElementById("nom").textContent = nom;
   document.title = "Affiche · " + nom;
-  if (q.get("adresse")) document.getElementById("adr").textContent = q.get("adresse");
-  if (q.get("tel")) document.getElementById("tel").textContent = q.get("tel");
+  var ad = q.get("adresse") || C.adresse || C.ville, tl = q.get("tel") || C.telAffiche;
+  if (ad) document.getElementById("adr").textContent = ad;
+  if (tl) document.getElementById("tel").textContent = tl;
   document.getElementById("url").textContent = url.replace(/^https?:\/\//, "");
   var qr = qrcode(0, "M"); qr.addData(url); qr.make();
   document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
