@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Barber Hub</title>
+<script src="config.js"></script>
+<style>
+:root{--bg:#F5F6FA;--card:#fff;--ink:#101828;--mut:#667085;--line:#E4E7EC;--pri:#2744D8;--pri2:#EEF2FF;--ok:#12805C;--ok2:#E7F6EF;--warn:#B54708;--warn2:#FFF4E5;--bad:#B42318;--bad2:#FEECEB;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 90px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px}.logo span{color:var(--pri)}
+.sp{flex:1}
+.tabs{max-width:1080px;margin:0 auto;padding:0 14px 10px;display:flex;gap:6px;overflow-x:auto}
+.tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;color:var(--mut);white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:#fff;border-color:#F4C7C3;color:var(--bad)}
+a.btn{text-decoration:none;color:var(--ink)}
+.btn.sm{padding:7px 10px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:17px;margin:18px 2px 10px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)!important}}
+@media(min-width:1040px){.grid.g3{grid-template-columns:1fr 1fr 1fr}}
+.kpis{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.5px}.kpi span{color:var(--mut);font-size:12.5px;font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri2)}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.b-essai{background:var(--pri2);color:var(--pri)}.b-paye{background:var(--ok2);color:var(--ok)}
+.b-bloque,.b-expire{background:var(--bad2);color:var(--bad)}.b-nouveau,.b-libre{background:#F2F4F7;color:var(--mut)}
+.cl h3{margin:0;font-size:16px}.cl .sub{color:var(--mut);font-size:13px}
+.cl .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.nums div{background:#F9FAFB;border-radius:12px;padding:8px;text-align:center}
+.nums b{display:block;font-size:19px}.nums span{font-size:11.5px;color:var(--mut);font-weight:600}
+.warn{background:var(--warn2);color:var(--warn);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600;margin-bottom:10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.muted{color:var(--mut);font-size:13px}
+.bar{height:10px;border-radius:99px;background:#EEF0F4;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut);font-size:12px}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:100%;max-width:380px}
+.err{color:var(--bad);font-weight:700;font-size:13px;min-height:18px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.45);display:grid;place-items:end center;z-index:50}
+@media(min-width:720px){.modal{place-items:center}}
+.modal .sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
+@media(min-width:720px){.modal .sheet{border-radius:20px}}
+.step{display:flex;gap:10px;margin:12px 0}.step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.step.done .n{background:var(--ok)}
+pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:12px;overflow:auto;max-height:140px;margin:8px 0}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+</style>
+</head>
+<body>
+
+<!-- 1) URL dyal Hub (mra we7da) -->
+<div class="center" id="setup" hidden>
+  <div class="box card">
+    <div class="logo">Barber <span>Hub</span></div>
+    <p class="muted">7ott URL dyal Apps Script dyal Hub (li kat-sali b <b>/exec</b>). Mra we7da bark f had l'appareil.</p>
+    <input id="setupUrl" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocapitalize="off">
+    <div class="err" id="setupErr"></div>
+    <button class="btn pri" id="setupGo" style="width:100%;margin-top:6px">Kml</button>
+  </div>
+</div>
+
+<!-- 2) PIN -->
+<div class="center" id="login" hidden>
+  <div class="box card">
+    <div class="logo">Barber <span>Hub</span></div>
+    <p class="muted">Dkhl l-code sirri dyalek.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code">
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" id="loginGo" style="width:100%;margin-top:6px">Dkhl</button>
+    <p style="text-align:center;margin:14px 0 0"><a href="#" id="changeUrl" class="muted">Beddel URL dyal Hub</a></p>
+  </div>
+</div>
+
+<!-- 3) App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="in">
+      <div class="logo">Barber <span>Hub</span></div><div class="sp"></div>
+      <button class="btn sm" id="refresh">↻ Actualiser</button>
+      <button class="btn sm" id="logout">Khrej</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-tab="clients">Clients</button>
+      <button class="tab" data-tab="stats">Stats</button>
+      <button class="tab" data-tab="pay">Paiements</button>
+      <button class="tab" data-tab="new">+ Salon jdid</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section id="v-clients"></section>
+    <section id="v-stats" hidden></section>
+    <section id="v-pay" hidden></section>
+    <section id="v-new" hidden></section>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const ls = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+const RAW_CODE = "https://raw.githubusercontent.com/rafiayacine12-beep/oussama-barber/main/backend/Code.gs";
+
+let HUB = ls.get("hubUrl") || ((window.HUB_CONFIG || {}).apiUrl || "");
+let PIN = ls.get("hubPin");
+const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "clients" };
+
+/* ---------- helpers ---------- */
+function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
+const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande" };
+async function api(op, data){
+  let j;
+  try {
+    const r = await fetch(HUB, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pin: PIN, op }, data || {})) });
+    j = await r.json();
+  } catch(e){ throw new Error("Ma kaynach connexion m3a Hub"); }
+  if (!j.ok){
+    if (j.error === "pin"){ doLogout("Code ghalat"); throw new Error("auth"); }
+    throw new Error(ERR[j.error] || j.error || "Mochkil");
+  }
+  return j;
+}
+const num = n => Number(n || 0).toLocaleString("fr-FR");
+const phoneDigits = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "212" + d.slice(1); return d; };
+const daysLeft = c => { const t = c.info && c.info.trial; if (t && typeof t.days === "number") return t.days; if (c.trial_end && S.today){ const a = c.trial_end.split("-").map(Number), b = S.today.split("-").map(Number); return Math.round((Date.UTC(a[0],a[1]-1,a[2]) - Date.UTC(b[0],b[1]-1,b[2])) / 864e5); } return null; };
+const LABEL = { nouveau:"Jdid", essai:"Essai", expire:"Essai tsala", paye:"Payé ✓", bloque:"Mblokee", libre:"Bla limite" };
+function badge(c){ const d = daysLeft(c); let l = LABEL[c.statut] || c.statut; if (c.statut === "essai" && d !== null) l = d === 0 ? "Essai · lyoum akher nhar" : "Essai · J-" + d; return `<span class="badge b-${esc(c.statut)}">${esc(l)}</span>`; }
+const paidOf = id => S.pays.filter(p => p.client_id === id).reduce((a, p) => a + p.montant, 0);
+const clientName = id => (S.clients.find(c => c.id === id) || {}).nom || "—";
+function setBusy(btn, on){ if (btn) btn.disabled = !!on; }
+
+/* ---------- auth / boot ---------- */
+function show(id){ ["setup","login","app"].forEach(x => $("#" + x).hidden = x !== id); }
+function doLogout(msg){ ls.del("hubPin"); PIN = ""; $("#loginErr").textContent = msg || ""; $("#pin").value = ""; show("login"); }
+async function boot(){
+  if (!HUB){ show("setup"); return; }
+  if (!PIN){ show("login"); return; }
+  try { await load(true); show("app"); setTab(S.tab); } catch(e){ if (e.message !== "auth"){ show("login"); $("#loginErr").textContent = e.message; } }
+}
+$("#setupGo").onclick = () => { const u = $("#setupUrl").value.trim(); if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){ $("#setupErr").textContent = "URL ghalat (khasso ybda b https://script.google.com/macros/s/ w ysali b /exec)"; return; } HUB = u; ls.set("hubUrl", u); show("login"); };
+$("#changeUrl").onclick = e => { e.preventDefault(); ls.del("hubUrl"); HUB = ""; $("#setupUrl").value = ""; show("setup"); };
+$("#loginGo").onclick = async () => {
+  const p = $("#pin").value.trim(); if (!p) return;
+  const b = $("#loginGo"); setBusy(b, true); $("#loginErr").textContent = "";
+  PIN = p;
+  try { await api("login"); ls.set("hubPin", p); await load(true); show("app"); setTab("clients"); }
+  catch(e){ if (e.message !== "auth") { PIN = ""; $("#loginErr").textContent = e.message; } }
+  setBusy(b, false);
+};
+$("#pin").addEventListener("keydown", e => { if (e.key === "Enter") $("#loginGo").click(); });
+$("#logout").onclick = () => doLogout("");
+$("#refresh").onclick = async () => { const b = $("#refresh"); setBusy(b, true); b.textContent = "…"; try { const j = await api("checkall"); apply(j); toast("Actualisé ✓"); renderAll(); } catch(e){ if (e.message !== "auth") toast(e.message); } b.textContent = "↻ Actualiser"; setBusy(b, false); };
+
+async function load(){ apply(await api("list")); }
+function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; }
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  S.tab = t;
+  $$(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  ["clients","stats","pay","new"].forEach(x => $("#v-" + x).hidden = x !== t);
+  renderAll();
+}
+$("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.tab); };
+function renderAll(){ if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else renderNew(); }
+
+/* ---------- Clients ---------- */
+function renderClients(){
+  const cs = S.clients, cnt = k => cs.filter(c => c.statut === k).length;
+  const rev = S.pays.reduce((a, p) => a + p.montant, 0);
+  const f = S.filter, q = S.q.toLowerCase();
+  const list = cs.filter(c => (f === "all" || c.statut === f) && (!q || (c.nom + " " + c.ville).toLowerCase().includes(q)));
+  $("#v-clients").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${cs.length}</b><span>Salons</span></div>
+      <div class="kpi"><b>${cnt("essai")}</b><span>F l-essai</span></div>
+      <div class="kpi"><b>${cnt("paye")}</b><span>Khlsso</span></div>
+      <div class="kpi"><b>${num(rev)} DH</b><span>Dkhl l-jib</span></div>
+    </div>
+    <input id="q" placeholder="Qelleb 3la salon…" value="${esc(S.q)}">
+    <div class="chips">${[["all","Kolchi"],["essai","Essai"],["paye","Payé"],["expire","Tsala"],["bloque","Mblokee"],["nouveau","Jdid"]].map(([k,l]) => `<button class="chip ${f===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
+    ${list.length ? `<div class="grid g3">${list.map(card).join("")}</div>` : `<div class="empty">${cs.length ? "Ma kayn ta salon f had l-filtre." : "Mazal ma 3ndek ta salon. Sir l '+ Salon jdid'."}</div>`}`;
+  const qi = $("#q"); qi.oninput = () => { S.q = qi.value; const p = qi.selectionStart; renderClients(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); };
+  $$(".chip").forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderClients(); });
+}
+function card(c){
+  const i = c.info || {}, st = i.stats, d = daysLeft(c);
+  let warn = "";
+  if (i.error) warn = "Salon ma jawbch — chouf URL w MASTER_KEY.";
+  else if (c.statut === "nouveau") warn = "Mazal ma tconnectach. Kml l'installation (Kit).";
+  else if (c.statut === "essai" && st && st.total === 0) warn = "Mazal ma jat ta réservation.";
+  else if (c.statut === "essai" && d !== null && d <= 1 && st) warn = "L-essai kaysali — wa9t l-closing.";
+  else if (st && st.pending > 0) warn = st.pending + " réservation(s) f l-intidar.";
+  const last = st && st.lastBooking ? st.lastBooking : "—";
+  const blocked = c.statut === "bloque" || c.statut === "expire";
+  return `<div class="card cl" data-id="${esc(c.id)}">
+    <div class="top"><div><h3>${esc(c.nom)}</h3><div class="sub">${esc(c.ville)}${c.telephone ? " · " + esc(c.telephone) : ""}</div></div>${badge(c)}</div>
+    ${st ? `<div class="nums"><div><b>${st.last7}</b><span>7 jours</span></div><div><b>${st.total}</b><span>Total</span></div><div><b>${st.today}</b><span>Lyoum</span></div></div>
+    <div class="muted" style="margin-bottom:10px">Akher réservation: ${esc(last)}${c.info_at ? " · check " + esc(c.info_at.slice(5)) : ""}</div>` : `<div class="muted" style="margin:10px 0">Ma kaynach stats mazal.</div>`}
+    ${warn ? `<div class="warn">${esc(warn)}</div>` : ""}
+    <div class="acts">
+      ${c.statut === "nouveau" ? `<button class="btn pri sm" data-a="kit">Kit installation</button>` : `<button class="btn sm" data-a="check">↻</button>`}
+      ${c.statut !== "nouveau" && c.statut !== "paye" ? `<button class="btn sm" data-a="plus3">+3 jours</button>` : ""}
+      ${c.statut !== "paye" && c.statut !== "nouveau" ? `<button class="btn ok sm" data-a="paid">Khllss ✓</button>` : ""}
+      ${c.statut !== "nouveau" ? (blocked ? `<button class="btn sm" data-a="unblock">Fta7</button>` : `<button class="btn bad sm" data-a="block">Blokih</button>`) : ""}
+      ${c.telephone ? `<button class="btn sm" data-a="wa">WhatsApp</button>` : ""}
+      ${c.site_url ? `<a class="btn sm" href="${esc(c.site_url)}" target="_blank" rel="noopener">Site</a><a class="btn sm" href="${esc(c.site_url.replace(/\/$/, ""))}/admin.html" target="_blank" rel="noopener">Admin</a>` : ""}
+      <button class="btn sm" data-a="edit">Beddel</button>
+    </div></div>`;
+}
+$("#v-clients").onclick = async e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = b.closest("[data-id]").dataset.id, c = S.clients.find(x => x.id === id); if (!c) return;
+  const a = b.dataset.a;
+  try {
+    if (a === "kit") return openKit(c);
+    if (a === "edit") return openEdit(c);
+    if (a === "wa") return window.open("https://wa.me/" + phoneDigits(c.telephone) + "?text=" + encodeURIComponent(waText(c)), "_blank");
+    setBusy(b, true);
+    let j;
+    if (a === "check") j = await api("check", { id });
+    else if (a === "plus3") j = await api("remote", { id, rop:"settrial", days:3, contact: ls.get("myContact") });
+    else if (a === "block"){ if (!confirm("Blokih " + c.nom + " daba? L-clients dyalo ma ghaydkhlouch.")) { setBusy(b, false); return; } j = await api("remote", { id, rop:"block" }); }
+    else if (a === "unblock") j = await api("remote", { id, rop:"unblock" });
+    else if (a === "paid"){
+      const m = prompt("Ch7al khllss " + c.nom + " (DH)?", c.prix_dh || 500); if (m === null){ setBusy(b, false); return; }
+      j = await api("remote", { id, rop:"paid", montant: Number(m) || 0 }); await load();
+    }
+    if (j && j.client){ const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; }
+    if (j && j.remote === false) toast(j.error || "Salon ma jawbch"); else toast("Tzad ✓");
+  } catch(err){ if (err.message !== "auth") toast(err.message); }
+  renderClients();
+};
+function waText(c){
+  const st = c.info && c.info.stats, n = st ? st.total : 0, d = daysLeft(c);
+  if (c.statut === "paye") return `Salam ${c.nom} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna.`;
+  if (c.statut === "bloque" || c.statut === "expire") return `Salam ${c.nom} 👋 l'essai dyal système dyal réservation tsala. Bach nrje3o khdam: ${c.prix_dh || 500} DH marra we7da. Bghiti nkml?`;
+  if (c.statut === "essai") return `Salam ${c.nom} 👋 chno ra2yk f système dyal réservation? ${n ? "Jatk " + n + " réservation(s) 7ta daba 🎉." : "N3awnk bach tbda tstqbel réservations."}${d !== null && d <= 1 ? " L-essai kaysali 9rib." : ""} ${c.prix_dh || 500} DH marra we7da ila 3jbk.`;
+  return `Salam ${c.nom} 👋`;
+}
+
+/* ---------- edit ---------- */
+function field(id, label, v, extra){ return `<label for="${id}">${label}</label><input id="${id}" value="${esc(v)}" ${extra || ""}>`; }
+function openModal(html){ $("#sheet").innerHTML = html; $("#modal").hidden = false; }
+function closeModal(){ $("#modal").hidden = true; $("#sheet").innerHTML = ""; }
+$("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+function openEdit(c){
+  openModal(`<h2 style="margin-top:0">${esc(c.nom)}</h2>
+    ${field("e_nom","Smiya dyal salon",c.nom)}${field("e_ville","Lmdina",c.ville)}${field("e_tel","WhatsApp dyal mol salon",c.telephone,'inputmode="tel"')}
+    ${field("e_site","Lien dyal site (https://…)",c.site_url,'inputmode="url"')}${field("e_api","URL Apps Script (/exec)",c.api_url,'inputmode="url"')}
+    <div class="row"><div>${field("e_prix","Prix (DH)",c.prix_dh,'inputmode="numeric"')}</div><div>${field("e_abo","Abonnement/chhar (DH)",c.abo_dh,'inputmode="numeric"')}</div></div>
+    ${field("e_pin","Code admin dyal salon",c.admin_pin)}${field("e_key","MASTER_KEY",c.master_key)}
+    <label for="e_note">Note</label><textarea id="e_note" rows="2">${esc(c.note)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="e_save">Sjjel</button><button class="btn" id="e_close">Sd</button></div>
+    <div style="margin-top:12px"><button class="btn bad sm" id="e_del">Msse7 had salon mn Hub</button></div>`);
+  $("#e_close").onclick = closeModal;
+  $("#e_save").onclick = async () => {
+    try {
+      const j = await api("save", { data:{ id:c.id, nom:$("#e_nom").value, ville:$("#e_ville").value, telephone:$("#e_tel").value, site_url:$("#e_site").value, api_url:$("#e_api").value, prix_dh:$("#e_prix").value, abo_dh:$("#e_abo").value, admin_pin:$("#e_pin").value, master_key:$("#e_key").value, note:$("#e_note").value } });
+      const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0) S.clients[k] = j.client;
+      closeModal(); renderAll(); toast("Tsjjel ✓");
+    } catch(e){ if (e.message !== "auth") toast(e.message); }
+  };
+  $("#e_del").onclick = async () => {
+    if (!confirm("Msse7 " + c.nom + " mn Hub? Site dyalo w Sheet dyalo ma ghaytmss7ouch.")) return;
+    try { await api("delete", { id:c.id }); S.clients = S.clients.filter(x => x.id !== c.id); closeModal(); renderAll(); } catch(e){ if (e.message !== "auth") toast(e.message); }
+  };
+}
+
+/* ---------- Stats ---------- */
+function renderStats(){
+  const cs = S.clients, rev = S.pays.reduce((a, p) => a + p.montant, 0);
+  const month = (S.today || "").slice(0, 7), revM = S.pays.filter(p => p.date.startsWith(month)).reduce((a, p) => a + p.montant, 0);
+  const mrr = cs.filter(c => c.statut === "paye").reduce((a, c) => a + (c.abo_dh || 0), 0);
+  const trialed = cs.filter(c => c.statut !== "nouveau").length, paid = cs.filter(c => c.statut === "paye").length;
+  const conv = trialed ? Math.round(paid / trialed * 100) : 0;
+  const w7 = cs.reduce((a, c) => a + ((c.info && c.info.stats && c.info.stats.last7) || 0), 0);
+  const rows = cs.filter(c => c.info && c.info.stats).sort((a, b) => b.info.stats.last7 - a.info.stats.last7), mx = Math.max(1, ...rows.map(c => c.info.stats.last7));
+  $("#v-stats").innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${num(rev)} DH</b><span>Total encaissé</span></div>
+      <div class="kpi"><b>${num(revM)} DH</b><span>Had chhar</span></div>
+      <div class="kpi"><b>${num(mrr)} DH</b><span>Abonnements/chhar</span></div>
+      <div class="kpi"><b>${conv}%</b><span>Essai → payé (${paid}/${trialed})</span></div>
+    </div>
+    <div class="card"><b>${w7}</b> <span class="muted">réservations f 7 d l-ayyam, f ${rows.length} salon(s)</span>
+      <div style="margin-top:12px;display:grid;gap:10px">${rows.length ? rows.map(c => `<div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${esc(c.nom)}</span><span>${c.info.stats.last7}</span></div><div class="bar"><i style="width:${Math.round(c.info.stats.last7 / mx * 100)}%"></i></div></div>`).join("") : `<div class="muted">Dir "Actualiser" bach yjibo stats.</div>`}</div></div>
+    <h2>Chkoun khssou ytsabe3</h2>
+    <div class="card">${(() => { const l = cs.filter(c => ["essai","expire"].includes(c.statut)).sort((a, b) => (daysLeft(a) ?? 99) - (daysLeft(b) ?? 99)); return l.length ? `<table>${l.map(c => `<tr><td><b>${esc(c.nom)}</b><div class="muted">${(c.info && c.info.stats ? c.info.stats.total : 0)} réservations</div></td><td>${badge(c)}</td><td style="text-align:right">${c.telephone ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${phoneDigits(c.telephone)}?text=${encodeURIComponent(waText(c))}">WhatsApp</a>` : ""}</td></tr>`).join("")}</table>` : `<div class="muted">Ma kayn ta salon f l-essai.</div>`; })()}</div>`;
+}
+
+/* ---------- Paiements ---------- */
+function renderPay(){
+  const opts = S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join("");
+  $("#v-pay").innerHTML = `
+    <h2 style="margin-top:14px">Zid khlass</h2>
+    <div class="card"><div class="row"><div><label>Salon</label><select id="p_c">${opts}</select></div><div><label>Montant (DH)</label><input id="p_m" inputmode="numeric" placeholder="500"></div></div>
+      <div class="row"><div><label>Noû3</label><select id="p_t"><option value="setup">Setup (marra we7da)</option><option value="abonnement">Abonnement</option><option value="autre">Autre</option></select></div><div><label>Date</label><input id="p_d" type="date" value="${esc(S.today)}"></div></div>
+      <label>Note</label><input id="p_n" placeholder="ex: cash / virement">
+      <button class="btn pri" id="p_add" style="margin-top:12px;width:100%" ${S.clients.length ? "" : "disabled"}>Zid</button></div>
+    <h2>L-historique</h2>
+    <div class="card">${S.pays.length ? `<table><tr><th>Date</th><th>Salon</th><th>Noû3</th><th style="text-align:right">DH</th><th></th></tr>${S.pays.map(p => `<tr><td>${esc(p.date)}</td><td>${esc(clientName(p.client_id))}</td><td>${esc(p.type)}${p.note ? `<div class="muted">${esc(p.note)}</div>` : ""}</td><td style="text-align:right"><b>${num(p.montant)}</b></td><td><button class="btn sm" data-del="${esc(p.id)}">✕</button></td></tr>`).join("")}</table>` : `<div class="empty" style="padding:20px">Ma kayn ta khlass mazal.</div>`}</div>`;
+  const add = $("#p_add");
+  if (add) add.onclick = async () => {
+    try { const j = await api("addpay", { client_id:$("#p_c").value, montant:$("#p_m").value, ptype:$("#p_t").value, date:$("#p_d").value, note:$("#p_n").value }); apply(j); toast("Tzad ✓"); renderPay(); } catch(e){ if (e.message !== "auth") toast(e.message); }
+  };
+}
+$("#v-pay").onclick = async e => { const b = e.target.closest("[data-del]"); if (!b || !confirm("Msse7 had khlass?")) return; try { apply(await api("delpay", { id:b.dataset.del })); renderPay(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
+
+/* ---------- + Salon jdid ---------- */
+const rnd6 = () => String(Math.floor(100000 + Math.random() * 900000));
+function renderNew(){
+  $("#v-new").innerHTML = `<h2 style="margin-top:14px">Salon jdid</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Sjjel l-salon, mn ba3d Hub kay3tik l'code jahez w l-khotowat bach tdir l'installation.</p>
+      ${field("n_nom","Smiya dyal salon","")}${field("n_ville","Lmdina","")}${field("n_tel","WhatsApp dyal mol salon","",'inputmode="tel" placeholder="06…"')}${field("n_site","Lien dyal site (ila 3ndek, optionnel)","",'inputmode="url" placeholder="https://…vercel.app"')}
+      <div class="row"><div>${field("n_prix","Prix (DH)","500",'inputmode="numeric"')}</div><div>${field("n_abo","Abonnement/chhar (DH)","0",'inputmode="numeric"')}</div></div>
+      <div class="row"><div>${field("n_pin","Code admin dyal salon",rnd6())}</div><div>${field("n_days","Jours dyal essai","3",'inputmode="numeric"')}</div></div>
+      <label>WhatsApp dyalek (kayban l-client mli ytsala l-essai)</label><input id="n_me" inputmode="tel" value="${esc(ls.get("myContact"))}" placeholder="06…">
+      <button class="btn pri" id="n_go" style="width:100%;margin-top:14px">Sjjel w wjjed l-kit</button></div>`;
+  $("#n_go").onclick = async () => {
+    const nom = $("#n_nom").value.trim(); if (!nom){ toast("Kteb smiyt salon"); return; }
+    const b = $("#n_go"); setBusy(b, true);
+    try {
+      ls.set("myContact", phoneDigits($("#n_me").value)); ls.set("trialDays", $("#n_days").value || "3");
+      const j = await api("save", { data:{ nom, ville:$("#n_ville").value, telephone:$("#n_tel").value, site_url:$("#n_site").value.trim(), prix_dh:$("#n_prix").value, abo_dh:$("#n_abo").value, admin_pin:$("#n_pin").value.trim() || rnd6() } });
+      S.clients.push(j.client); openKit(j.client);
+    } catch(e){ if (e.message !== "auth") toast(e.message); }
+    setBusy(b, false);
+  };
+}
+
+/* ---------- Kit d'installation ---------- */
+function buildCode(raw, c){
+  const q = s => String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const set = (name, val) => { raw = raw.replace(new RegExp("const " + name + " = '[^']*';"), () => "const " + name + " = '" + q(val) + "';"); };
+  set("ADMIN_PIN", c.admin_pin || rnd6()); set("SALON", c.nom); set("MASTER_KEY", c.master_key);
+  set("TRIAL_CONTACT", ls.get("myContact") || ""); if (c.site_url) set("SITE_URL", c.site_url.replace(/\/$/, ""));
+  return raw;
+}
+function configJs(c, url){
+  const w = phoneDigits(c.telephone), tel = String(c.telephone || "").replace(/^'/, "");
+  return `window.SITE_CONFIG = {\n  salon: ${JSON.stringify(c.nom)},\n  ville: ${JSON.stringify(c.ville || "")},\n  adresse: ${JSON.stringify(c.ville || "")},\n  whatsapp: ${JSON.stringify(w)},\n  telAffiche: ${JSON.stringify(tel)},\n  apiUrl: ${JSON.stringify(url || "")}\n};\n`;
+}
+function openKit(c){
+  const days = Number(ls.get("trialDays")) || 3, mk = c.master_key;
+  const connected = !!(c.api_url && c.statut !== "nouveau");
+  openModal(`<h2 style="margin-top:0">Kit: ${esc(c.nom)}</h2>
+    <div class="step"><div class="n">1</div><div style="flex:1"><b>Copi l'code jahez</b><div class="muted">Fih smiya, code admin w clé dyal Hub. Kay-t-jib mn GitHub.</div><button class="btn pri sm" id="k_copy" style="margin-top:6px">Copier Code.gs</button></div></div>
+    <div class="step"><div class="n">2</div><div style="flex:1"><b>F Gmail dyal l-client</b>
+      <div class="muted">Google Sheet jdida → Extensions → Apps Script → msse7 kolchi w 7ott l'code → Deploy → New deployment → Web app → <i>Execute as: Me</i> · <i>Who has access: Anyone</i> → Authorize → copi URL (kat-sali b /exec).</div></div></div>
+    <div class="step ${connected ? "done" : ""}"><div class="n">3</div><div style="flex:1"><b>7ott URL w bda l'essai (${days} jours)</b>
+      <input id="k_url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(c.api_url)}" style="margin-top:6px" inputmode="url">
+      <button class="btn ok sm" id="k_go" style="margin-top:6px">Verifier w bda l'essai</button><div class="err" id="k_err" style="color:var(--bad)"></div></div></div>
+    <div class="step"><div class="n">4</div><div style="flex:1"><b>Site dyal l-client</b>
+      <div class="muted">Copi had l-fichier <b>config.js</b> f repo dyal l-client (GitHub dyalek), mn ba3d Vercel.</div>
+      <pre id="k_cfg">${esc(configJs(c, c.api_url))}</pre><button class="btn sm" id="k_cfgc">Copier config.js</button></div></div>
+    <div class="step"><div class="n">5</div><div style="flex:1"><b>Sift l-client l-liens</b>
+      <button class="btn sm" id="k_msg" style="margin-top:6px">Copier message WhatsApp</button> <button class="btn sm" id="k_wa" ${c.telephone ? "" : "disabled"}>Ft7 WhatsApp</button></div></div>
+    <div class="muted" style="margin:6px 0 10px">Code admin: <b>${esc(c.admin_pin)}</b> · Clé: <b>${esc(mk.slice(0, 6))}…</b> (m7fouda f Hub)</div>
+    <button class="btn" id="k_close" style="width:100%">Sd</button>`);
+  $("#k_close").onclick = () => { closeModal(); renderAll(); };
+  $("#k_copy").onclick = async () => {
+    const b = $("#k_copy"); setBusy(b, true);
+    try { const r = await fetch(RAW_CODE, { cache:"no-store" }); if (!r.ok) throw 0; const raw = await r.text(); if (raw.indexOf("MASTER_KEY") < 0) throw 0; copy(buildCode(raw, c)); }
+    catch(e){ toast("Ma9dertch njib l'code mn GitHub"); }
+    setBusy(b, false);
+  };
+  $("#k_url").oninput = () => { $("#k_cfg").textContent = configJs(c, $("#k_url").value.trim()); };
+  $("#k_cfgc").onclick = () => copy($("#k_cfg").textContent);
+  $("#k_go").onclick = async () => {
+    const u = $("#k_url").value.trim(), er = $("#k_err"); er.textContent = "";
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u)){ er.textContent = "URL ghalat."; return; }
+    const b = $("#k_go"); setBusy(b, true);
+    try {
+      await api("save", { data:{ id:c.id, api_url:u } });
+      await api("remote", { id:c.id, rop:"ping" });
+      const j = await api("remote", { id:c.id, rop:"settrial", days, contact: ls.get("myContact") });
+      const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0) S.clients[k] = j.client;
+      toast("Salon mconnecti ✓ · l'essai bda"); openKit(S.clients[k]);
+    } catch(e){ if (e.message !== "auth") er.textContent = e.message; }
+    setBusy(b, false);
+  };
+  const site = () => (c.site_url || "").replace(/\/$/, "");
+  const msg = () => `Salam ${c.nom} 👋\nHada site dyal réservation dyalk:\n${site() || "(lien dyal site)"}\n\nPage dyalk (admin): ${site() ? site() + "/admin.html" : "(lien)"}\nCode: ${c.admin_pin}\n\nL'essai ${days} jours bda daba. Ila 3jbk, ${c.prix_dh || 500} DH marra we7da.`;
+  $("#k_msg").onclick = () => copy(msg());
+  $("#k_wa").onclick = () => window.open("https://wa.me/" + phoneDigits(c.telephone) + "?text=" + encodeURIComponent(msg()), "_blank");
+}
+
+boot();
+</script>
+</body>
+</html>
