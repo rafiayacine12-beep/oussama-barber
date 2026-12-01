@@ -76,6 +76,9 @@ async function vercel(st, method, path, body, extra) {
 }
 const safe = s => String(s || '').replace(/[\\"'<>&`$\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
 const waDigits = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '212' + d.slice(1); return d; };
+function cleanName(c) {
+  return String(c.nom || 'salon').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/g, '') || 'salon';
+}
 function slugOf(c) {
   const base = String(c.nom || 'salon').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/g, '') || 'salon';
   return base + '-' + c.id.toLowerCase().slice(0, 4);
@@ -92,7 +95,9 @@ function brand(t, c, wa, host, slug) {
 }
 async function deploySite(st, c) {
   if (!st.settings.vercel_token) return E('novercel');
-  const slug = c.site_slug || slugOf(c), host = slug + '.vercel.app', wa = waDigits(c.telephone);
+  const slug = c.site_slug || slugOf(c), want = cleanName(c), wa = waDigits(c.telephone);
+  let prev = ''; try { if (c.site_slug && c.site_url) prev = new URL(c.site_url).host; } catch (e) {}
+  const host = prev || (want + '.vercel.app');
   const res = await Promise.all(SITE_FILES.map(f => fetch(SRC + f + '?t=' + Date.now())));
   const files = [];
   for (let i = 0; i < SITE_FILES.length; i++) {
@@ -105,12 +110,23 @@ async function deploySite(st, c) {
   const d = await vercel(st, 'POST', '/v13/deployments', { name: slug, files, target: 'production', projectSettings: { framework: null } }, ['forceNew=1', 'skipAutoDetectionConfirmation=1']);
   if (d.code >= 300) return E('vercel', (d.json.error && d.json.error.message) || 'HTTP ' + d.code);
   await vercel(st, 'PATCH', '/v9/projects/' + encodeURIComponent(slug), { ssoProtection: null });
-  let final = host;
-  try {
-    const p = (await vercel(st, 'GET', '/v9/projects/' + encodeURIComponent(slug))).json;
-    const al = ((p.targets && p.targets.production && p.targets.production.alias) || []).filter(a => /\.vercel\.app$/.test(a) && !a.includes('-git-'));
-    if (al.length) final = al.includes(host) ? host : al[0];
-  } catch (e) {}
+  // Domain nqi: smiya.vercel.app (ila mkhdouda, smiya-2, smiya-3…)
+  let final = '';
+  const cands = [prev, want + '.vercel.app', want + '-2.vercel.app', want + '-3.vercel.app', want + '-4.vercel.app'].filter(Boolean);
+  for (const dom of cands) {
+    const have = await vercel(st, 'GET', '/v9/projects/' + encodeURIComponent(slug) + '/domains/' + encodeURIComponent(dom));
+    if (have.code === 200) { final = dom; break; }
+    const add = await vercel(st, 'POST', '/v10/projects/' + encodeURIComponent(slug) + '/domains', { name: dom });
+    if (add.code < 300) { final = dom; break; }
+  }
+  if (!final) {
+    final = slug + '.vercel.app';
+    try {
+      const p = (await vercel(st, 'GET', '/v9/projects/' + encodeURIComponent(slug))).json;
+      const al = ((p.targets && p.targets.production && p.targets.production.alias) || []).filter(a => /\.vercel\.app$/.test(a) && !a.includes('-git-'));
+      if (al.length) final = al.includes(final) ? final : al[0];
+    } catch (e) {}
+  }
   c.site_slug = slug; c.site_url = 'https://' + final;
   return { ok: true };
 }
