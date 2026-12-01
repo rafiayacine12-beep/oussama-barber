@@ -41,14 +41,22 @@ const DEFAULT_HOURS = ['11:00', '21:00'];
 const DAYKEYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 // Services par défaut (mra lowla). Mn b3d katbeddlo men page admin → "Salon" → "Services".
 const DEFAULT_SERVICES = [
-  { id: 's1', prix: 40, duree: 30, top: false, actif: true, photo: '', nom: { fr: 'Coupe', da: 'Coupe', ar: 'حلاقة الشعر' }, desc: { fr: 'Coupe + shampoing', da: 'Coupe + lavage', ar: 'قص وغسل' } },
-  { id: 's2', prix: 50, duree: 30, top: false, actif: true, photo: '', nom: { fr: 'Dégradé', da: 'Dégradé', ar: 'ديغرادي' }, desc: { fr: 'Fade bas, mid ou high', da: 'Fade bas, mid wla high', ar: 'منخفض، متوسط أو عالي' } },
-  { id: 's3', prix: 25, duree: 20, top: false, actif: true, photo: '', nom: { fr: 'Barbe', da: 'Barbe', ar: 'اللحية' }, desc: { fr: 'Taille, contours et serviette chaude', da: 'Taille, contours w serviette skhouna', ar: 'تشذيب وتحديد ومنشفة ساخنة' } },
-  { id: 's4', prix: 60, duree: 45, top: true,  actif: true, photo: '', nom: { fr: 'Coupe + Barbe', da: 'Coupe + Barbe', ar: 'شعر + لحية' }, desc: { fr: 'La formule complète', da: 'L-pack kamel', ar: 'الباقة الكاملة' } },
-  { id: 's5', prix: 60, duree: 30, top: false, actif: true, photo: '', nom: { fr: 'Soin visage', da: 'Soin visage', ar: 'عناية بالوجه' }, desc: { fr: 'Masque et nettoyage', da: 'Masque w nettoyage', ar: 'قناع وتنظيف' } },
-  { id: 's6', prix: 30, duree: 30, top: false, actif: true, photo: '', nom: { fr: 'Coupe enfant', da: 'Coupe enfant', ar: 'حلاقة الأطفال' }, desc: { fr: 'Moins de 12 ans', da: '9el mn 12 3am', ar: 'أقل من 12 سنة' } }
+  { id: 's1', prix: 40, duree: 30, top: false, actif: true, photo: 'https://images.unsplash.com/photo-1657105052497-f996284ffff8?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Coupe', da: 'Coupe', ar: 'حلاقة الشعر' }, desc: { fr: 'Coupe + shampoing', da: 'Coupe + lavage', ar: 'قص وغسل' } },
+  { id: 's2', prix: 50, duree: 30, top: false, actif: true, photo: 'https://images.unsplash.com/photo-1568339434343-2a640a1a9946?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Dégradé', da: 'Dégradé', ar: 'ديغرادي' }, desc: { fr: 'Fade bas, mid ou high', da: 'Fade bas, mid wla high', ar: 'منخفض، متوسط أو عالي' } },
+  { id: 's3', prix: 25, duree: 20, top: false, actif: true, photo: 'https://images.unsplash.com/photo-1599011176306-4a96f1516d4d?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Barbe', da: 'Barbe', ar: 'اللحية' }, desc: { fr: 'Taille, contours et serviette chaude', da: 'Taille, contours w serviette skhouna', ar: 'تشذيب وتحديد ومنشفة ساخنة' } },
+  { id: 's4', prix: 60, duree: 45, top: true,  actif: true, photo: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Coupe + Barbe', da: 'Coupe + Barbe', ar: 'شعر + لحية' }, desc: { fr: 'La formule complète', da: 'L-pack kamel', ar: 'الباقة الكاملة' } },
+  { id: 's5', prix: 60, duree: 30, top: false, actif: true, photo: 'https://images.unsplash.com/photo-1542848285-4777eb2a621e?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Soin visage', da: 'Soin visage', ar: 'عناية بالوجه' }, desc: { fr: 'Masque et nettoyage', da: 'Masque w nettoyage', ar: 'قناع وتنظيف' } },
+  { id: 's6', prix: 30, duree: 30, top: false, actif: true, photo: 'https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', nom: { fr: 'Coupe enfant', da: 'Coupe enfant', ar: 'حلاقة الأطفال' }, desc: { fr: 'Moins de 12 ans', da: '9el mn 12 3am', ar: 'أقل من 12 سنة' } }
 ];
 const SITE_URL = 'https://barber-junior.vercel.app';
+// DEMO: tswer w produits dyal démo (kay-t7ettou mra lowla bark). L-client ymss7 kolshi men admin (Galerie / Boutique / Services).
+const DEMO_GALLERY = ['https://drive.google.com/thumbnail?id=1VSoB2tWWloRsslGaUm6_53gOg63G14yn&sz=w1200'];
+const DEMO_PRODUCTS = [
+  { id: 'p1', nom: 'Huile pour barbe Cannabeard · FXB', cat: 'Barbe', prix: 229, ancien: 0, stock: null, actif: true, photo: 'https://drive.google.com/thumbnail?id=16Gn6ErRG42gTOsqIG7Fo24SG87zQxZPC&sz=w1200', desc: 'Huile pour barbe bio au chanvre : nourrit le poil, adoucit la barbe et apaise la peau en dessous. Formule vegan. Quelques gouttes chaque matin suffisent.' },
+  { id: 'p2', nom: 'Baume pour barbe Beardmingo · FXB', cat: 'Barbe', prix: 229, ancien: 0, stock: null, actif: true, photo: 'https://drive.google.com/thumbnail?id=1sAnhvf6mSgG9MWMbzrNONznvOmC-E2Ye&sz=w1200', desc: 'Baume coiffant pour barbe aux notes fruitées tropicales : discipline les poils rebelles, hydrate et laisse un fini soigné. Édition limitée.' },
+  { id: 'p3', nom: 'Tondeuse de finition Reign · StyleCraft', cat: 'Tondeuses', prix: 1950, ancien: 0, stock: null, actif: true, photo: 'https://drive.google.com/thumbnail?id=1aTY-Xwb9svWI--L3Jdmxv5Ux8guLCNZO&sz=w1200', desc: 'Tondeuse de finition pro pensée pour les barbiers : puissante et silencieuse, pour des contours nets et des lignes précises. Prise en main ergonomique avec appui-pouce.' },
+  { id: 'p4', nom: 'Tondeuse de coupe Boosted Up · Gamma+', cat: 'Tondeuses', prix: 1990, ancien: 0, stock: null, actif: true, photo: 'https://drive.google.com/thumbnail?id=1KyLeC5ABSoc7Q9T-2NTXVLraOrBOCXk7&sz=w1200', desc: 'Tondeuse de coupe pro avec moteur rotatif 7200 tr/min et lame carbone DLC : coupe rapide et régulière, même sur cheveux épais. Personnalisable.' }
+];
 
 const SHEETS = {
   Reservations: ['date','heure','debut_min','duree_min','coiffeur','services','prix_dh','nom','telephone','statut','cree_le','id','remise_dh','langue'],
@@ -137,7 +145,7 @@ function overlaps_(l, b, s, d) { return l.some(x => (x.barber === '*' || x.barbe
 function config_() {
   const raw = PropertiesService.getScriptProperties().getProperty('config');
   let c = null; try { c = raw ? JSON.parse(raw) : null; } catch (e) {}
-  if (!c) c = { coiffeurs: DEFAULT_TEAM.map((n, i) => ({ id: 'c' + (i + 1), nom: n, actif: true, photo: '', de: DEFAULT_HOURS[0], a: DEFAULT_HOURS[1], repos: [] })), galerie: [] };
+  if (!c) c = { coiffeurs: DEFAULT_TEAM.map((n, i) => ({ id: 'c' + (i + 1), nom: n, actif: true, photo: '', de: DEFAULT_HOURS[0], a: DEFAULT_HOURS[1], repos: [] })), galerie: DEMO_GALLERY.map((u, i) => ({ id: 'demo' + (i + 1), url: u })) };
   c.coiffeurs = c.coiffeurs || []; c.galerie = c.galerie || [];
   if (!Array.isArray(c.services) || !c.services.length) c.services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
   c.salon = c.salon || { maps: '', instagram: '', facebook: '' };
@@ -187,6 +195,11 @@ function shop_() {
   return Object.assign({}, SHOP_DEFAULT, s || {});
 }
 function products_() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('demoshop')) {                  // mra lowla: 7ett les produits démo; mn b3d ila l-client mss7hom ma yrj3ouch
+    props.setProperty('demoshop', '1');
+    if (sh_('Produits').getLastRow() < 2) saveProducts_(DEMO_PRODUCTS);
+  }
   return rows_('Produits').map(r => ({
     id: String(r.id || ''), nom: String(r.nom || ''), cat: String(r.categorie || ''), prix: Number(r.prix_dh) || 0,
     ancien: Number(r.ancien_prix_dh) || 0, desc: String(r.description || ''), photo: String(r.photo || ''),
