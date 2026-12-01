@@ -1,8 +1,9 @@
 // Barber Hub — API (Vercel Function). Data: Vercel Blob (crypté AES-256-GCM). Bla Apps Script, bla Google Sheet.
 const crypto = require('crypto');
-const { put, list } = require('@vercel/blob');
+const { put, list, del } = require('@vercel/blob');
 
-const PATH = 'hub/state.bin';
+const LEGACY = 'hub/state.bin';
+const PREFIX = 'hub/s-';
 const SRC = 'https://raw.githubusercontent.com/rafiayacine12-beep/oussama-barber/main/';
 const SITE_FILES = ['index.html', 'admin.html', 'sw.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'vendor/qrcode.js', 'api/ics.js'];
 const TEXT = /\.(html|js|webmanifest)$/;
@@ -12,15 +13,25 @@ const key = () => crypto.createHash('sha256').update('barber-hub:' + (process.en
 function enc(o) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key(), iv); const d = Buffer.concat([c.update(JSON.stringify(o), 'utf8'), c.final()]); return Buffer.concat([iv, c.getAuthTag(), d]); }
 function dec(b) { const x = crypto.createDecipheriv('aes-256-gcm', key(), b.subarray(0, 12)); x.setAuthTag(b.subarray(12, 28)); return JSON.parse(Buffer.concat([x.update(b.subarray(28)), x.final()]).toString('utf8')); }
 const fresh = () => ({ pin: null, clients: [], pays: [], settings: {}, fails: { n: 0, until: 0 } });
+// Kol sauvegarde = fichier jdid b smiya fridda (bla cache stale). L-9raya katakhod l-ajdad.
 async function load() {
-  const r = await list({ prefix: PATH });
-  const b = r.blobs.find(x => x.pathname === PATH);
-  if (!b) return fresh();
-  const res = await fetch(b.url + '?v=' + Date.now(), { cache: 'no-store' });
+  const r = await list({ prefix: PREFIX });
+  const latest = r.blobs.slice().sort((x, y) => (x.pathname < y.pathname ? 1 : -1))[0];
+  let url = latest && latest.url;
+  if (!url) { const l = await list({ prefix: LEGACY }); const o = l.blobs.find(x => x.pathname === LEGACY); if (!o) return fresh(); url = o.url + '?v=' + Date.now(); }
+  const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error('storage ' + res.status);
   return dec(Buffer.from(await res.arrayBuffer()));
 }
-async function save(st) { await put(PATH, enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream', cacheControlMaxAge: 60 }); }
+async function save(st) {
+  const name = PREFIX + String(Date.now()).padStart(15, '0') + '.bin';
+  await put(name, enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/octet-stream' });
+  try {
+    const r = await list({ prefix: PREFIX });
+    const old = r.blobs.slice().sort((x, y) => (x.pathname < y.pathname ? 1 : -1)).slice(5).map(x => x.url);
+    if (old.length) await del(old);
+  } catch (e) {}
+}
 
 /* ---------- helpers ---------- */
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' });
