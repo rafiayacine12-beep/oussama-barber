@@ -215,6 +215,19 @@ pre{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:10px;font-size:1
 @keyframes pmf{from{opacity:0}}@keyframes pmu{from{opacity:0;transform:translateY(24px) scale(.96)}}@keyframes pmp{from{transform:scale(.3);opacity:0}}
 @media(max-width:520px){.pm{padding:8px;place-items:end center}.pm .box{border-radius:24px 24px 18px 18px;padding:14px}.pm h3{font-size:18px}.pm .inp input{font-size:26px}.pm .acts{grid-template-columns:1fr 1.2fr}}
 @media(prefers-reduced-motion:reduce){.pm,.pm .box,.pm .ck{animation:none}}
+
+html[data-role=team] .own{display:none!important}
+.lgrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lgchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font-weight:700;font-size:12.5px;cursor:pointer}
+.lgchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.lgadd{display:flex;gap:8px}.lgadd input{flex:1;min-width:0}
+.lgitem{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}.lgitem:last-child{border-bottom:0}
+.lgitem .e{flex:none;width:32px;height:32px;border-radius:10px;background:var(--pri2);display:grid;place-items:center;font-size:16px}
+.lgitem .tx{flex:1;min-width:0;font-size:14px;white-space:pre-wrap;word-break:break-word}.lgitem small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.lgitem .rm{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;padding:2px 6px}
+.tpls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}
+.mtab{width:100%;border-collapse:collapse;font-size:13.5px}.mtab th{color:var(--mut);font-size:12px;text-align:left;padding:6px 4px}.mtab td{padding:8px 4px;border-top:1px solid var(--line)}.mtab td:not(:first-child),.mtab th:not(:first-child){text-align:right}
 </style>
 
 </head>
@@ -271,12 +284,12 @@ const RAW_CODE = "https://raw.githubusercontent.com/rafiayacine12-beep/oussama-b
 
 const HUB = "/api/hub";
 let PIN = ls.get("hubPin");
-const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "home", sel: "", modalId: "" };
+const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "home", sel: "", modalId: "", role: "owner" };
 
 /* ---------- helpers ---------- */
 function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
-const ERR = { pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
+const ERR = { forbidden:"Ma 3ndekch l-7a9 f had l-3amaliya", pindup:"Had l-code deja kayn", max:"Bzaf d l-khddama", txt:"Kteb chi 7aja", sub:"Notifications ma khddamach", pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
 async function api(op, data){
   let j;
   try {
@@ -312,7 +325,7 @@ async function boot(){
   $("#pin2").hidden = !SETUP; $("#loginMsg").textContent = SETUP ? "Merhba! Khtar code sirri (4 irqam 3la l-a9al). Ghadi t7tajo kol mra." : "Dkhl l-code sirri dyalek.";
   $("#loginGo").textContent = SETUP ? "Sjjel l-code" : "Dkhl";
   if (SETUP || !PIN){ show("login"); return; }
-  try { await load(); show("app"); setTab(S.tab); } catch(e){ if (e.message !== "auth"){ show("login"); $("#loginErr").textContent = e.message; } }
+  try { await load(); buildShell(); show("app"); setTab(S.tab); } catch(e){ if (e.message !== "auth"){ show("login"); $("#loginErr").textContent = e.message; } }
 }
 $("#loginGo").onclick = async () => {
   const p = $("#pin").value.trim(); if (!p) return;
@@ -322,7 +335,7 @@ $("#loginGo").onclick = async () => {
       if (p !== $("#pin2").value.trim()){ $("#loginErr").textContent = "L-jouj ma b7alhomch"; setBusy(b, false); return; }
       PIN = p; await api("setup"); SETUP = false; $("#pin2").hidden = true;
     }
-    PIN = p; await api("login"); ls.set("hubPin", p); await load(); show("app"); setTab("home");
+    PIN = p; const lg = await api("login"); setRole(lg.role || "owner"); ls.set("hubPin", p); await load(); buildShell(); show("app"); setTab("home");
   } catch(e){ if (e.message !== "auth") { PIN = ""; $("#loginErr").textContent = e.message; } }
   setBusy(b, false);
 };
@@ -331,7 +344,8 @@ async function doRefresh(){ const b = $("#refresh"); setBusy(b, true); try { con
 $("#refresh").onclick = doRefresh;
 
 async function load(){ apply(await api("list")); }
-function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; }
+function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; if (j.role) setRole(j.role); }
+function setRole(r){ S.role = r; document.documentElement.dataset.role = r; if (r === "team" && !["home","clients","stats"].includes(S.tab)) S.tab = "home"; }
 
 /* ---------- shell: icons, nav, theme ---------- */
 const P = {
@@ -362,14 +376,16 @@ const P = {
   box:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'
 };
 const I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
-const NAV = [["home","Accueil","home"],["clients","Clients","users"],["stats","Stats","chart"],["pay","Paiements","card"],["new","Salon jdid","store"],["set","Réglages","gear"]];
+const NAV_ALL = [["home","Accueil","home"],["clients","Clients","users"],["stats","Stats","chart"],["pay","Paiements","card"],["new","Salon jdid","store"],["set","Réglages","gear"]];
+let NAV = NAV_ALL;
 const HEAD = { clients:["users","Clients","Gérez vos salons et leurs abonnements"], stats:["chart","Stats","Vue d'ensemble de votre activité"], pay:["card","Paiements","Gérez vos paiements et vos revenus"], new:["store","Salon jdid","Ajoutez un nouveau salon"], set:["gear","Réglages","Personnalisez votre système"] };
 function applyTheme(){ document.documentElement.dataset.theme = ls.get("hubTheme") === "dark" ? "dark" : "light"; $$(".js-theme").forEach(b => b.innerHTML = (ls.get("hubTheme") === "dark" ? I("sun") + " Mode clair" : I("moon") + " Mode sombre")); }
 function toggleTheme(){ ls.set("hubTheme", ls.get("hubTheme") === "dark" ? "light" : "dark"); applyTheme(); }
 function buildShell(){
+  NAV = S.role === "team" ? NAV_ALL.filter(n => ["home","clients","stats"].includes(n[0])) : NAV_ALL;
   $("#snav").innerHTML = NAV.map(([k,l,ic]) => `<button class="nv" data-tab="${k}">${I(ic)}${l}${k === "new" ? "<em>NEW</em>" : ""}</button>`).join("");
   $("#bnav").innerHTML = NAV.map(([k,l,ic]) => `<button data-tab="${k}">${I(ic)}<span>${l === "Salon jdid" ? "Jdid" : l}</span></button>`).join("");
-  $("#srch").insertAdjacentHTML("afterbegin", I("search"));
+  if (!$("#srch").querySelector("svg")) $("#srch").insertAdjacentHTML("afterbegin", I("search"));
   $("#refresh").innerHTML = I("refresh");
   $$(".js-logout").forEach(b => b.innerHTML = I("logout") + " Khrej");
   applyTheme();
@@ -386,6 +402,7 @@ $("#usr").onclick = () => { openModal(`<h2 style="margin-top:0">Admin</h2><p cla
 /* ---------- tabs ---------- */
 const wide = () => window.matchMedia("(min-width:1100px)").matches;
 function setTab(t){
+  if (S.role === "team" && !["home","clients","stats"].includes(t)) t = "home";
   S.tab = t;
   $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   ["home","clients","stats","pay","new","set"].forEach(x => $("#v-" + x).hidden = x !== t);
@@ -489,16 +506,17 @@ function detailHTML(c){
     ${w ? `<div class="warn">${esc(w)}</div>` : ""}
     <h2 style="margin:16px 2px 10px">Actions rapides</h2>
     <div class="qgrid">
-      ${c.statut === "nouveau" ? `<button class="btn pri" data-a="kit">${I("box")} Kit installation</button>` : `<button class="btn lt" data-a="check">${I("refresh")} Actualiser</button>`}
+      ${c.statut === "nouveau" ? `<button class="btn pri own" data-a="kit">${I("box")} Kit installation</button>` : `<button class="btn lt" data-a="check">${I("refresh")} Actualiser</button>`}
       ${c.telephone ? `<button class="btn wa" data-a="wa">${I("msg")} WhatsApp</button>` : ""}
-      ${base ? `<a class="btn lt" href="${esc(base)}" target="_blank" rel="noopener">${I("globe")} Voir le site</a><a class="btn lt" href="${esc(base)}/admin.html" target="_blank" rel="noopener">${I("gear")} Admin</a><a class="btn pu" href="${esc(base)}/affiche.html" target="_blank" rel="noopener">${I("qr")} Affiche QR</a>` : ""}
-      <button class="btn lt" data-a="edit">${I("edit")} Beddel</button>
+      ${base ? `<a class="btn lt" href="${esc(base)}" target="_blank" rel="noopener">${I("globe")} Voir le site</a><a class="btn lt" href="${esc(base)}/admin.html" target="_blank" rel="noopener">${I("gear")} Admin</a><a class="btn pu own" href="${esc(base)}/affiche.html" target="_blank" rel="noopener">${I("qr")} Affiche QR</a>` : ""}
+      <button class="btn lt own" data-a="edit">${I("edit")} Beddel</button>
       ${c.statut !== "nouveau" && c.statut !== "paye" ? `<button class="btn or" data-a="plus3">${I("cal")} +3 jours</button>` : ""}
-      ${c.statut !== "paye" && c.statut !== "nouveau" ? `<button class="btn ok" data-a="paid">${I("check")} Khllss ✓</button>` : ""}
-      ${c.statut !== "nouveau" ? (blocked ? `<button class="btn" data-a="unblock">${I("check")} Fta7</button>` : `<button class="btn bad" data-a="block">${I("ban")} Blokih</button>`) : ""}
+      ${c.statut !== "paye" && c.statut !== "nouveau" ? `<button class="btn ok own" data-a="paid">${I("check")} Khllss ✓</button>` : ""}
+      ${c.statut !== "nouveau" ? (blocked ? `<button class="btn own" data-a="unblock">${I("check")} Fta7</button>` : `<button class="btn bad own" data-a="block">${I("ban")} Blokih</button>`) : ""}
     </div>
     <h2 style="margin:16px 2px 6px">Activité récente</h2>
     ${pays.length ? pays.map(p => `<div class="act"><div class="d">${I("check")}</div><div><b>Paiement reçu: ${num(p.montant)} DH</b><span>${esc(fmtD(p.date))}${p.note ? " · " + esc(p.note) : ""}</span></div></div>`).join("") : `<div class="muted">Ma kayn ta khlass mazal.</div>`}
+    ${suiviHTML(c)}
   </div>`;
 }
 function showDetail(c){ openModal(detailHTML(c) + `<button class="btn" id="d_close" style="width:100%;margin-top:14px">Sd</button>`); S.modalId = c.id; $("#d_close").onclick = closeModal; }
@@ -529,10 +547,30 @@ async function onAct(e){
   if (!b){ const o = e.target.closest("[data-open]"); if (o) openDetail(o.dataset.open); return; }
   const id = b.closest("[data-id]").dataset.id, c = S.clients.find(x => x.id === id); if (!c) return;
   const a = b.dataset.a;
+  if (a === "lt"){ b.parentElement.querySelectorAll(".lgchip").forEach(x => x.classList.toggle("on", x === b)); return; }
+  if (a === "tpl"){ const t = tplList(c).find(x => x[0] === b.dataset.k); if (t){ $("#tplTx").value = t[2]; S.tplKey = t[0]; b.parentElement.querySelectorAll(".lgchip").forEach(x => x.classList.toggle("on", x === b)); } return; }
+  if (a === "tplback") return showDetail(c);
+  if (a === "tplsend"){
+    const txt = $("#tplTx").value.trim(); if (!txt) return;
+    window.open("https://wa.me/" + phoneDigits(c.telephone) + "?text=" + encodeURIComponent(txt), "_blank");
+    api("addlog", { client_id: id, type: "wa", txt: "Tsift: " + ((tplList(c).find(x => x[0] === S.tplKey) || [])[1] || "message") }).then(j => { if (j.client){ const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; } }).catch(() => {});
+    return;
+  }
+  if (a === "addlog"){
+    const box = b.closest("[data-id]"), txt = box.querySelector(".lgtxt").value.trim(), ch = box.querySelector(".lgchip.on"); if (!txt) return toast("Kteb chi 7aja");
+    setBusy(b, true);
+    try { const j = await api("addlog", { client_id: id, type: ch ? ch.dataset.t : "note", txt }); const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; toast("Tzad ✓"); } catch(err){ if (err.message !== "auth") toast(err.message); }
+    refreshViews(); return;
+  }
+  if (a === "dellog"){
+    if (!confirm("Msse7 had s-satr?")) return;
+    try { const j = await api("dellog", { client_id: id, id: b.dataset.lid }); const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; } catch(err){ if (err.message !== "auth") toast(err.message); }
+    refreshViews(); return;
+  }
   try {
     if (a === "kit") return openKit(c);
     if (a === "edit") return openEdit(c);
-    if (a === "wa") return window.open("https://wa.me/" + phoneDigits(c.telephone) + "?text=" + encodeURIComponent(waText(c)), "_blank");
+    if (a === "wa") return openWaTpl(c);
     setBusy(b, true);
     let j;
     if (a === "check") j = await api("check", { id });
@@ -623,6 +661,63 @@ function payModal(c, submit){
     paint(); setTimeout(() => { if (rest > 0) { inp.focus(); inp.select(); } }, 60);
   });
 }
+
+/* ---------- suivi (historique dyal kol client) ---------- */
+const LT = { appel:["📞","Appel"], wa:["💬","WhatsApp"], visite:["🤝","Visite"], note:["📝","Note"], promesse:["💰","Ghaykhlles"] };
+function suiviHTML(c){
+  const l = c.suivi || [];
+  return `<h2 style="margin:16px 2px 6px">Suivi</h2>
+    <div class="lgrow" data-lt-row>${Object.entries(LT).map(([k, v], i) => `<button type="button" class="lgchip ${i === 3 ? "on" : ""}" data-a="lt" data-t="${k}">${v[0]} ${v[1]}</button>`).join("")}</div>
+    <div class="lgadd"><input class="lgtxt" maxlength="500" placeholder="Chno tqal / chno 3titi ykhlles…"><button class="btn pri" data-a="addlog">Zid</button></div>
+    <div style="margin-top:8px">${l.length ? l.map(x => `<div class="lgitem"><div class="e">${(LT[x.type] || LT.note)[0]}</div><div class="tx">${esc(x.txt)}<small>${esc(x.d)} · ${esc(x.by || "")}</small></div><button class="rm" data-a="dellog" data-lid="${esc(x.id)}" aria-label="Msse7">✕</button></div>`).join("") : `<div class="muted">Mazal ma tsjjel ta twasol m3a had l-client.</div>`}</div>`;
+}
+
+/* ---------- templates WhatsApp ---------- */
+function tplList(c){
+  const d = daysLeft(c), P = c.prix_dh || 500, A = c.abo_dh || 0, n = c.nom;
+  const stt = c.info && c.info.stats ? c.info.stats.total : 0;
+  return [
+    ["essai", "Essai", `Salam ${n} 👋 chno ra2yk f système dyal réservation? ${stt ? "Jatk " + stt + " réservation(s) 7ta daba 🎉." : "N3awnk bach tbda tstqbel réservations."} ${P} DH marra we7da ila 3jbk.`],
+    ["rappel", "Rappel", `Salam ${n} 👋 l-essai dyal système réservation ${d === null ? "9rib ysali" : d <= 0 ? "sala lyoum" : d === 1 ? "ghaysali ghedda" : "ghaysali f " + d + " ayyam"}. Bach ykml khdam bla ma yt-3tl: ${P} DH marra we7da. Nkml lik?`],
+    ["merci", "Merci", `Salam ${n} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna f ay wa9t.`],
+    ["tjdid", "Tjdid", `Salam ${n} 👋 l-abonnement dyal had chhar${A ? " (" + A + " DH)" : ""} wsel wa9to. Bach ykml s-site khdam, ib3at lia l-khlass. Chokran 🙏`],
+    ["tsala", "Tsala / Mbloki", `Salam ${n} 👋 s-site dyal réservation tweqef 7it l-essai tsala. Bach nrje3o khdam daba: ${P} DH marra we7da. Bghiti nkml?`]
+  ];
+}
+function openWaTpl(c, key){
+  const T = tplList(c), pick = key || (c.statut === "paye" ? "merci" : (c.statut === "bloque" || c.statut === "expire") ? "tsala" : (daysLeft(c) !== null && daysLeft(c) <= 1 ? "rappel" : "essai"));
+  const cur = T.find(t => t[0] === pick) || T[0];
+  openModal(`<div data-id="${esc(c.id)}"><h2 style="margin:0 0 4px">WhatsApp · ${esc(c.nom)}</h2><div class="muted">Khtar template, bddl l-text ila bghiti, w tsift.</div>
+    <div class="tpls">${T.map(t => `<button type="button" class="lgchip ${t[0] === cur[0] ? "on" : ""}" data-a="tpl" data-k="${t[0]}">${t[1]}</button>`).join("")}</div>
+    <textarea class="tpltx" id="tplTx">${esc(cur[2])}</textarea>
+    <div class="row" style="margin-top:12px;display:flex;gap:8px"><button class="btn" data-a="tplback">Rj3</button><button class="btn wa" style="flex:1" data-a="tplsend" data-k="${cur[0]}">${I("msg")} Ib3at</button></div></div>`);
+  S.tplKey = cur[0];
+}
+
+/* ---------- export / backup ---------- */
+function dl(name, txt, mime){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const csvCell = v => { v = String(v == null ? "" : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function csv(rows){ return "\ufeff" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"); }
+function exportClients(){ dl("clients-" + S.today + ".csv", csv([["Salon","Ville","Téléphone","Statut","Fin essai","Prix DH","Abo DH","Payé DH","Inscrit","Site","Note"]].concat(S.clients.map(c => [c.nom, c.ville, c.telephone, c.statut, c.trial_end, c.prix_dh, c.abo_dh, paidOf(c.id), c.cree_le, c.site_url, c.note]))), "text/csv;charset=utf-8"); }
+function exportPays(){ dl("paiements-" + S.today + ".csv", csv([["Date","Salon","Montant DH","Type","Note"]].concat(S.pays.map(p => [p.date, clientName(p.client_id), p.montant, p.type, p.note]))), "text/csv;charset=utf-8"); }
+async function exportBackup(){ const j = await api("export"); dl("barber-hub-backup-" + S.today + ".json", JSON.stringify(j.data, null, 1), "application/json"); }
+
+/* ---------- notifications push ---------- */
+const u8 = b => { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushState(){
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  const reg = await navigator.serviceWorker.getRegistration("/"); const sub = reg && await reg.pushManager.getSubscription();
+  return sub ? "on" : "off";
+}
+async function pushOn(){
+  const k = await api("pushkey");
+  const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+  if (await Notification.requestPermission() !== "granted") throw new Error("Notifications mrefoudin f l-navigateur");
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.key) });
+  await api("pushsub", { sub: sub.toJSON() });
+}
+async function pushOff(){ const reg = await navigator.serviceWorker.getRegistration("/"); const sub = reg && await reg.pushManager.getSubscription(); if (sub){ await api("pushunsub", { endpoint: sub.endpoint }); await sub.unsubscribe(); } }
 function waText(c){
   const st = c.info && c.info.stats, n = st ? st.total : 0, d = daysLeft(c);
   if (c.statut === "paye") return `Salam ${c.nom} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna.`;
@@ -660,6 +755,21 @@ function openEdit(c){
 }
 
 /* ---------- Stats ---------- */
+
+function statsExtra(){
+  const base = (S.today || new Date().toISOString().slice(0, 10)), y = +base.slice(0, 4), m = +base.slice(5, 7), MN = ["Jan","Fév","Mar","Avr","Mai","Juin","Juil","Août","Sep","Oct","Nov","Déc"];
+  const months = []; for (let i = 5; i >= 0; i--){ const d = new Date(Date.UTC(y, m - 1 - i, 1)); months.push(d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0")); }
+  const rows = months.map(k => {
+    const rev = S.pays.filter(p => (p.date || "").startsWith(k)).reduce((a, p) => a + p.montant, 0);
+    const cohort = S.clients.filter(c => (c.cree_le || "").startsWith(k)), paid = cohort.filter(c => c.statut === "paye").length, tri = cohort.filter(c => c.statut !== "nouveau").length;
+    return { k, rev, nw: cohort.length, paid, conv: tri ? Math.round(paid / tri * 100) : null };
+  });
+  const mx = Math.max(1, ...rows.map(r => r.rev));
+  const vm = {}; S.clients.forEach(c => { const v = (c.ville || "—").trim() || "—"; (vm[v] = vm[v] || { n: 0, paid: 0, rev: 0 }); vm[v].n++; if (c.statut === "paye") vm[v].paid++; vm[v].rev += paidOf(c.id); });
+  const vs = Object.entries(vm).sort((a, b) => b[1].n - a[1].n || b[1].rev - a[1].rev);
+  return `<h2>Chhar b chhar</h2><div class="card"><table class="mtab"><tr><th>Chhar</th><th>Dkhl</th><th>Salons jdad</th><th>Payé</th><th>Conversion</th></tr>${rows.map(r => `<tr><td><b>${MN[+r.k.slice(5) - 1]} ${r.k.slice(2, 4)}</b><div class="bar" style="margin-top:4px"><i style="width:${Math.round(r.rev / mx * 100)}%"></i></div></td><td>${num(r.rev)} DH</td><td>${r.nw}</td><td>${r.paid}</td><td>${r.conv === null ? "—" : r.conv + "%"}</td></tr>`).join("")}</table></div>
+    <h2>Mnin kay-jiw l-clients (ville)</h2><div class="card">${vs.length ? `<table class="mtab"><tr><th>Ville</th><th>Salons</th><th>Payé</th><th>Dkhl</th></tr>${vs.map(([v, o]) => `<tr><td><b>${esc(v)}</b></td><td>${o.n}</td><td>${o.paid}</td><td>${num(o.rev)} DH</td></tr>`).join("")}</table>` : `<div class="muted">Mazal ma kayn walou.</div>`}</div>`;
+}
 function renderStats(){
   const cs = S.clients, rev = S.pays.reduce((a, p) => a + p.montant, 0);
   const month = (S.today || "").slice(0, 7), revM = S.pays.filter(p => p.date.startsWith(month)).reduce((a, p) => a + p.montant, 0);
@@ -677,6 +787,7 @@ function renderStats(){
     </div>
     <div class="card"><b>${w7}</b> <span class="muted">réservations f 7 d l-ayyam, f ${rows.length} salon(s)</span>
       <div style="margin-top:12px;display:grid;gap:10px">${rows.length ? rows.map(c => `<div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${esc(c.nom)}</span><span>${c.info.stats.last7}</span></div><div class="bar"><i style="width:${Math.round(c.info.stats.last7 / mx * 100)}%"></i></div></div>`).join("") : `<div class="muted">Dir "Actualiser" bach yjibo stats.</div>`}</div></div>
+    ${statsExtra()}
     <h2>Chkoun khssou ytsabe3</h2>
     <div class="card">${(() => { const l = cs.filter(c => ["essai","expire"].includes(c.statut)).sort((a, b) => (daysLeft(a) ?? 99) - (daysLeft(b) ?? 99)); return l.length ? `<table>${l.map(c => `<tr><td><b>${esc(c.nom)}</b><div class="muted">${(c.info && c.info.stats ? c.info.stats.total : 0)} réservations</div></td><td>${badge(c)}</td><td style="text-align:right">${c.telephone ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${phoneDigits(c.telephone)}?text=${encodeURIComponent(waText(c))}">WhatsApp</a>` : ""}</td></tr>`).join("")}</table>` : `<div class="muted">Ma kayn ta salon f l-essai.</div>`; })()}</div>`;
 }
@@ -710,10 +821,36 @@ async function renderSettings(){
       <div class="row" style="margin-top:10px"><button class="btn pri" id="s_save">Sjjel w tchecki</button>${g.hasToken ? `<button class="btn bad" id="s_clear">Msse7 token</button>` : ""}</div></div>
     <h2>WhatsApp dyalek</h2>
     <div class="card"><p class="muted" style="margin-top:0">Kayban l-client mli ytsala l'essai.</p><input id="s_me" inputmode="tel" value="${esc(ls.get("myContact"))}" placeholder="06…"><button class="btn" id="s_mesave" style="margin-top:10px">Sjjel</button></div>
+    <h2>Notifications</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Tji notification f telephone mnin salon jdid yt-sjjel, l-essai kaysali, wla salon yt-bloka. (F iPhone: khass tzid Hub l l'écran d'accueil.)</p>
+      <div class="warn" id="pushSt" style="display:none"></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pushBtn">…</button><button class="btn" id="pushTest" hidden>Test</button></div></div>
+    <h2>Équipe</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Khddam y9der ychouf l-clients w y-zid suivi w ybe3t WhatsApp. Ma ychoufch les codes, ma ykhllesch w ma ybloqich.</p>
+      <div id="teamBox" class="muted">…</div>
+      <div class="lgadd" style="margin-top:10px"><input id="t_nom" maxlength="30" placeholder="Smiya"><input id="t_pin" inputmode="numeric" maxlength="8" placeholder="Code (4-8 irqam)" autocomplete="off"><button class="btn pri" id="t_add">Zid</button></div></div>
+    <h2>Données</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Backup otomatik kol nhar (kankhdmo 14 nhar). Hna tqder t-telecharger nsakha.</p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x_cl">Excel · Clients</button><button class="btn" id="x_pay">Excel · Paiements</button><button class="btn" id="x_bk">Backup JSON</button></div></div>
     <h2>Code sirri</h2>
     <div class="card"><label>Code jdid</label><input id="s_pin" type="password" inputmode="numeric" placeholder="4 irqam 3la l-a9al"><button class="btn" id="s_pinsave" style="margin-top:10px">Beddel l-code</button></div>`;
   $("#s_save").onclick = async () => { const b = $("#s_save"); setBusy(b, true); try { const r = await api("savesettings", { token: $("#s_tok").value }); toast("Token s7i7 ✓"); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); setBusy(b, false); } };
   const c = $("#s_clear"); if (c) c.onclick = async () => { if (!confirm("Msse7 l-token?")) return; try { await api("savesettings", { clear:true }); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); } };
+  $("#x_cl").onclick = exportClients; $("#x_pay").onclick = exportPays; $("#x_bk").onclick = async () => { const b = $("#x_bk"); setBusy(b, true); try { await exportBackup(); toast("Backup tn9el ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } setBusy(b, false); };
+  const drawTeam = async () => { try { const j = await api("teamlist"); $("#teamBox").innerHTML = j.team.length ? j.team.map(t => `<div class="lgitem"><div class="e">👤</div><div class="tx"><b>${esc(t.nom)}</b></div><button class="rm" data-tdel="${esc(t.id)}" aria-label="Msse7">✕</button></div>`).join("") : "Mazal ma 3ndek ta khddam."; } catch(e){ if (e.message !== "auth") $("#teamBox").textContent = e.message; } };
+  drawTeam();
+  $("#teamBox").onclick = async e => { const b = e.target.closest("[data-tdel]"); if (!b || !confirm("Msse7 had l-khddam?")) return; try { await api("teamdel", { id: b.dataset.tdel }); drawTeam(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
+  $("#t_add").onclick = async () => { const b = $("#t_add"); setBusy(b, true); try { await api("teamsave", { nom: $("#t_nom").value, npin: $("#t_pin").value.trim() }); $("#t_nom").value = $("#t_pin").value = ""; toast("Tzad ✓"); drawTeam(); } catch(e){ if (e.message !== "auth") toast(e.message); } setBusy(b, false); };
+  const paintPush = async () => {
+    const st = await pushState(), btn = $("#pushBtn"), msg = $("#pushSt"), t = $("#pushTest");
+    msg.style.display = "none"; t.hidden = st !== "on";
+    if (st === "unsupported"){ btn.hidden = true; msg.style.display = ""; msg.textContent = "Had l-navigateur ma kay-d3mch notifications (f iPhone zid Hub l l'écran d'accueil)."; return; }
+    if (st === "denied"){ btn.hidden = true; msg.style.display = ""; msg.textContent = "Notifications mblokin f l-navigateur — 7ellhom mn réglages d l-site."; return; }
+    btn.hidden = false; btn.textContent = st === "on" ? "Wqqef notifications f had l-appareil" : "Activi notifications";
+    btn.onclick = async () => { setBusy(btn, true); try { if (st === "on") await pushOff(); else await pushOn(); toast(st === "on" ? "Wqqfto" : "Tfa3lo ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } paintPush(); };
+    t.onclick = async () => { try { const j = await api("pushtest"); toast(j.sent ? "Tsifet ✓" : "Ma tsiftch (3awd f3el)"); } catch(e){ if (e.message !== "auth") toast(e.message); } };
+  };
+  paintPush();
   $("#s_mesave").onclick = () => { ls.set("myContact", phoneDigits($("#s_me").value)); toast("Tsjjel ✓"); };
   $("#s_pinsave").onclick = async () => { const p = $("#s_pin").value.trim(); try { await api("changepin", { newpin:p }); PIN = p; ls.set("hubPin", p); $("#s_pin").value = ""; toast("L-code tbddel ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } };
 }

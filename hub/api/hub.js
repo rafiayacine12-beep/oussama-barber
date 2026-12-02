@@ -1,6 +1,7 @@
 // Barber Hub — API (Vercel Function). Data: Vercel Blob (crypté AES-256-GCM). Bla Apps Script, bla Google Sheet.
 const crypto = require('crypto');
 const { put, list, del } = require('@vercel/blob');
+let webpush = null; try { webpush = require('web-push'); } catch (e) {}
 
 const LEGACY = 'hub/state.bin';
 const PREFIX = 'hub/s-';
@@ -45,7 +46,7 @@ function okPin(st, pin) { if (!st.pin) return false; const a = Buffer.from(hashP
 
 function pub(c) {
   return { id: c.id, nom: c.nom, ville: c.ville || '', telephone: c.telephone || '', api_url: c.api_url || '', site_url: c.site_url || '', admin_pin: c.admin_pin || '', master_key: c.master_key,
-    prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', info: c.info || null, info_at: c.info_at || '' };
+    prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
 }
 function listOut(st) { return { ok: true, clients: st.clients.map(pub), paiements: st.pays.slice().sort((a, b) => a.date < b.date ? 1 : -1), today: today() }; }
 const find = (st, id) => st.clients.find(c => c.id === String(id));
@@ -131,6 +132,57 @@ async function deploySite(st, c) {
   return { ok: true };
 }
 
+/* ---------- team / backup / push ---------- */
+const TEAM_OPS = ['login', 'list', 'check', 'checkall', 'remote', 'addlog', 'dellog', 'pushkey', 'pushsub', 'pushunsub'];
+const LOG_TYPES = ['appel', 'wa', 'visite', 'note', 'promesse'];
+function teamPin(st, pin) { return (st.team || []).find(t => { const a = Buffer.from(hashPin(pin, t.salt), 'hex'), b = Buffer.from(t.hash, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); }); }
+function strip(out) { // l-khddam (team) ma ychouf la code dyal salon la clé master
+  const f = c => { if (!c) return c; const o = Object.assign({}, c); delete o.admin_pin; delete o.master_key; return o; };
+  if (out && out.clients) out.clients = out.clients.map(f);
+  if (out && out.client) out.client = f(out.client);
+  return out;
+}
+async function dailyBackup(st) {
+  st.meta = st.meta || {}; const d = today(); if (st.meta.bk === d) return;
+  try {
+    await put('hub/bk-' + d + '.bin', enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream' });
+    const r = await list({ prefix: 'hub/bk-' });
+    const old = r.blobs.slice().sort((x, y) => (x.pathname < y.pathname ? 1 : -1)).slice(14).map(x => x.url); if (old.length) await del(old);
+    st.meta.bk = d; await save(st);
+  } catch (e) {}
+}
+function vapid(st) {
+  st.settings = st.settings || {};
+  if (!st.settings.vapid) { const k = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }); const pr = k.privateKey.export({ format: 'jwk' }), pu = k.publicKey.export({ format: 'jwk' });
+    const b64 = x => x; const pubRaw = Buffer.concat([Buffer.from([4]), Buffer.from(pu.x, 'base64url'), Buffer.from(pu.y, 'base64url')]).toString('base64url');
+    st.settings.vapid = { pub: pubRaw, priv: pr.d }; return true; }
+  return false;
+}
+async function notify(st, title, body, tag, url) {
+  if (!webpush || !(st.push || []).length || !st.settings || !st.settings.vapid) return 0;
+  webpush.setVapidDetails('mailto:hub@barber.app', st.settings.vapid.pub, st.settings.vapid.priv);
+  let n = 0, dead = [];
+  await Promise.all(st.push.map(async s => { try { await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify({ title, body, tag: tag || 'hub', url: url || '/' }), { TTL: 3600 }); n++; } catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) dead.push(s.endpoint); } }));
+  if (dead.length) st.push = st.push.filter(s => !dead.includes(s.endpoint));
+  return n;
+}
+async function runCron() {
+  const st = await load(); if (!st.pin) return { ok: true, skipped: true };
+  st.meta = st.meta || {}; if (st.meta.cron === today()) return { ok: true, skipped: 'already' };
+  st.meta.cron = today();
+  const cs = st.clients.filter(c => c.api_url && c.master_key);
+  const rs = await Promise.all(cs.map(c => salon(c, { op: 'info' })));
+  cs.forEach((c, k) => applyInfo(c, rs[k]));
+  let sent = 0;
+  for (const c of st.clients) {
+    const dl = c.info && c.info.trial && typeof c.info.trial.days === 'number' ? c.info.trial.days : null;
+    if (c.statut === 'essai' && dl !== null && dl <= 1 && c.n_trial !== today()) { c.n_trial = today(); sent += await notify(st, '⏳ ' + c.nom, dl <= 0 ? "L-essai kaysali lyoum — kellmo" : "L-essai kaysali ghedda — kellmo", 'trial-' + c.id); }
+    if ((c.statut === 'bloque' || c.statut === 'expire') && c.n_blk !== c.statut) { c.n_blk = c.statut; sent += await notify(st, '🔒 ' + c.nom, c.statut === 'expire' ? "L-essai tsala w s-site tbloka" : 'Tbloka', 'blk-' + c.id); }
+  }
+  await save(st); await dailyBackup(st);
+  return { ok: true, checked: cs.length, sent };
+}
+
 /* ---------- ops ---------- */
 async function handle(b) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return E('nostore');
@@ -143,18 +195,24 @@ async function handle(b) {
   }
   if (!st.pin) return E('nopin');
   if (st.fails.until && Date.now() < st.fails.until) return E('locked');
-  if (!okPin(st, b.pin)) {
+  let role = okPin(st, b.pin) ? 'owner' : (teamPin(st, b.pin) ? 'team' : '');
+  if (!role) {
     st.fails.n = (st.fails.n || 0) + 1; if (st.fails.n >= 8) { st.fails.until = Date.now() + 15 * 60000; st.fails.n = 0; }
     await save(st); return E('pin');
   }
   if (st.fails.n || st.fails.until) { st.fails = { n: 0, until: 0 }; await save(st); }
-
+  if (role === 'team' && (!TEAM_OPS.includes(b.op) || (b.op === 'remote' && !['ping', 'settrial'].includes(b.rop)))) return E('forbidden');
+  const out = await run(st, b, role);
+  if (out && out.ok) out.role = role;
+  return role === 'team' ? strip(out) : out;
+}
+async function run(st, b, role) {
   switch (b.op) {
     case 'login': return { ok: true };
-    case 'list': return listOut(st);
+    case 'list': { if (role === 'owner') await dailyBackup(st); return listOut(st); }
 
     case 'save': {
-      const d = b.data || {}; let c = d.id ? find(st, d.id) : null;
+      const d = b.data || {}; let c = d.id ? find(st, d.id) : null, isNew = false;
       const o = {};
       ['nom', 'ville', 'telephone', 'api_url', 'site_url', 'admin_pin', 'master_key', 'note'].forEach(k => { if (d[k] !== undefined) o[k] = String(d[k]).trim(); });
       ['prix_dh', 'abo_dh'].forEach(k => { if (d[k] !== undefined) o[k] = Number(d[k]) || 0; });
@@ -162,9 +220,10 @@ async function handle(b) {
         if (!o.nom) return E('nom');
         c = Object.assign({ id: id8(), master_key: newKey(), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today() }, o);
         if (!c.master_key) c.master_key = newKey();
-        st.clients.push(c);
+        isNew = true; st.clients.push(c);
       } else Object.assign(c, o);
-      await save(st); return { ok: true, client: pub(c) };
+      await save(st); if (isNew) { try { await notify(st, '🆕 Salon jdid', c.nom + (c.ville ? ' · ' + c.ville : ''), 'new-' + c.id); } catch (e) {} }
+      return { ok: true, client: pub(c) };
     }
     case 'delete': { const n = st.clients.length; st.clients = st.clients.filter(c => c.id !== String(b.id)); if (st.clients.length === n) return E('notfound'); await save(st); return { ok: true }; }
 
@@ -204,6 +263,35 @@ async function handle(b) {
     }
     case 'delpay': { st.pays = st.pays.filter(p => p.id !== String(b.id)); await save(st); return listOut(st); }
 
+    case 'addlog': {
+      const c = find(st, b.client_id); if (!c) return E('notfound');
+      const txt = String(b.txt || '').trim().slice(0, 500); if (!txt) return E('txt');
+      c.suivi = c.suivi || []; c.suivi.unshift({ id: id8(), d: now(), type: LOG_TYPES.includes(b.type) ? b.type : 'note', txt, by: role === 'owner' ? 'Admin' : 'Khddam' });
+      c.suivi = c.suivi.slice(0, 200); await save(st); return { ok: true, client: pub(c) };
+    }
+    case 'dellog': {
+      const c = find(st, b.client_id); if (!c) return E('notfound');
+      c.suivi = (c.suivi || []).filter(x => x.id !== String(b.id)); await save(st); return { ok: true, client: pub(c) };
+    }
+    case 'teamlist': return { ok: true, team: (st.team || []).map(t => ({ id: t.id, nom: t.nom })) };
+    case 'teamsave': {
+      const nom = String(b.nom || '').trim().slice(0, 30), p = String(b.npin || ''); if (!nom) return E('nom'); if (!/^\d{4,8}$/.test(p)) return E('pinshort');
+      if (okPin(st, p) || teamPin(st, p)) return E('pindup');
+      st.team = st.team || []; if (st.team.length >= 10) return E('max');
+      const salt = crypto.randomBytes(16).toString('hex'); st.team.push({ id: id8(), nom, salt, hash: hashPin(p, salt) });
+      await save(st); return { ok: true, team: st.team.map(t => ({ id: t.id, nom: t.nom })) };
+    }
+    case 'teamdel': { st.team = (st.team || []).filter(t => t.id !== String(b.id)); await save(st); return { ok: true, team: st.team.map(t => ({ id: t.id, nom: t.nom })) }; }
+    case 'export': return { ok: true, data: { exported: now(), clients: st.clients, paiements: st.pays } };
+    case 'pushkey': { if (vapid(st)) await save(st); return { ok: true, key: st.settings.vapid.pub, supported: !!webpush }; }
+    case 'pushsub': {
+      const s = b.sub; if (!s || !s.endpoint || !s.keys) return E('sub');
+      st.push = (st.push || []).filter(x => x.endpoint !== s.endpoint); st.push.push({ endpoint: String(s.endpoint), keys: s.keys, role, at: now() }); st.push = st.push.slice(-20);
+      await save(st); return { ok: true, n: st.push.length };
+    }
+    case 'pushunsub': { st.push = (st.push || []).filter(x => x.endpoint !== String(b.endpoint)); await save(st); return { ok: true }; }
+    case 'pushtest': return { ok: true, sent: await notify(st, '✅ Barber Hub', 'Notifications khddamin', 'test') };
+
     case 'getsettings': return { ok: true, hasToken: !!st.settings.vercel_token, team: st.settings.vercel_team_name || '', user: st.settings.vercel_user || '' };
     case 'savesettings': {
       if (b.clear) { delete st.settings.vercel_token; delete st.settings.vercel_team; delete st.settings.vercel_team_name; delete st.settings.vercel_user; await save(st); return { ok: true, hasToken: false }; }
@@ -227,6 +315,7 @@ async function handle(b) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json');
+  if (req.method === 'GET' && req.query && req.query.cron && /vercel-cron/i.test(req.headers['user-agent'] || '')) { let o; try { o = await runCron(); } catch (e) { o = E('server', String(e.message || e).slice(0, 200)); } return res.end(JSON.stringify(o)); }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"ok":false,"error":"method"}'); }
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   let out; try { out = await handle(b); } catch (e) { out = E('server', String((e && e.message) || e).slice(0, 200)); }
