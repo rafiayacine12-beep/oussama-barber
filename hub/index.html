@@ -228,6 +228,38 @@ html[data-role=team] .own{display:none!important}
 .tpls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}
 .mtab{width:100%;border-collapse:collapse;font-size:13.5px}.mtab th{color:var(--mut);font-size:12px;text-align:left;padding:6px 4px}.mtab td{padding:8px 4px;border-top:1px solid var(--line)}.mtab td:not(:first-child),.mtab th:not(:first-child){text-align:right}
+
+/* ---- Kit (design pro) ---- */
+.modal .sheet.kit{padding:0;max-width:640px;background:#F3F6FC}
+.kit .kh{position:relative;min-height:128px;display:flex;align-items:center;justify-content:flex-end;padding:14px 18px 14px 150px;overflow:hidden;background:radial-gradient(90% 140% at 100% 100%,#14388F 0,transparent 60%),linear-gradient(135deg,#020F29,#07194A 70%,#0A2270);border-radius:22px 22px 0 0}
+.kit .kh img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:62%;object-fit:cover;object-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.kit .kh::after{content:"";position:absolute;left:30%;right:-5%;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#E6B84A,transparent);opacity:.85}
+.kit .kt{position:relative;text-align:left;flex:1;min-width:0;padding-left:min(36%,120px)}
+.kit .kt h2{margin:0;font-size:clamp(20px,5.2vw,30px);font-style:italic;font-weight:800;color:#fff;line-height:1.1;word-break:break-word}.kit .kt h2 b{color:#E6B84A}
+.kit .kt p{margin:6px 0 0;color:#C9D6FF;font-style:italic;font-size:clamp(11.5px,3vw,14px)}
+.kit .kx{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid #2C4FB8;background:rgba(10,24,80,.7);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:16px;z-index:2}
+.kit .kb2{padding:14px}
+.kit .kinfo{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#FFF3D6,#FFE9B8);border:1px solid #F1D68F;border-radius:18px;padding:12px 14px;color:#3B2A06;font-size:13.5px;line-height:1.45;margin-bottom:12px;box-shadow:0 6px 18px rgba(214,160,40,.15)}
+.kit .kinfo i{flex:none;width:34px;height:34px;border-radius:50%;background:#0A1740;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.kit .ks{position:relative;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E3E8F5;border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 8px 22px rgba(16,36,94,.07);overflow:hidden}
+.kit .kn{flex:none;width:34px;height:34px;border-radius:50%;background:#0A1740;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px #fff,0 0 0 4px #E6B84A}
+.kit .ks.done .kn{background:#0F8A52;box-shadow:0 0 0 2px #fff,0 0 0 4px #43D99A}
+.kit .kic{flex:none;width:34px;height:34px;display:grid;place-items:center;color:#1F55E6}.kit .kic svg{width:30px;height:30px}
+.kit .kbd{flex:1;min-width:0;padding-right:72px}.kit .kbd>b{display:block;font-size:17px;color:#0A1740;margin-bottom:3px}
+.kit .kbd .muted{font-size:13.5px;color:#4D5B7C}
+.kit .kdeco{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:62px;height:62px;color:#C9D6FF;opacity:.9;pointer-events:none}.kit .kdeco svg{width:100%;height:100%}
+.kit .kbtn{display:inline-flex;gap:7px;align-items:center;margin-top:8px;border-radius:14px;padding:11px 16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;border:1px solid #D5DDF2;background:#fff;color:#0A1740}
+.kit .kbtn svg{width:17px;height:17px}.kit .kbtn.p{background:linear-gradient(180deg,#3B8BFF,#0B55F2);border-color:#2D6BEF;color:#fff;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+.kit .kbtn.g{background:linear-gradient(180deg,#22A869,#0F8A52);border-color:#0F8A52;color:#fff}
+.kit .kbtn:disabled{opacity:.5}
+.kit input{width:100%;margin-top:8px;border:1.5px solid #D5DDF2;border-radius:14px;padding:12px;background:#F7F9FE;font:inherit}
+.kit .kstat{display:inline-flex;gap:6px;align-items:center;margin-top:8px;border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px;background:#0F8A52;color:#fff}
+.kit .kft{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;background:linear-gradient(135deg,#020F29,#07194A);border-radius:22px;padding:12px 16px;margin-top:4px;color:#C9D6FF;font-size:13.5px;border:1px solid #1B2F78}
+.kit .kft b{color:#fff}
+.kit .kgold{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(180deg,#F3CE6A,#D9A52E);color:#2A1D02;border:0;border-radius:16px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 8px 22px rgba(230,184,74,.35);margin-inline:auto}
+.kit .locked{opacity:.45;pointer-events:none}
+.kit pre{margin:8px 0}
+@media(max-width:520px){.kit .kt{padding-right:34px}.kit .kh{padding-left:120px;min-height:112px}.kit .kdeco{display:none}.kit .kbd{padding-right:0}.kit .kic{display:none}}
 </style>
 
 </head>
@@ -373,7 +405,17 @@ const P = {
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   msg:'<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  box:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/>'
+  box:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/>',
+  code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  ext:'<path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+  laptop:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/><circle cx="12" cy="10.5" r="3"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  cal2:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="16" r="2"/>'
 };
 const I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
 const NAV_ALL = [["home","Accueil","home"],["clients","Clients","users"],["stats","Stats","chart"],["pay","Paiements","card"],["new","Salon jdid","store"],["set","Réglages","gear"]];
@@ -729,7 +771,7 @@ function waText(c){
 
 /* ---------- edit ---------- */
 function field(id, label, v, extra){ return `<label for="${id}">${label}</label><input id="${id}" value="${esc(v)}" ${extra || ""}>`; }
-function openModal(html){ $("#sheet").innerHTML = html; $("#modal").hidden = false; S.modalId = ""; }
+function openModal(html){ $("#sheet").className = "sheet"; $("#sheet").innerHTML = html; $("#modal").hidden = false; S.modalId = ""; }
 function closeModal(){ $("#modal").hidden = true; $("#sheet").innerHTML = ""; S.modalId = ""; }
 $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
 function openEdit(c){
@@ -895,27 +937,29 @@ function openKit(c){
   const days = Number(ls.get("trialDays")) || 3, mk = c.master_key;
   const hasSite = !!c.site_url, auto = !!c.site_slug, connected = !!(c.api_url && c.statut !== "nouveau");
   const lock = hasSite ? "" : "locked";
-  openModal(`<h2 style="margin-top:0">Kit: ${esc(c.nom)}</h2>
-    ${connected ? `<div class="warn">Salon mconnecti dja: copi l'code (étape 2), 7ottou f l-Apps Script li kayn, w dir <b>Deploy → Manage deployments → ✏️ → New version → Deploy</b>. <b>Ma dirch "New deployment"</b> bach URL ma ybeddlch.</div>` : ""}
-    <div class="step ${hasSite ? "done" : ""}"><div class="n">1</div><div style="flex:1"><b>Site dyal salon</b>
-      ${hasSite ? `<div class="muted">Wjd ✓ <a href="${esc(c.site_url)}" target="_blank" rel="noopener">${esc(c.site_url)}</a></div>${auto ? `<button class="btn sm" id="k_site" style="margin-top:6px">Jddd site (7ddet)</button>` : ""}`
-        : `<div class="muted">Hub kaysayb lih site jdid b smiyto (3 d9ayeq). Ma ghat9dr tkml l'étapes li mn ba3d 7ta ykon wjd.</div><button class="btn pri sm" id="k_site" style="margin-top:6px">Sayb site otomatik</button>`}
-      <div class="err" id="k_serr"></div></div></div>
+  openModal(`<div class="kh"><img src="/kit-art.jpg" alt=""><button class="kx" id="k_x" aria-label="Sd">✕</button><div class="kt"><h2>Kit: <b>${esc(c.nom)}</b></h2><p>Gestion facile • Déploiement rapide • Pro</p></div></div>
+    <div class="kb2">
+    ${connected ? `<div class="kinfo"><i>i</i><div>Salon mconnecti dja: copi l'code (étape 2), 7ottou f l-Apps Script li kayn, w dir <b>Deploy → Manage deployments → ✏️ → New version → Deploy</b>. <b>Ma dirch "New deployment"</b> bach URL ma ybeddlch.</div></div>` : ""}
+    <div class="ks ${hasSite ? "done" : ""}"><div class="kn">1</div><div class="kic">${I("globe")}</div><div class="kbd"><b>Site dyal salon</b>
+      ${hasSite ? `<div class="muted">Wjd ✓ <a href="${esc(c.site_url)}" target="_blank" rel="noopener">${esc(c.site_url)}</a></div>${auto ? `<button class="kbtn" id="k_site">${I("ext")} Jddd site (7ddet)</button>` : ""}`
+        : `<div class="muted">Hub kaysayb lih site jdid b smiyto (3 d9ayeq). Ma ghat9dr tkml l'étapes li mn ba3d 7ta ykon wjd.</div><button class="kbtn p" id="k_site">Sayb site otomatik</button>`}
+      <div class="err" id="k_serr"></div></div><div class="kdeco">${I("laptop")}</div></div>
     <div class="${lock}">
-    <div class="step"><div class="n">2</div><div style="flex:1"><b>Copi l'code jahez</b><div class="muted">Fih smiya, code admin, clé dyal Hub w lien dyal site. Kay-t-jib mn GitHub.</div><button class="btn pri sm" id="k_copy" style="margin-top:6px">Copier Code.gs</button></div></div>
-    <div class="step"><div class="n">3</div><div style="flex:1"><b>F Gmail dyal l-client</b>
-      <div class="muted">Google Sheet jdida → Extensions → Apps Script → msse7 kolchi w 7ott l'code → Deploy → New deployment → Web app → <i>Execute as: Me</i> · <i>Who has access: Anyone</i> → Authorize → copi URL (kat-sali b /exec).</div></div></div>
-    <div class="step ${connected ? "done" : ""}"><div class="n">4</div><div style="flex:1"><b>7ott URL w bda l'essai (${days} jours)</b>
+    <div class="ks"><div class="kn">2</div><div class="kic">${I("code")}</div><div class="kbd"><b>Copi l'code jahez</b><div class="muted">Fih smiya, code admin, clé dyal Hub w lien dyal site. Kay-t-jib mn GitHub.</div><button class="kbtn p" id="k_copy">${I("copy")} Copier Code.gs</button></div><div class="kdeco">${I("code")}</div></div>
+    <div class="ks"><div class="kn">3</div><div class="kic">${I("mail")}</div><div class="kbd"><b>F Gmail dyal l-client</b>
+      <div class="muted">Google Sheet jdida → Extensions → Apps Script → msse7 kolchi w 7ott l'code → Deploy → New deployment → Web app → <i>Execute as: Me</i> · <i>Who has access: Anyone</i> → Authorize → copi URL (kat-sali b /exec).</div></div><div class="kdeco">${I("mail")}</div></div>
+    <div class="ks ${connected ? "done" : ""}"><div class="kn">4</div><div class="kic">${I("link")}</div><div class="kbd"><b>7ott URL w bda l'essai (${days} jours)</b>
       <div class="muted">Hub kay-rbt l'site b Apps Script otomatik${auto ? "" : " (site manuel: copi config.js ta7t)"}.</div>
-      <input id="k_url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(c.api_url)}" style="margin-top:6px" inputmode="url">
-      <button class="btn ok sm" id="k_go" style="margin-top:6px">Verifier w bda l'essai</button><div class="err" id="k_err"></div>
-      ${(auto || !hasSite) ? "" : `<pre id="k_cfg">${esc(configJs(c, c.api_url))}</pre><button class="btn sm" id="k_cfgc">Copier config.js</button>`}</div></div>
-    <div class="step"><div class="n">5</div><div style="flex:1"><b>Sift l-client l-liens</b>
-      <button class="btn sm" id="k_msg" style="margin-top:6px">Copier message WhatsApp</button> <button class="btn sm" id="k_wa" ${c.telephone ? "" : "disabled"}>Ft7 WhatsApp</button></div></div>
+      <input id="k_url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(c.api_url)}" inputmode="url">
+      ${connected ? `<div class="kstat">${I("check")} Mconnecti</div> ` : ""}<button class="kbtn g" id="k_go">Verifier w bda l'essai</button><div class="err" id="k_err"></div>
+      ${(auto || !hasSite) ? "" : `<pre id="k_cfg">${esc(configJs(c, c.api_url))}</pre><button class="kbtn" id="k_cfgc">${I("copy")} Copier config.js</button>`}</div><div class="kdeco">${I("cal2")}</div></div>
+    <div class="ks"><div class="kn">5</div><div class="kic">${I("send")}</div><div class="kbd"><b>Sift l-client l-liens</b><br>
+      <button class="kbtn" id="k_msg">${I("copy")} Copier message WhatsApp</button> <button class="kbtn" id="k_wa" ${c.telephone ? "" : "disabled"}>${I("ext")} Ft7 WhatsApp</button></div><div class="kdeco">${I("phone")}</div></div>
     </div>
-    <div class="muted" style="margin:6px 0 10px">Code admin: <b>${esc(c.admin_pin)}</b> · Clé: <b>${esc(mk.slice(0, 6))}…</b> (m7fouda f Hub)</div>
-    <button class="btn" id="k_close" style="width:100%">Sd</button>`);
-  $("#k_close").onclick = () => { closeModal(); renderAll(); };
+    <div class="kft"><span>Code admin: <b>${esc(c.admin_pin)}</b> &nbsp;•&nbsp; Clé: <b>${esc(mk.slice(0, 6))}…</b> (m7fouda f Hub)</span><button class="kgold" id="k_close">${I("dl")} Sd</button></div>
+    </div>`);
+  $("#sheet").classList.add("kit");
+  $("#k_close").onclick = $("#k_x").onclick = () => { closeModal(); renderAll(); };
   const reopen = j => { const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0 && j.client) S.clients[k] = j.client; openKit(S.clients[k]); };
   const site = $("#k_site");
   if (site) site.onclick = async () => {
