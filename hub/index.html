@@ -500,7 +500,7 @@ function detailHTML(c){
   const pays = S.pays.filter(p => p.client_id === c.id).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 3);
   return `<div data-id="${esc(c.id)}">
     <div class="ban">${avatar(c, 72)}<div style="min-width:0"><h2>${esc(c.nom)}</h2><p>${esc(c.ville || "—")}${c.telephone ? " · " + esc(c.telephone) : ""}</p></div>${badge(c)}</div>
-    ${i.v && i.v < 14 && !i.error ? `<div class="warn">⚠ Code.gs 9dim (v${i.v}) — 7ett l'code jdid f Apps Script bach ybano l produits, tswer demo w message dyal blocage.</div>` : ""}
+    ${i.v && i.v < 14 && !i.error ? `<div class="warn">⚠ Code.gs 9dim (v${i.v}) — 7ett l'code jdid f Apps Script bach ybano l produits, tswer demo w message dyal blocage. Dghet "Code.gs jdid" lta7t.</div>` : ""}
     <div class="tiles"><div class="tile"><span>Inscription</span><b>${esc(fmtD(c.cree_le))}</b></div><div class="tile"><span>Réservations</span><b>${st ? st.total : "—"}</b></div><div class="tile"><span>7 jours</span><b>${st ? st.last7 : "—"}</b></div><div class="tile"><span>À encaisser</span><b>${num(due)} DH</b></div></div>
     <div class="muted">Akher réservation: ${esc(st && st.lastBooking ? st.lastBooking : "—")}${c.info_at ? " · check " + esc(c.info_at.slice(5)) : ""}</div>
     ${w ? `<div class="warn">${esc(w)}</div>` : ""}
@@ -510,6 +510,7 @@ function detailHTML(c){
       ${c.telephone ? `<button class="btn wa" data-a="wa">${I("msg")} WhatsApp</button>` : ""}
       ${base ? `<a class="btn lt" href="${esc(base)}" target="_blank" rel="noopener">${I("globe")} Voir le site</a><a class="btn lt" href="${esc(base)}/admin.html" target="_blank" rel="noopener">${I("gear")} Admin</a><a class="btn pu own" href="${esc(base)}/affiche.html" target="_blank" rel="noopener">${I("qr")} Affiche QR</a>` : ""}
       <button class="btn lt own" data-a="edit">${I("edit")} Beddel</button>
+      ${c.statut !== "nouveau" ? `<button class="btn ${i.v && i.v < 14 ? "or" : "lt"} own" data-a="kit">${I("box")} Code.gs jdid</button>` : ""}
       ${c.statut !== "nouveau" && c.statut !== "paye" ? `<button class="btn or" data-a="plus3">${I("cal")} +3 jours</button>` : ""}
       ${c.statut !== "paye" && c.statut !== "nouveau" ? `<button class="btn ok own" data-a="paid">${I("check")} Khllss ✓</button>` : ""}
       ${c.statut !== "nouveau" ? (blocked ? `<button class="btn own" data-a="unblock">${I("check")} Fta7</button>` : `<button class="btn bad own" data-a="block">${I("ban")} Blokih</button>`) : ""}
@@ -895,6 +896,7 @@ function openKit(c){
   const hasSite = !!c.site_url, auto = !!c.site_slug, connected = !!(c.api_url && c.statut !== "nouveau");
   const lock = hasSite ? "" : "locked";
   openModal(`<h2 style="margin-top:0">Kit: ${esc(c.nom)}</h2>
+    ${connected ? `<div class="warn">Salon mconnecti dja: copi l'code (étape 2), 7ottou f l-Apps Script li kayn, w dir <b>Deploy → Manage deployments → ✏️ → New version → Deploy</b>. <b>Ma dirch "New deployment"</b> bach URL ma ybeddlch.</div>` : ""}
     <div class="step ${hasSite ? "done" : ""}"><div class="n">1</div><div style="flex:1"><b>Site dyal salon</b>
       ${hasSite ? `<div class="muted">Wjd ✓ <a href="${esc(c.site_url)}" target="_blank" rel="noopener">${esc(c.site_url)}</a></div>${auto ? `<button class="btn sm" id="k_site" style="margin-top:6px">Jddd site (7ddet)</button>` : ""}`
         : `<div class="muted">Hub kaysayb lih site jdid b smiyto (3 d9ayeq). Ma ghat9dr tkml l'étapes li mn ba3d 7ta ykon wjd.</div><button class="btn pri sm" id="k_site" style="margin-top:6px">Sayb site otomatik</button>`}
