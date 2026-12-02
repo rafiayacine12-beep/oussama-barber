@@ -1065,6 +1065,14 @@ function paintName(){
   const sn = document.getElementById("sideName"); if (sn) sn.textContent = n;
 }
 paintName();
+/* Smiya s7i7a 7ta f l-login: kan-jibou l-config l-3amma w kan-ssa77o l-cache ila kan 9dim */
+(async () => { try {
+  const j = await (await fetch(ADMIN.apiUrl + "?action=config")).json(), s = j && j.salon;
+  if (!s || !s.nom || s.nom === (CFG.salon && CFG.salon.nom)) return;
+  CFG.salon = Object.assign({}, CFG.salon, { nom: s.nom, couleur: s.couleur || "" });
+  try { localStorage.setItem("ob_admin_salon", JSON.stringify({ nom: s.nom, couleur: s.couleur || "" })); } catch(e){}
+  document.title = "Admin · " + s.nom; paintName();
+} catch(e){} })();
 const MAPS_DEFAULT = "https://maps.google.com/";
 
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 2200); }
