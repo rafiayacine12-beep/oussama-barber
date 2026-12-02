@@ -1452,10 +1452,12 @@ function applyTrial(t){
   o.innerHTML = '<div style="max-width:340px"><div style="font-size:40px">' + (t.blocked ? '🔒' : '⏳') + '</div><h2 style="margin:10px 0 6px;font-size:22px">' + (t.blocked ? 'Site mw9ef' : 'L-essai tsala') + '</h2><p style="margin:0;opacity:.8;line-height:1.5">' + (t.blocked ? 'Had s-site tw9ef mu2e99atan. Bach y3awd ykhdem, kellem l-mol l-système.' : 'L-essai gratuit dyal 3 iyyam wsel l-nhayto. Bach ykml s-site, kellem l-mol l-système.') + '</p>' + wa + '</div>';
   document.body.appendChild(o);
 }
-async function loadConfig(){
+async function loadConfig(n = 0){
   if (DEMO) return;
   try {
-    const r = await fetch(CONFIG.apiUrl + "?action=config", { cache:"no-store" });
+    const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 20000);
+    const r = await fetch(CONFIG.apiUrl + "?action=config", { cache:"no-store", signal: ctrl.signal });
+    clearTimeout(to);
     const j = await r.json();
     applyTrial(j.trial);
     if (!j.ok || !Array.isArray(j.coiffeurs) || !j.coiffeurs.length) return;
@@ -1474,7 +1476,7 @@ async function loadConfig(){
     renderGallery(); renderTeamStrip();
     if (st.step === 2) renderTeam();
     heroNext();
-  } catch(e){}
+  } catch(e){ if (n < 3) setTimeout(() => loadConfig(n + 1), [2500, 6000, 12000][n]); }   // réseau lent / Apps Script 7ar: n3awdo
 }
 const candidates = () => candFor(st.date);
 function promoFor(date, m){
