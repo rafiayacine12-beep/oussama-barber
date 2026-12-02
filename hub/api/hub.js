@@ -184,8 +184,10 @@ async function handle(b) {
       const body = { op: b.rop };
       if (b.rop === 'settrial') { if (b.days !== undefined) body.days = Number(b.days); if (b.end) body.end = b.end; }
       if (b.contact !== undefined) body.contact = String(b.contact);
+      const pid = b.pid ? String(b.pid).slice(0, 40) : '';
+      if (b.rop === 'paid' && pid && st.pays.some(p => p.pid === pid)) return { ok: true, client: pub(c), dup: true }; // double validation: ma kaytsjjelch mrtayn
       const r = await salon(c, body); if (!r.ok) return E(r.error || 'net');
-      if (b.rop === 'paid' && Number(b.montant) > 0) st.pays.push({ id: id8(), client_id: c.id, date: today(), montant: Number(b.montant), type: b.ptype || 'setup', note: String(b.note || '') });
+      if (b.rop === 'paid' && Number(b.montant) > 0) st.pays.push({ id: id8(), client_id: c.id, date: today(), montant: Number(b.montant), type: b.ptype || 'setup', note: String(b.note || ''), pid });
       if (b.rop !== 'ping') applyInfo(c, await salon(c, { op: 'info' }));
       await save(st); return { ok: true, client: pub(c) };
     }
