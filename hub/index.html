@@ -260,6 +260,38 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
 .kit .locked{opacity:.45;pointer-events:none}
 .kit pre{margin:8px 0}
 @media(max-width:520px){.kit .kt{padding-right:34px;padding-left:0}.kit .kh{padding-left:138px;min-height:112px}.kit .kh img{width:136px;max-width:none}.kit .kdeco{display:none}.kit .kbd{padding-right:0}.kit .kic{display:none}}
+
+/* ---- Formulaire salon (Luxury Navy + Gold) ---- */
+.kit.lux{background:#EEF1F8;box-shadow:0 0 0 1.5px #D6A638,0 30px 80px rgba(4,12,40,.55)}
+.kit.lux .kh{background:radial-gradient(90% 150% at 100% 100%,#1A3FA0 0,transparent 60%),linear-gradient(135deg,#071735,#0A1F55 70%,#0B2A80);border-bottom:2px solid #D6A638}
+.kit.lux .kt h2{background:linear-gradient(180deg,#fff,#E9EEFF);-webkit-background-clip:text;background-clip:text}
+.lux .lf{margin:0 14px;background:#fff;border:1px solid #E4D3A2;border-radius:22px;padding:14px 14px 4px;box-shadow:0 10px 30px rgba(7,23,53,.1)}
+.lux .ef{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.lux .efi{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#0D2358,#071735);color:#D6A638;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #D6A63866,0 6px 14px rgba(7,23,53,.3);transition:transform .2s,box-shadow .2s;margin-top:18px}
+.lux .efi svg{width:20px;height:20px}
+.lux .ef:focus-within .efi,.lux .ef:hover .efi{transform:scale(1.06);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #D6A638,0 8px 18px rgba(214,166,56,.35)}
+.lux .efb{flex:1;min-width:0}
+.lux .efb label{display:block;font-weight:800;font-size:13.5px;color:#071735;margin:0 0 5px}
+.lux .efw{position:relative;display:flex;align-items:center;background:#F7F8FC;border:1.5px solid #DADFEC;border-radius:14px;transition:border-color .2s,box-shadow .2s,background .2s}
+.lux .efw:hover{border-color:#B9C3E0}
+.lux .efw:focus-within{border-color:#D6A638;background:#fff;box-shadow:0 0 0 4px rgba(214,166,56,.2)}
+.lux .efw input,.lux .efw textarea{flex:1;min-width:0;width:100%;border:0!important;outline:none!important;background:none!important;box-shadow:none!important;padding:13px 14px;font:inherit;font-size:15.5px;color:#071735;margin:0;border-radius:14px}
+.lux .efw textarea{resize:vertical;min-height:70px}
+.lux .efa{flex:none;width:40px;height:40px;margin-right:4px;border:0;background:none;color:#1F3D99;border-radius:10px;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,transform .15s;text-decoration:none}
+.lux .efa:hover{background:#FFF4D6;color:#A87A12}.lux .efa:active{transform:scale(.92)}.lux .efa svg{width:19px;height:19px}
+.lux .efa.ok{color:#0F8A52}
+.lux .efr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lux .efr .ef{margin-bottom:14px}
+.lux .efr .ef:last-child .efi{margin-top:18px}
+@media(max-width:520px){.lux .efr{grid-template-columns:1fr;gap:0}.lux .lf{margin:0 10px;padding:12px 10px 2px}.lux .efi{width:36px;height:36px;margin-top:20px}.lux .efi svg{width:17px;height:17px}.lux .ef{gap:9px}}
+.lux .lbt{display:flex;gap:12px;margin:0 14px;padding:14px 0 6px}
+.lux .bg{flex:1.2;display:inline-flex;gap:9px;align-items:center;justify-content:center;border:1px solid #B88A1E;border-radius:16px;padding:15px;font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;color:#071735;background:linear-gradient(180deg,#F6D676,#D6A638 60%,#C0911F);box-shadow:0 10px 24px rgba(214,166,56,.4),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s,box-shadow .2s,filter .2s}
+.lux .bg:hover{filter:brightness(1.06);box-shadow:0 14px 30px rgba(214,166,56,.5),inset 0 1px 0 rgba(255,255,255,.5);transform:translateY(-1px)}.lux .bg:active{transform:scale(.98)}.lux .bg:disabled{opacity:.6}
+.lux .bw{flex:1;display:inline-flex;gap:9px;align-items:center;justify-content:center;border:1.5px solid #D6A638;border-radius:16px;padding:15px;font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;color:#071735;background:#fff;transition:background .15s,transform .15s}
+.lux .bw:hover{background:#FFF8E6}.lux .bw:active{transform:scale(.98)}.lux .bg svg,.lux .bw svg{width:20px;height:20px}
+.lux .dz{margin:0 14px 10px;text-align:center}.lux .dz button{border:0;background:none;color:#B4281F;font-weight:700;font-size:13px;cursor:pointer;padding:8px 12px;border-radius:10px;font-family:inherit}.lux .dz button:hover{background:#FDECEA}
+.lux .lft{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#071735,#0A1F55);color:#D6A638;padding:13px;font-style:italic;font-weight:800;font-size:16px;border-radius:0 0 22px 22px;border-top:2px solid #D6A638}
+.lux .lft svg{width:22px;height:22px}.lux .lft::before,.lux .lft::after{content:"";height:2px;width:18%;background:linear-gradient(90deg,transparent,#D6A638)}.lux .lft::after{transform:scaleX(-1)}
+.lux .kx{border-color:#D6A638;background:#071735}
 </style>
 
 </head>
@@ -405,6 +437,17 @@ const P = {
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   msg:'<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  tag:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/>',
+  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M17.9 17.9A10 10 0 0 1 12 19C6 19 2 12 2 12a18 18 0 0 1 4.1-5M9.9 5.2A9 9 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  phoneh:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
   box:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/>',
   code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
@@ -774,15 +817,34 @@ function field(id, label, v, extra){ return `<label for="${id}">${label}</label>
 function openModal(html){ $("#sheet").className = "sheet"; $("#sheet").innerHTML = html; $("#modal").hidden = false; S.modalId = ""; }
 function closeModal(){ $("#modal").hidden = true; $("#sheet").innerHTML = ""; S.modalId = ""; }
 $("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+function lf(id, ic, label, v, o){
+  o = o || {};
+  const act = o.act === "eye" ? `<button type="button" class="efa" data-eye="${id}" aria-label="Afficher / masquer">${I("eye")}</button><button type="button" class="efa" data-cp="${id}" aria-label="Copier">${I("copy")}</button>`
+    : o.act === "copy" ? `<button type="button" class="efa" data-cp="${id}" aria-label="Copier">${I("copy")}</button>`
+    : o.act === "ext" ? `<button type="button" class="efa" data-ext="${id}" aria-label="Ouvrir">${I("ext")}</button>`
+    : o.act === "call" ? `<button type="button" class="efa" data-call="${id}" aria-label="Appeler">${I("phoneh")}</button>`
+    : o.act === "pin" ? `<span class="efa" aria-hidden="true" style="pointer-events:none">${I("pin")}</span>` : "";
+  return `<div class="ef"><div class="efi">${I(ic)}</div><div class="efb"><label for="${id}">${label}</label><div class="efw"><input id="${id}" value="${esc(v)}" ${o.attr || ""}${o.secret ? ' type="password" autocomplete="off"' : ""}>${act}</div></div></div>`;
+}
 function openEdit(c){
-  openModal(`<h2 style="margin-top:0">${esc(c.nom)}</h2>
-    ${field("e_nom","Smiya dyal salon",c.nom)}${field("e_ville","Lmdina",c.ville)}${field("e_tel","WhatsApp dyal mol salon",c.telephone,'inputmode="tel"')}
-    ${field("e_site","Lien dyal site (https://…)",c.site_url,'inputmode="url"')}${field("e_api","URL Apps Script (/exec)",c.api_url,'inputmode="url"')}
-    <div class="row"><div>${field("e_prix","Prix (DH)",c.prix_dh,'inputmode="numeric"')}</div><div>${field("e_abo","Abonnement/chhar (DH)",c.abo_dh,'inputmode="numeric"')}</div></div>
-    ${field("e_pin","Code admin dyal salon",c.admin_pin)}${field("e_key","MASTER_KEY",c.master_key)}
-    <label for="e_note">Note</label><textarea id="e_note" rows="2">${esc(c.note)}</textarea>
-    <div class="row" style="margin-top:14px"><button class="btn pri" id="e_save">Sjjel</button><button class="btn" id="e_close">Sd</button></div>
-    <div style="margin-top:12px"><button class="btn bad sm" id="e_del">Msse7 had salon mn Hub</button></div>`);
+  openModal(`<div class="kh"><img src="/kit-art.jpg" alt=""><button class="kx" id="e_x" aria-label="Sd">✕</button><div class="kt"><h2>${esc(c.nom)}</h2><p>${esc(c.ville ? "Salon · " + c.ville : "Modifier le salon")}</p></div></div>
+    <div style="height:14px"></div>
+    <div class="lf">
+    ${lf("e_nom", "store", "Smiya dyal salon", c.nom)}${lf("e_ville", "pin", "Lmdina", c.ville, { act: "pin" })}${lf("e_tel", "msg", "WhatsApp dyal mol salon", c.telephone, { attr: 'inputmode="tel"', act: "call" })}
+    ${lf("e_site", "link", "Lien dyal site (https://…)", c.site_url, { attr: 'inputmode="url"', act: "ext" })}${lf("e_api", "code", "URL Apps Script (/exec)", c.api_url, { attr: 'inputmode="url"', act: "copy" })}
+    <div class="efr">${lf("e_prix", "tag", "Prix (DH)", c.prix_dh, { attr: 'inputmode="numeric"' })}${lf("e_abo", "card", "Abonnement/chhar (DH)", c.abo_dh, { attr: 'inputmode="numeric"' })}</div>
+    ${lf("e_pin", "lock", "Code admin dyal salon", c.admin_pin, { secret: 1, act: "eye" })}${lf("e_key", "key", "MASTER_KEY", c.master_key, { secret: 1, act: "eye" })}
+    <div class="ef"><div class="efi">${I("file")}</div><div class="efb"><label for="e_note">Note</label><div class="efw"><textarea id="e_note" rows="2">${esc(c.note)}</textarea></div></div></div>
+    </div>
+    <div class="lbt"><button class="bg" id="e_save">${I("check")} Sjjel</button><button class="bw" id="e_close">${I("x")} Sd</button></div>
+    <div class="dz"><button id="e_del">${I("trash")} Msse7 had salon mn Hub</button></div>
+    <div class="lft">${I("crown")} Barber Hub</div>`);
+  $("#sheet").classList.add("kit", "lux");
+  $("#e_x").onclick = closeModal;
+  $("#sheet").querySelectorAll("[data-eye]").forEach(b => b.onclick = () => { const i = $("#" + b.dataset.eye), on = i.type === "password"; i.type = on ? "text" : "password"; b.innerHTML = I(on ? "eyeoff" : "eye"); });
+  $("#sheet").querySelectorAll("[data-cp]").forEach(b => b.onclick = async () => { const v = $("#" + b.dataset.cp).value; if (!v) return; await copy(v); b.classList.add("ok"); b.innerHTML = I("check"); setTimeout(() => { b.classList.remove("ok"); b.innerHTML = I("copy"); }, 1400); });
+  $("#sheet").querySelectorAll("[data-ext]").forEach(b => b.onclick = () => { const v = $("#" + b.dataset.ext).value.trim(); if (/^https?:\/\//.test(v)) window.open(v, "_blank", "noopener"); else toast("Lien ma s7i7ch"); });
+  $("#sheet").querySelectorAll("[data-call]").forEach(b => b.onclick = () => { const v = phoneDigits($("#" + b.dataset.call).value); if (v) window.open("https://wa.me/" + v, "_blank", "noopener"); });
   $("#e_close").onclick = closeModal;
   $("#e_save").onclick = async () => {
     try {
