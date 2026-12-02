@@ -98,7 +98,7 @@ function trial_() {
   if (o.paid) return null;                                   // khlles → bla limite
   const end = (o.end !== undefined && o.end !== null) ? o.end : TRIAL_END;
   const contact = (o.contact !== undefined && o.contact !== null) ? o.contact : TRIAL_CONTACT;
-  if (o.blocked) return { end: end || '', days: -1, expired: true, contact: contact };   // blocage mn l-hub
+  if (o.blocked) return { end: end || '', days: -1, expired: true, blocked: true, contact: contact };   // blocage mn l-hub
   if (!end) return null;
   const p = String(end).split('-').map(Number), q = today_().split('-').map(Number);
   const days = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(q[0], q[1] - 1, q[2])) / 86400000);
@@ -343,7 +343,7 @@ function master_(b) {
   cache.remove('mkfails');
   const o = trialState_();
   switch (b.op) {
-    case 'ping': return { ok: true, v: 13 };
+    case 'ping': return { ok: true, v: 14 };
     case 'info': {
       const t = today_(), now = Date.now();
       const rows = rows_('Reservations').filter(r => r.date !== '' && !cancelled_(r.statut || 'confirmé'));
@@ -360,7 +360,7 @@ function master_(b) {
       });
       let orders = 0; try { orders = rows_('Commandes').filter(r => r.id).length; } catch (e) {}
       const c = config_();
-      return { ok: true, v: 13, salon: (c.salon && c.salon.nom) || SALON, trial: trial_(), paid: !!o.paid, blocked: !!o.blocked,
+      return { ok: true, v: 14, salon: (c.salon && c.salon.nom) || SALON, trial: trial_(), paid: !!o.paid, blocked: !!o.blocked,
         stats: { total: total, last7: last7, today: today, upcoming: upcoming, pending: pend, absent: absent, orders: orders,
                  lastBooking: lastTs ? Utilities.formatDate(new Date(lastTs), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '' },
         team: (c.coiffeurs || []).length };
