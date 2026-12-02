@@ -6,62 +6,56 @@
 <meta name="robots" content="noindex">
 <title>Affiche QR · Réservation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800;1,900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
-/* Affiche A4 prête à imprimer. Personnalisation par URL:
-   affiche.html?nom=Mon+Salon&url=https://mon-salon.vercel.app&couleur=%231F9D55&tel=06+00+00+00+00&adresse=Quartier,+Ville */
-:root{--c:#3B5BFF;--ink:#0B1220}
+/* Affiche otomatique: design fixe (affiche-bg.jpg), ghir smiya + QR + lien kaybeddlo men config.js w men l-lien dyal site.
+   Ila bghiti tbeddel: affiche.html?nom=Mon+Salon&url=https://mon-salon.vercel.app */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#E5E7EB}
-body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;align-items:center;padding:12px;background:#fff;border-bottom:1px solid #E5E7EB}
-.bar button{font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;border:0;background:var(--c);color:#fff;cursor:pointer;min-height:44px}
+html,body{background:#1b1b1d}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px;background:#fff;border-bottom:1px solid #E5E7EB}
+.bar button{font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;border:0;background:#111;color:#fff;cursor:pointer;min-height:44px}
 .bar span{font-size:13px;color:#64748B}
-.sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:18mm 16mm;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.12)}
-.sheet::before{content:"";position:absolute;inset:0 0 auto 0;height:95mm;background:linear-gradient(135deg,#0B1220 0%,color-mix(in srgb,var(--c) 45%,#0B1220) 60%,var(--c) 130%)}
-.top{position:relative;color:#fff;margin-top:2mm}
-.top small{display:block;font-weight:700;letter-spacing:.35em;text-transform:uppercase;font-size:11pt;opacity:.8}
-.top h1{font-size:46pt;line-height:1;font-weight:800;letter-spacing:-.03em;margin-top:5mm}
-.hook{position:relative;margin-top:50mm;font-size:28pt;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.hook em{font-style:normal;color:var(--c)}
-.qr{position:relative;margin-top:12mm;padding:9mm;background:#fff;border-radius:10mm;box-shadow:0 8mm 20mm -6mm rgba(11,18,32,.35);border:2px solid #E5E7EB}
-.qr svg,.qr img{display:block;width:78mm;height:78mm}
-.scan{margin-top:8mm;font-size:18pt;font-weight:700}
-.steps{margin-top:8mm;display:flex;gap:6mm}
-.steps div{width:52mm;padding:5mm 4mm;border-radius:6mm;background:#F4F6FB;font-weight:700;font-size:11pt;line-height:1.35}
-.steps b{display:grid;place-items:center;width:9mm;height:9mm;margin:0 auto 3mm;border-radius:50%;background:var(--c);color:#fff}
-.foot{margin-top:auto;padding-top:10mm;font-size:12pt;color:#475569;font-weight:600;line-height:1.7}
-.foot b{color:var(--ink)}
-.url{margin-top:3mm;font-size:11pt;color:#64748B;word-break:break-all}
-@page{size:A4;margin:0}
-@media print{html,body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;width:210mm;height:297mm;min-height:0}}
+.sheet{container-type:inline-size;position:relative;width:min(100vw,560px);aspect-ratio:2/3;margin:14px auto;background:#000 url("affiche-bg.jpg") center/100% 100% no-repeat;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.nom{position:absolute;left:42.5%;width:53%;top:12.4%;height:11.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Montserrat,system-ui,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.98;letter-spacing:-.01em}
+.nom span{display:block;white-space:nowrap}
+.nom .l1{background:linear-gradient(180deg,#fff 10%,#d7d9de 55%,#8c9099 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nom .l2{background:linear-gradient(180deg,#ffe9a0 5%,#e2b34a 55%,#a9751d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qr{position:absolute;left:32.4%;top:36.8%;width:35.2%;aspect-ratio:1;background:#fff}
+.qr svg{display:block;width:100%;height:100%}
+.url{position:absolute;left:30%;width:48%;top:89%;height:1.9%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:3.4cqw;white-space:nowrap}
+@page{size:210mm 315mm;margin:0}
+@media print{html,body{background:#000}.bar{display:none}.sheet{margin:0;box-shadow:none;width:210mm;height:315mm;aspect-ratio:auto}}
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" onclick="print()">Imprimer / PDF</button><span>A4 · otomatik men l-salon: smiya, adresse, tel w QR dyal site dyalek</span></div>
+<div class="bar"><button type="button" onclick="print()">Imprimer / PDF</button><span>Smiya, QR w lien dyal salon: otomatik</span></div>
 <main class="sheet" id="sheet">
-  <div class="top"><small>Réservation en ligne</small><h1 id="nom">Barber Junior</h1></div>
-  <p class="hook">Réservi <em>f 30 seconde</em><br>bla ma t3ayet, bla ma ttsenna</p>
+  <div class="nom" id="nomBox"><span class="l1" id="l1">Barber</span><span class="l2" id="l2">Junior</span></div>
   <div class="qr" id="qr" role="img" aria-label="QR code de réservation"></div>
-  <p class="scan">Scanni l-QR b telephone dyalek</p>
-  <div class="steps"><div><b>1</b>Scanni</div><div><b>2</b>Khtar service w wa9t</div><div><b>3</b>Confirmation f WhatsApp</div></div>
-  <p class="foot"><b id="adr">Tabriquet, Salé</b><br><span id="tel"></span></p>
-  <p class="url" id="url"></p>
+  <div class="url" id="url"></div>
 </main>
 <script src="config.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 (function(){
-  var q = new URLSearchParams(location.search);
-  var C = window.SITE_CONFIG || {};
-  var nom = q.get("nom") || C.salon || "Barber Junior", url = q.get("url") || location.origin + "/";
-  var c = q.get("couleur"); if (c && /^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty("--c", c);
-  document.getElementById("nom").textContent = nom;
+  var q = new URLSearchParams(location.search), C = window.SITE_CONFIG || {};
+  var nom = (q.get("nom") || C.salon || "Barber Junior").trim(), url = q.get("url") || location.origin + "/";
   document.title = "Affiche · " + nom;
-  var ad = q.get("adresse") || C.adresse || C.ville, tl = q.get("tel") || C.telAffiche;
-  if (ad) document.getElementById("adr").textContent = ad;
-  if (tl) document.getElementById("tel").textContent = tl;
-  document.getElementById("url").textContent = url.replace(/^https?:\/\//, "");
+  var w = nom.split(/\s+/), l1 = w.length > 1 ? w.slice(0, -1).join(" ") : nom, l2 = w.length > 1 ? w[w.length - 1] : "";
+  var a = document.getElementById("l1"), b = document.getElementById("l2"), box = document.getElementById("nomBox"), sheet = document.getElementById("sheet");
+  a.textContent = l1; b.textContent = l2; b.style.display = l2 ? "block" : "none";
+  function fit(){
+    var W = sheet.clientWidth, maxW = box.clientWidth * 0.97;
+    function size(el, base){ el.style.fontSize = base + "px"; var s = el.scrollWidth; if (s > maxW) el.style.fontSize = (base * maxW / s) + "px"; }
+    size(a, W * (l2 ? 0.108 : 0.13)); if (l2) size(b, W * 0.075);
+    var u = document.getElementById("url"); u.style.fontSize = ""; u.style.justifyContent = "flex-start"; u.style.paddingLeft = "0";
+    var uw = u.clientWidth * 0.86, fs = parseFloat(getComputedStyle(u).fontSize), us = u.scrollWidth; u.style.justifyContent = "center";
+    var r = document.createRange(); r.selectNodeContents(u); var tw = r.getBoundingClientRect().width; if (tw > uw) u.style.fontSize = (fs * uw / tw) + "px";
+  }
+  fit(); addEventListener("resize", fit); addEventListener("beforeprint", fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  document.getElementById("url").textContent = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
   var qr = qrcode(0, "M"); qr.addData(url); qr.make();
   document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
 })();
