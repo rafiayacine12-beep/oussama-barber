@@ -376,6 +376,33 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
 .tg.removed{background:#FFEDD5;color:#C2410C}.tg.archived{background:#E0E7FF;color:#3730A3}.tg.restored{background:#DCFCE7;color:#166534}.tg.deleted{background:#FEE2E2;color:#B91C1C}
 [data-theme=dark] .tg.removed{background:#4A2410;color:#FDBA74}[data-theme=dark] .tg.archived{background:#232B5E;color:#C7D2FE}[data-theme=dark] .tg.restored{background:#12361F;color:#86EFAC}[data-theme=dark] .tg.deleted{background:#4A1717;color:#FCA5A5}
 .dtl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:10px 0;font-size:14px}.dtl dt{color:var(--mut);font-weight:700}.dtl dd{margin:0;overflow-wrap:anywhere}
+
+/* ---- assistant de suppression définitive ---- */
+.fsq.wz .bd{justify-content:flex-start;align-items:stretch;text-align:left;max-width:860px;gap:16px}
+.fsq.wz h1{font-size:clamp(22px,3.2vw,32px);text-align:left}.fsq.wz h1::after{margin:12px 0 0}
+.fsq.wz .ds{text-align:left;max-width:none}
+.stp{display:flex;gap:6px;width:100%;max-width:860px;margin:0 auto;padding:16px clamp(16px,4vw,48px) 0}
+.stp .sp1{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;color:#7E8DB5;font-size:12px;font-weight:700;text-align:center}
+.stp .sp1::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:rgba(255,255,255,.12);z-index:0}.stp .sp1:first-child::before{display:none}
+.stp .sp1.ok::before,.stp .sp1.on::before{background:#FF6A13}
+.stp .sp1 i{position:relative;z-index:1;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#18213A;border:2px solid rgba(255,255,255,.18);font-weight:800;color:#9FB0D9}
+.stp .sp1.on i{background:#FF6A13;border-color:#FF9A4D;color:#fff;box-shadow:0 0 0 6px rgba(255,106,19,.2)}.stp .sp1.ok i{background:#FF6A13;border-color:#FF6A13;color:#fff}.stp .sp1.on,.stp .sp1.ok{color:#fff}
+.stl{margin:10px auto 0;max-width:860px;width:100%;padding:0 clamp(16px,4vw,48px);color:#FFB070;font-weight:800;font-size:14px}
+.wb2{width:100%;border-radius:18px;padding:16px 18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wb2 .u{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.wb2 .u code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;color:#fff;background:rgba(0,0,0,.25);padding:10px 12px;border-radius:12px}
+.wb2 small{display:block;color:#9FB0D9;margin-bottom:6px}
+.wb2 ol{margin:8px 0 0;padding-inline-start:20px;color:#CFD9F5;line-height:1.65}
+.wb2.bad{border-color:rgba(240,82,74,.7);background:rgba(240,82,74,.1);color:#FFB4AE}.wb2.good{border-color:rgba(67,217,154,.5);background:rgba(67,217,154,.08)}.wb2.warn{border-color:rgba(255,106,19,.6);background:rgba(255,106,19,.08);color:#FFC48F}
+.wz .ob{flex:none;border:1.5px solid #FF8A3D;background:rgba(255,106,19,.14);color:#FFB070;border-radius:14px;padding:12px 18px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}.wz .ob:hover{background:rgba(255,106,19,.28)}.wz .ob:disabled{opacity:.5}
+.wz .ck{display:flex;gap:12px;align-items:center;padding:16px 18px;border-radius:16px;border:2px solid rgba(255,106,19,.55);background:rgba(255,106,19,.08);cursor:pointer;font-weight:800;font-size:16px;color:#fff;text-align:left;width:100%;height:auto;animation:none;box-shadow:none}
+.wz .ck input{width:24px;height:24px;flex:none;accent-color:#FF6A13;padding:0;margin:0}
+.wz .ck.dn{border-color:rgba(67,217,154,.5);background:rgba(67,217,154,.08);cursor:default}
+.wz .vr{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);flex-wrap:wrap}
+.wz .vr .ic2{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900}.wz .vr.y .ic2{background:rgba(67,217,154,.18);color:#43D99A}.wz .vr.n{border-color:rgba(240,82,74,.6)}.wz .vr.n .ic2{background:rgba(240,82,74,.2);color:#FF8B80}
+.wz .vr div:not(.ic2){flex:1;min-width:160px}.wz .vr b{display:block}.wz .vr span{display:block;color:#9FB0D9;font-size:13px}
+.wz .pb{width:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wz .pb button{flex:0 0 auto}.wz .rs1{font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:12px}.rs1.ok{background:rgba(67,217,154,.12);color:#43D99A}.rs1.alive{background:rgba(255,106,19,.14);color:#FFB070}.rs1.unknown{background:rgba(255,255,255,.08);color:#CFD9F5}
+.wz .ac button.dg:disabled{opacity:.35}
 </style>
 
 </head>
@@ -438,7 +465,7 @@ const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "home",
 /* ---------- helpers ---------- */
 function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
-const ERR = { reason:"Khtar raison", reasonnote:"Kteb chno hiya l-raison (Autre)", duplicate:"Kayn deja salon b nfs site wla id f Hub (doublon)", corrupt:"Fiche archivée mkhrb9a", confirmname:"Smiya ma tstnach", forbidden:"Ma 3ndekch l-7a9 f had l-3amaliya", pindup:"Had l-code deja kayn", max:"Bzaf d l-khddama", txt:"Kteb chi 7aja", sub:"Notifications ma khddamach", pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
+const ERR = { stepsmissing:"Khass tkml l-marahil l-kol 9bl", order:"Khass tdouz mn l-marahil b tartib", ack:"Khass t2akked", sheeturl:"URL dyal Sheet ghalat", step:"Marhala ghalta", reason:"Khtar raison", reasonnote:"Kteb chno hiya l-raison (Autre)", duplicate:"Kayn deja salon b nfs site wla id f Hub (doublon)", corrupt:"Fiche archivée mkhrb9a", confirmname:"Smiya ma tstnach", forbidden:"Ma 3ndekch l-7a9 f had l-3amaliya", pindup:"Had l-code deja kayn", max:"Bzaf d l-khddama", txt:"Kteb chi 7aja", sub:"Notifications ma khddamach", pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
 async function api(op, data){
   let j;
   try {
@@ -973,15 +1000,91 @@ async function restoreFlow(c, after){
     run: async () => { apply(await api("restore", { id: c.id })); S.arch = null; } });
   if (ok){ closeModal(); renderAll(); toast("Barber restauré ✓"); if (after) after(); }
 }
-async function purgeFlow(c){
-  const ok = await ask({ theme: "dng", title: "Suppression définitive", sub: "Action réservée à l'administrateur", q: "Supprimer définitivement " + c.nom + " ?", desc: "Irréversible. Seules les données du Hub sont supprimées. Le site et le Google Sheet ne sont jamais touchés.",
-    extra: profHTML(c, { t: "Archivé", w: true }) + `<div class="rl">Kteb smiya bhal-hakka bach t2akked : <b style="color:#fff">${esc(c.nom)}</b></div><input class="tin" data-focus autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(c.nom)}">`,
-    cards: [{ label: "Fiche du barber dans le Hub", val: "Supprimée", tone: "o" }, { label: "Suivi, notes et " + (c.npay || 0) + " paiement(s)", val: "Supprimés", tone: "o" }, { label: "Site web", val: "Préservé", tone: "g" }, { label: "Google Sheet", val: "Préservé", tone: "g" }],
-    btns: [{ k: "yes", l: "Supprimer définitivement", c: "dg" }], busy: "Suppression…", done: c.nom + " supprimé définitivement", doneSub: "Son site et son Google Sheet n'ont pas été touchés.",
-    init(el){ const i = el.querySelector(".tin"), g = el.querySelector("[data-yes]"); el.recheck = () => { g.disabled = i.value.trim() !== c.nom; }; i.addEventListener("input", el.recheck); el.recheck(); },
-    run: async (k, el) => { const j = await api("purge", { id: c.id, confirm: el.querySelector(".tin").value }); S.arch = { archive: j.archive, history: j.history }; } });
-  if (ok){ closeModal(); renderAll(); toast("Supprimé définitivement"); }
+const WLAB = [["site", "Website", "Site web", "Désactivation du site web"], ["sheet", "Google Sheet", "Google Sheet", "Suppression Google Sheet"], ["vercel", "Vercel", "Projet Vercel", "Suppression du projet Vercel"]];
+const goExt = u => { try { window.open(u, "_blank", "noopener,noreferrer"); } catch(e){} };
+const okSheetUrl = u => /^https:\/\/docs\.google\.com\/spreadsheets\//.test(u);
+/* Assistant de suppression définitive : 3 nettoyages externes confirmés à la main (jamais automatiques) avant de toucher au Hub. Progression sauvée côté serveur. */
+async function wizFlow(c){
+  closeModal();
+  let d; try { d = await api("wizget", { id: c.id }); } catch(e){ if (e.message !== "auth") toast(e.message); return; }
+  let wiz = d.wiz, info = d.info, name = "", ck = false, busy = false, fin = false, sheetUrl = info.sheet_url || "", chk = {}, err = "";
+  const done = k => !!(wiz.steps || {})[k], allDone = () => WLAB.every(x => done(x[0]));
+  let scr = !wiz.started ? 0 : !done("site") ? 1 : !done("sheet") ? 2 : !done("vercel") ? 3 : 4;
+  const el = document.createElement("div"); el.className = "fsq dng wz"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+  document.body.appendChild(el); document.body.style.overflow = "hidden";
+  const vurl = info.slug ? (info.team ? `https://vercel.com/${info.team}/${info.slug}/settings` : "https://vercel.com/dashboard") : "https://vercel.com/dashboard";
+  const sheetOpen = () => okSheetUrl(sheetUrl.trim()) ? sheetUrl.trim() : "https://drive.google.com/drive/search?q=" + encodeURIComponent(c.nom);
+  let purged = false; const close = () => { if (fin) return; fin = true; document.removeEventListener("keydown", key); el.classList.add("out"); document.body.style.overflow = ""; setTimeout(() => el.remove(), 220); if (!purged){ S.arch = null; if (S.tab === "arch") renderArch(); } };
+  const key = e => { if (e.key === "Escape" && !busy) close(); }; document.addEventListener("keydown", key);
+  const stepper = () => { const L = ["Website", "Google Sheet", "Vercel", "Verification", "Hub deletion"]; return `<div class="stp">${L.map((l, i) => { const cl = scr > i + 1 || (i < 3 && done(WLAB[i][0]) && scr !== i + 1) ? "ok" : scr === i + 1 ? "on" : ""; return `<div class="sp1 ${cl}"><i>${cl === "ok" ? "✓" : i + 1}</i><span>${l}</span></div>`; }).join("")}</div>${scr >= 1 ? `<div class="stl">Step ${scr}/5 – ${L[scr - 1]}</div>` : ""}`; };
+  const confirmBox = (k, label) => done(k) ? `<div class="ck dn"><span style="font-size:22px">✓</span><div>${esc(label)}<div style="font-weight:600;font-size:13px;color:#9FB0D9">Confirmé par ${esc(wiz.steps[k].by)} · ${esc((wiz.steps[k].at || "").replace("T", " "))}${wiz.steps[k].auto ? " · " + esc(wiz.steps[k].auto) : ""}</div></div></div>` : `<label class="ck"><input type="checkbox" id="w_ck" ${ck ? "checked" : ""}><span>${esc(label)}</span></label>`;
+  const probe = k => `<div class="pb"><button class="ob" data-w="check" data-k="${k}" ${busy ? "disabled" : ""}>Vérifier maintenant</button>${chk[k] ? `<span class="rs1 ${chk[k].state}">${esc(chk[k].detail || "—")}</span>` : `<span class="rs1 unknown">Vérification indicative : ta confirmation reste obligatoire</span>`}</div>`;
+  function body(){
+    if (scr === 0) return `<div class="ill"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2.5 20a7.5 7.5 0 0 1 15 0"/><path d="M17 9.5h5"/></svg><span class="wb">!</span></div>
+      <h1>Supprimer définitivement ${esc(c.nom)}</h1>
+      <div class="pf" style="margin:0">${avatar(c, 64)}<div class="pi"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}</span></div></div>
+      <div class="wb2"><small>Site web</small><div class="u"><code>${esc(c.site_url || "—")}</code></div></div>
+      <div class="wb2"><small>Google Sheet (Apps Script du salon)</small><div class="u"><code>${esc(sheetUrl || c.api_url || "—")}</code></div></div>
+      <div class="wb2"><small>Projet Vercel</small><div class="u"><code>${esc(info.slug || "(nom inconnu)")}</code></div></div>
+      <div class="wb2 bad"><b>Cette opération est permanente.</b> Avant de supprimer la fiche dans le Hub, tu dois nettoyer toi-même les 3 ressources externes (site, Google Sheet, projet Vercel) en suivant l'assistant. Aucune ressource n'est supprimée automatiquement.</div>`;
+    if (scr === 1) return `<h1>Désactivation du site web</h1><p class="ds">Le site doit d'abord être désactivé pour que les visiteurs ne puissent plus accéder au site de réservation du barber.</p>
+      <div class="wb2"><small>Site web</small><div class="u"><code>${esc(c.site_url || "—")}</code>${c.site_url ? `<button class="ob" data-w="open" data-u="${esc(c.site_url)}">Ouvrir le site</button>` : ""}</div></div>
+      <div class="wb2"><small>Comment désactiver</small><ol><li>Ouvre le projet <b>${esc(info.slug || "du barber")}</b> sur Vercel (étape 3 te donne le lien).</li><li>Settings → Advanced → <b>Pause project</b> (ou supprime son domaine dans Settings → Domains).</li><li>Recharge le site : il ne doit plus s'afficher.</li></ol></div>${probe("site")}${confirmBox("site", "J'ai désactivé le site web")}`;
+    if (scr === 2) return `<h1>Suppression Google Sheet</h1><p class="ds">Supprime uniquement le Google Sheet de <b>${esc(c.nom)}</b>. Ne touche à aucun autre fichier.</p>
+      <div class="wb2"><small>URL du Google Sheet (colle-la ici, elle sera gardée)</small><div class="u"><input class="tin" id="w_su" placeholder="https://docs.google.com/spreadsheets/d/…" value="${esc(sheetUrl)}" ${done("sheet") ? "disabled" : ""}><button class="ob" data-w="open" data-u="__sheet">Ouvrir Google Sheet</button></div><small style="margin-top:8px">${okSheetUrl(sheetUrl.trim()) ? "" : "Le Hub ne connaît pas l'URL du Sheet : le bouton ouvre ta recherche Drive sur « " + esc(c.nom) + " »."}</small></div>
+      ${info.sharedSheet.length ? `<div class="wb2 bad">⚠ Le même Apps Script est aussi enregistré pour : <b>${esc(info.sharedSheet.join(", "))}</b>. Vérifie bien que tu supprimes le bon fichier.</div>` : ""}
+      <div class="wb2"><small>Comment supprimer</small><ol><li>Ouvre le Sheet et vérifie que c'est bien celui de <b>${esc(c.nom)}</b> (nom du fichier, réservations).</li><li>Fichier → <b>Placer dans la corbeille</b>.</li><li>Dans Google Drive → Corbeille → <b>Supprimer définitivement</b> ce fichier.</li></ol></div>${probe("sheet")}${confirmBox("sheet", "J'ai supprimé le Google Sheet")}`;
+    if (scr === 3) return `<h1>Suppression du projet Vercel</h1><p class="ds">Supprime uniquement le projet Vercel de ce barber. Ne touche pas aux projets des autres.</p>
+      <div class="wb2"><small>Nom du projet Vercel</small><div class="u"><code>${esc(info.slug || "(inconnu : cherche le projet dont le domaine est " + (info.host || "?") + ")")}</code></div><small style="margin:10px 0 6px">URL du projet</small><div class="u"><code>${esc(vurl)}</code><button class="ob" data-w="open" data-u="${esc(vurl)}">Ouvrir Vercel</button></div></div>
+      ${info.shared.length ? `<div class="wb2 bad">⚠ Ce nom de projet ou ce domaine est aussi utilisé par : <b>${esc(info.shared.join(", "))}</b>. NE SUPPRIME PAS ce projet avant d'avoir vérifié.</div>` : ""}${info.slug && !info.reliable ? `<div class="wb2 warn">Le nom du projet est déduit de l'URL du site (${esc(info.host)}). Vérifie dans Vercel que le domaine correspond bien.</div>` : ""}
+      <div class="wb2"><small>Comment supprimer</small><ol><li>Ouvre Vercel et cherche le projet <b>${esc(info.slug || info.host || "")}</b>.</li><li>Vérifie que son domaine est <b>${esc(info.host || "celui du barber")}</b>.</li><li>Settings → tout en bas → <b>Delete Project</b>, puis confirme.</li></ol></div>${probe("vercel")}${confirmBox("vercel", "J'ai supprimé le projet Vercel")}`;
+    if (scr === 4){ const ready = allDone(); return `<h1>Vérification finale</h1><p class="ds">Toutes les opérations doivent être terminées.</p>
+      ${WLAB.map((x, i) => `<div class="vr ${done(x[0]) ? "y" : "n"}"><div class="ic2">${done(x[0]) ? "✓" : "✗"}</div><div><b>${esc(["Site web désactivé", "Google Sheet supprimé", "Projet Vercel supprimé"][i])}</b><span>${done(x[0]) ? "Confirmé par " + esc(wiz.steps[x[0]].by) + " · " + esc((wiz.steps[x[0]].at || "").replace("T", " ")) : "Non terminé"}</span></div>${done(x[0]) ? "" : `<button class="ob" data-w="goto" data-s="${i + 1}">Aller à l'étape</button>`}</div>`).join("")}
+      ${ready ? `<div class="wb2"><small>Tape le nom exact du barber pour confirmer : <b style="color:#fff">${esc(c.nom)}</b></small><input class="tin" id="w_nm" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(c.nom)}" value="${esc(name)}"></div>` : `<div class="wb2 bad">Suppression bloquée : termine d'abord les étapes manquantes.</div>`}`; }
+    return `<h1>Suppression dans le Hub</h1><p class="ds">Dernière étape. Seules les données du Hub de <b>${esc(c.nom)}</b> seront supprimées.</p>
+      <div class="cds"><div class="cd o"><div class="ic">−</div><div><small>Fiche du barber dans le Hub</small><b>Supprimée</b></div></div><div class="cd o"><div class="ic">−</div><div><small>Suivi, notes et ${c.npay || 0} paiement(s)</small><b>Supprimés</b></div></div><div class="cd g"><div class="ic">✓</div><div><small>Journal d'audit</small><b>Conservé</b></div></div></div>
+      ${WLAB.map((x, i) => `<div class="vr y"><div class="ic2">✓</div><div><b>${esc(["Site web désactivé", "Google Sheet supprimé", "Projet Vercel supprimé"][i])}</b><span>${esc(wiz.steps[x[0]] ? wiz.steps[x[0]].by + " · " + wiz.steps[x[0]].at.replace("T", " ") : "")}</span></div></div>`).join("")}`;
+  }
+  function foot(){
+    const back = scr > 0 ? `<button type="button" class="no" data-w="back" ${busy ? "disabled" : ""}>Retour</button>` : `<button type="button" class="no" data-w="close">Annuler</button>`;
+    let nx;
+    if (scr === 0) nx = `<button type="button" class="go" data-w="start" ${busy ? "disabled" : ""}>Commencer la suppression</button>`;
+    else if (scr <= 3) nx = `<button type="button" class="go" data-w="next" id="w_nx" ${busy || (!done(WLAB[scr - 1][0]) && !ck) ? "disabled" : ""}>${busy ? '<span class="sp"></span> ' : ""}Continuer</button>`;
+    else if (scr === 4) nx = `<button type="button" class="go" data-w="next" id="w_nx" ${allDone() && name.trim() === c.nom ? "" : "disabled"}>Continuer</button>`;
+    else nx = `<button type="button" class="dg" data-w="final" id="w_fn" ${busy || !allDone() || name.trim() !== c.nom ? "disabled" : ""}>${busy ? '<span class="sp"></span> Suppression…' : "Confirmer la suppression définitive"}</button>`;
+    return `<div class="ac">${back}${nx}</div>`;
+  }
+  function paint(){
+    el.innerHTML = `<div class="pole"></div><div class="hd"><img src="/logo.png" alt=""><div class="t"><h2>Suppression définitive</h2><p>${esc(c.nom)} · assistant obligatoire</p></div><button type="button" class="cl" data-w="close" aria-label="Sd">✕</button></div>${stepper()}<div class="bd">${body()}<div class="er" role="alert">${esc(err)}</div></div>${foot()}`;
+    const i = el.querySelector("#w_su"); if (i) i.oninput = () => { sheetUrl = i.value; };
+    const n = el.querySelector("#w_nm"); if (n) n.oninput = () => { name = n.value; el.querySelector("#w_nx").disabled = !(allDone() && name.trim() === c.nom); };
+    const k = el.querySelector("#w_ck"); if (k) k.onchange = () => { ck = k.checked; el.querySelector("#w_nx").disabled = !ck || busy; };
+    if (n && !name) setTimeout(() => n.focus(), 60);
+  }
+  const call = async (op, data) => { busy = true; err = ""; paint(); try { return await api(op, Object.assign({ id: c.id }, data || {})); } catch(e){ if (e.message === "auth"){ close(); throw e; } err = e.message || "Erreur"; return null; } finally { busy = false; } };
+  el.addEventListener("click", async e => {
+    const b = e.target.closest("[data-w]"); if (!b || fin || b.disabled) return; const w = b.dataset.w;
+    if (w === "close"){ if (!busy) close(); return; }
+    if (w === "open"){ goExt(b.dataset.u === "__sheet" ? sheetOpen() : b.dataset.u); return; }
+    if (w === "back"){ if (!busy){ scr--; ck = false; err = ""; paint(); } return; }
+    if (w === "goto"){ scr = Number(b.dataset.s); ck = false; err = ""; paint(); return; }
+    try {
+      if (w === "start"){ const j = await call("wizstep", { step: "start" }); if (j){ wiz = j.wiz; info = j.info; scr = 1; ck = false; } paint(); return; }
+      if (w === "check"){ const k = b.dataset.k, j = await call("wizcheck", { what: k }); if (j) chk[k] = j; paint(); return; }
+      if (w === "next"){
+        if (scr >= 1 && scr <= 3 && !done(WLAB[scr - 1][0])){ const k = WLAB[scr - 1][0]; if (!ck) return; const j = await call("wizstep", { step: k, ack: true, sheet_url: k === "sheet" ? sheetUrl.trim() : undefined }); if (!j){ paint(); return; } wiz = j.wiz; info = j.info; }
+        scr++; ck = false; err = ""; paint(); return;
+      }
+      if (w === "final"){
+        if (busy) return; const j = await call("purge", { confirm: name.trim() }); if (!j){ paint(); return; }
+        purged = true; S.arch = { archive: j.archive, history: j.history }; el.innerHTML = `<div class="pole"></div><div class="bd" style="align-items:center;justify-content:center;text-align:center"><div class="okv" style="display:grid;place-items:center;gap:12px"><div class="ck2" style="width:110px;height:110px;border-radius:50%;background:linear-gradient(180deg,#2FBF7D,#0F8A52);display:grid;place-items:center;box-shadow:0 0 0 14px rgba(67,217,154,.14)"><svg viewBox="0 0 24 24" style="width:54px;height:54px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 style="text-align:center">${esc(c.nom)} supprimé définitivement</h1><p class="ds" style="text-align:center">Le journal d'audit est conservé.</p></div></div>`;
+        setTimeout(() => { close(); renderAll(); toast("Supprimé définitivement"); }, 1500);
+      }
+    } catch(e){}
+  });
+  paint();
 }
+const purgeFlow = wizFlow;
 
 /* ---------- Archive & Historique ---------- */
 const AV = { sub: "archive", q: "", reason: "", kind: "", hop: "", hbar: "", from: "", to: "" };
@@ -1001,7 +1104,7 @@ function paintArch(){
   const A = S.arch, L = $("#a_list"); if (!A || !L) return; const q = AV.q.trim().toLowerCase();
   if (AV.sub === "archive"){
     const r = A.archive.filter(c => (!AV.reason || c.meta.reason === AV.reason) && (!AV.kind || c.meta.mode === AV.kind) && (!q || [c.nom, c.ville, c.site_url, c.meta.note, c.meta.by].join(" ").toLowerCase().includes(q)));
-    L.innerHTML = r.length ? r.map(c => `<div class="lc">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")} · ${fmtD(c.meta.at)} · par ${esc(c.meta.by)}</span><span>Raison : ${esc(RS[c.meta.reason] || c.meta.reason)}${c.meta.note ? " — " + esc(c.meta.note) : ""}</span></div><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span><div class="ac2"><button class="btn sm" data-ad="${esc(c.id)}">Détails</button><button class="btn pri sm" data-ar="${esc(c.id)}">${I("undo")} Restaurer</button></div></div>`).join("") : `<div class="empty">${A.archive.length ? "Aucun résultat." : "L'archive est vide. Les barbers retirés du Hub apparaissent ici."}</div>`;
+    L.innerHTML = r.length ? r.map(c => `<div class="lc">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")} · ${fmtD(c.meta.at)} · par ${esc(c.meta.by)}</span><span>Raison : ${esc(RS[c.meta.reason] || c.meta.reason)}${c.meta.note ? " — " + esc(c.meta.note) : ""}</span></div><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span>${c.wiz && c.wiz.started ? `<span class="tg deleted">Suppression en cours ${Object.keys(c.wiz.steps || {}).length}/3</span>` : ""}<div class="ac2"><button class="btn sm" data-ad="${esc(c.id)}">Détails</button><button class="btn pri sm" data-ar="${esc(c.id)}">${I("undo")} Restaurer</button></div></div>`).join("") : `<div class="empty">${A.archive.length ? "Aucun résultat." : "L'archive est vide. Les barbers retirés du Hub apparaissent ici."}</div>`;
   } else {
     const r = A.history.filter(h => (!AV.hop || h.op === AV.hop) && (!AV.hbar || h.client_id === AV.hbar) && (!AV.from || h.at.slice(0, 10) >= AV.from) && (!AV.to || h.at.slice(0, 10) <= AV.to) && (!q || [h.nom, h.client_id, h.reason, RS[h.reason], h.note, h.by].join(" ").toLowerCase().includes(q)));
     L.innerHTML = r.length ? r.map(h => `<div class="lc" data-hd="${esc(h.id)}" style="cursor:pointer"><span class="tg ${h.op}">${OPL[h.op]}</span><div class="nm"><b>${esc(h.nom)}</b><span>${esc(h.at.replace("T", " "))} · ${esc(h.by)}</span></div><span class="muted">${esc(h.from || "")} → ${esc(h.to || "")}</span></div>`).join("") : `<div class="empty">Aucune opération.</div>`;
@@ -1015,11 +1118,11 @@ $("#v-arch").addEventListener("click", e => {
   const g = id => S.arch.archive.find(c => c.id === id);
   const r = e.target.closest("[data-ar]"); if (r) return restoreFlow(g(r.dataset.ar), renderArch);
   const d = e.target.closest("[data-ad]"); if (d){ const c = g(d.dataset.ad); if (!c) return;
-    openModal(`<h2 style="margin-top:0">${esc(c.nom)}</h2><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span>${dtl([["ID", c.id], ["Ville", c.ville], ["Site web", c.site_url], ["Google Sheet", sheetState(c)], ["Statut avant", c.meta.prev], ["Date", c.meta.at.replace("T", " ")], ["Responsable", c.meta.by], ["Raison", RS[c.meta.reason] || c.meta.reason], ["Détail", c.meta.note], ["Paiements gardés", String(c.npay)]])}
-      <div style="display:grid;gap:8px"><button class="btn pri" id="d_r">${I("undo")} Restaurer dans le Hub</button><button class="btn bad" id="d_p">${I("trash")} Supprimer définitivement…</button><button class="btn" id="d_c">Sd</button></div>`);
+    openModal(`<h2 style="margin-top:0">${esc(c.nom)}</h2><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span>${dtl([["ID", c.id], ["Ville", c.ville], ["Site web", c.site_url], ["Google Sheet", sheetState(c)], ["Statut avant", c.meta.prev], ["Date", c.meta.at.replace("T", " ")], ["Responsable", c.meta.by], ["Raison", RS[c.meta.reason] || c.meta.reason], ["Détail", c.meta.note], ["Paiements gardés", String(c.npay)], ["Suppression définitive", c.wiz && c.wiz.started ? Object.keys(c.wiz.steps || {}).length + "/3 étapes externes confirmées" : "Non commencée"]])}
+      <div style="display:grid;gap:8px"><button class="btn pri" id="d_r">${I("undo")} Restaurer dans le Hub</button><button class="btn bad" id="d_p">${I("trash")} ${c.wiz && c.wiz.started ? "Reprendre la suppression définitive" : "Supprimer définitivement"}…</button><button class="btn" id="d_c">Sd</button></div>`);
     $("#d_c").onclick = closeModal; $("#d_r").onclick = () => { closeModal(); restoreFlow(c, renderArch); }; $("#d_p").onclick = () => { closeModal(); purgeFlow(c); }; return; }
   const h = e.target.closest("[data-hd]"); if (h){ const x = S.arch.history.find(y => y.id === h.dataset.hd); if (!x) return;
-    openModal(`<h2 style="margin-top:0">Détail de l'opération</h2><span class="tg ${x.op}">${OPL[x.op]}</span>${dtl([["Barber", x.nom], ["ID barber", x.client_id], ["Opération", OPL[x.op]], ["Date et heure", x.at.replace("T", " ")], ["Responsable", x.by], ["Raison", RS[x.reason] || x.reason], ["Détail", x.note], ["Statut précédent", x.from], ["Nouveau statut", x.to], ["ID opération", x.id]])}<button class="btn" id="d_c" style="width:100%">Sd</button>`); $("#d_c").onclick = closeModal; }
+    openModal(`<h2 style="margin-top:0">Détail de l'opération</h2><span class="tg ${x.op}">${OPL[x.op]}</span>${dtl([["Barber", x.nom], ["ID barber", x.client_id], ["Opération", OPL[x.op]], ["Date et heure", x.at.replace("T", " ")], ["Responsable", x.by], ["Raison", RS[x.reason] || x.reason], ["Détail", x.note], ["Statut précédent", x.from], ["Nouveau statut", x.to], ["ID opération", x.id]].concat(x.steps ? [["Site désactivé", x.steps.site ? x.steps.site.by + " · " + x.steps.site.at.replace("T", " ") : ""], ["Google Sheet supprimé", x.steps.sheet ? x.steps.sheet.by + " · " + x.steps.sheet.at.replace("T", " ") : ""], ["Projet Vercel supprimé", x.steps.vercel ? x.steps.vercel.by + " · " + x.steps.vercel.at.replace("T", " ") : ""]] : []))}<button class="btn" id="d_c" style="width:100%">Sd</button>`); $("#d_c").onclick = closeModal; }
 });
 function waText(c){
   const st = c.info && c.info.stats, n = st ? st.total : 0, d = daysLeft(c);

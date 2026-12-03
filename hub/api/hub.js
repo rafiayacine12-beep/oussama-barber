@@ -59,8 +59,41 @@ const REASONS = { client: 'Client requested removal', inactive: 'Inactive barber
 const whoIs = role => role === 'owner' ? 'Admin (propriétaire)' : 'Équipe';
 function logH(st, e) { st.history = st.history || []; st.history.unshift(Object.assign({ id: id8(), at: now() }, e)); st.history = st.history.slice(0, 2000); }
 const statLbl = c => 'Actif · ' + (c.statut || 'nouveau');
+/* ---------- assistant de suppression définitive : 3 nettoyages externes obligatoires (confirmés à la main) ---------- */
+const WSTEPS = ['site', 'sheet', 'vercel'];
+const hostOf = u => { try { return new URL(u).host; } catch (e) { return ''; } };
+function wizInfo(st, a) {
+  const c = a.client, host = hostOf(c.site_url), slug = c.site_slug || (/\.vercel\.app$/.test(host) ? host.replace(/\.vercel\.app$/, '') : '');
+  const others = st.clients.concat((st.archive || []).map(x => x.client)).filter(x => x.id !== c.id);
+  return { host, slug, reliable: !!c.site_slug, team: st.settings.vercel_team_name || '', hasToken: !!st.settings.vercel_token,
+    shared: others.filter(x => (slug && x.site_slug === slug) || (host && hostOf(x.site_url) === host)).map(x => x.nom),
+    sharedSheet: others.filter(x => c.api_url && x.api_url === c.api_url).map(x => x.nom), sheet_url: (a.wiz && a.wiz.sheet_url) || '' };
+}
+async function wizProbe(st, a, what) { // indicatif seulement : la case cochée par l'admin reste obligatoire
+  const c = a.client, i = wizInfo(st, a);
+  try {
+    if (what === 'site') {
+      if (!c.site_url) return { state: 'unknown', detail: 'Pas d\'URL de site' };
+      const r = await fetch(c.site_url, { redirect: 'follow', signal: AbortSignal.timeout(8000) });
+      return r.status >= 400 ? { state: 'ok', detail: 'Le site ne répond plus (HTTP ' + r.status + ')' } : { state: 'alive', detail: 'Le site répond encore (HTTP ' + r.status + ')' };
+    }
+    if (what === 'sheet') {
+      if (!c.api_url) return { state: 'unknown', detail: 'Pas d\'URL Apps Script enregistrée' };
+      const r = await fetch(c.api_url + (c.api_url.includes('?') ? '&' : '?') + 'action=config', { redirect: 'follow', signal: AbortSignal.timeout(10000) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return j && j.ok !== false && (j.salon || j.ok) ? { state: 'alive', detail: 'L\'Apps Script du salon répond encore : le Sheet existe probablement toujours' } : { state: 'ok', detail: 'L\'Apps Script du salon ne répond plus' };
+    }
+    if (what === 'vercel') {
+      if (!st.settings.vercel_token) return { state: 'unknown', detail: 'Pas de token Vercel dans Réglages : vérification impossible' };
+      if (!i.slug) return { state: 'unknown', detail: 'Nom du projet inconnu' };
+      const r = await vercel(st, 'GET', '/v9/projects/' + encodeURIComponent(i.slug));
+      return r.code === 404 ? { state: 'ok', detail: 'Projet "' + i.slug + '" introuvable sur Vercel (supprimé)' } : r.code === 200 ? { state: 'alive', detail: 'Le projet "' + i.slug + '" existe encore sur Vercel' } : { state: 'unknown', detail: 'Vercel a répondu ' + r.code };
+    }
+  } catch (e) { return what === 'vercel' ? { state: 'unknown', detail: 'Vérification impossible' } : { state: 'ok', detail: 'Injoignable (' + String(e.name || 'erreur') + ')' }; }
+  return { state: 'unknown', detail: '' };
+}
 function lifeOut(st) {
-  return { ok: true, archive: (st.archive || []).map(a => Object.assign(pub(a.client), { meta: a.meta, npay: st.pays.filter(p => p.client_id === a.client.id).length })), history: st.history || [], reasons: REASONS };
+  return { ok: true, archive: (st.archive || []).map(a => Object.assign(pub(a.client), { meta: a.meta, wiz: a.wiz || null, npay: st.pays.filter(p => p.client_id === a.client.id).length })), history: st.history || [], reasons: REASONS };
 }
 const find = (st, id) => st.clients.find(c => c.id === String(id));
 const E = (error, detail) => ({ ok: false, error, detail });
@@ -271,11 +304,30 @@ async function run(st, b, role) {
       const id = String(b.id || ''), i = (st.archive || []).findIndex(a => a.client.id === id);
       if (i < 0) return E('notfound'); // on ne supprime définitivement que ce qui est déjà archivé
       const a = st.archive[i], c = a.client;
+      const stp = (a.wiz && a.wiz.steps) || {}; if (!WSTEPS.every(k => stp[k])) return E('stepsmissing', WSTEPS.filter(k => !stp[k]).join(', '));
       if (String(b.confirm || '').trim() !== c.nom) return E('confirmname');
       const np = st.pays.filter(p => p.client_id === id).length;
       st.pays = st.pays.filter(p => p.client_id !== id); st.archive.splice(i, 1);
-      logH(st, { op: 'deleted', client_id: id, nom: c.nom, by: whoIs(role), reason: a.meta.reason, note: 'Fiche Hub + ' + np + ' paiement(s) supprimés. Site et Google Sheet intacts.', from: a.meta.mode === 'archived' ? 'Archivé' : 'Retiré du Hub', to: 'Supprimé définitivement' });
+      logH(st, { op: 'deleted', client_id: id, nom: c.nom, by: whoIs(role), reason: a.meta.reason, note: 'Fiche Hub + ' + np + ' paiement(s) supprimés. Site et Google Sheet intacts.', from: a.meta.mode === 'archived' ? 'Archivé' : 'Retiré du Hub', to: 'Supprimé définitivement', steps: stp });
       await save(st); return lifeOut(st);
+    }
+    case 'wizget': case 'wizcheck': case 'wizstep': {
+      if (role !== 'owner') return E('forbidden');
+      const a = (st.archive || []).find(x => x.client.id === String(b.id || '')); if (!a) return E('notfound'); // seulement ce qui est déjà archivé
+      a.wiz = a.wiz || { steps: {} };
+      if (b.op === 'wizget') return { ok: true, wiz: a.wiz, info: wizInfo(st, a), client: pub(a.client) };
+      if (b.op === 'wizcheck') return Object.assign({ ok: true }, WSTEPS.includes(b.what) ? await wizProbe(st, a, b.what) : { state: 'unknown', detail: '' });
+      const k = String(b.step || '');
+      if (k === 'start') { if (!a.wiz.started) { a.wiz.started = { by: whoIs(role), at: now() }; await save(st); } return { ok: true, wiz: a.wiz, info: wizInfo(st, a) }; }
+      if (!WSTEPS.includes(k)) return E('step');
+      if (!a.wiz.started) return E('order');
+      if (a.wiz.steps[k]) return { ok: true, wiz: a.wiz, info: wizInfo(st, a) }; // déjà confirmé
+      if (WSTEPS.indexOf(k) > 0 && !a.wiz.steps[WSTEPS[WSTEPS.indexOf(k) - 1]]) return E('order'); // pas de saut d'étape
+      if (b.ack !== true) return E('ack');
+      if (k === 'sheet' && b.sheet_url) { const u = String(b.sheet_url).trim().slice(0, 300); if (!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)) return E('sheeturl'); a.wiz.sheet_url = u; }
+      const pr = await wizProbe(st, a, k), inf = wizInfo(st, a);
+      a.wiz.steps[k] = { by: whoIs(role), at: now(), auto: pr.detail, state: pr.state, shared: k === 'vercel' ? inf.shared : undefined };
+      await save(st); return { ok: true, wiz: a.wiz, info: inf };
     }
     case 'lifecycle': if (role !== 'owner') return E('forbidden'); return lifeOut(st);
 
