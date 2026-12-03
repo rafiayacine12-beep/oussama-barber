@@ -335,6 +335,47 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
 @media(max-width:700px){.fsq .cds{grid-template-columns:1fr}.fsq .ac{flex-direction:column-reverse}.fsq .ac button{max-width:none;min-height:56px}.fsq .pole{display:none}}
 @media(max-height:620px){.fsq .ill{display:none}}
 @media(prefers-reduced-motion:reduce){.fsq,.fsq .ill,.fsq .okv .ck{animation:none}}
+
+/* ---- cycle de vie : profil, raisons, thèmes, undo, archive, historique ---- */
+.fsq .bd{justify-content:safe center}
+.fsq .cds{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.fsq.cmp .ill{display:none}.fsq.cmp h1{font-size:clamp(22px,3.4vw,34px)}
+.fsq .pf{display:flex;gap:16px;align-items:center;text-align:left;width:100%;border-radius:20px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.fsq .pf .av{width:64px;height:64px;font-size:26px;border:3px solid rgba(255,106,19,.5)}
+.fsq .pf .pi{flex:1;min-width:160px}.fsq .pf .pi b{display:block;font-size:20px;color:#fff}.fsq .pf .pi span{display:block;color:#9FB0D9;font-size:14px;overflow-wrap:anywhere}
+.fsq .pf .pc{display:flex;gap:8px;flex-wrap:wrap}
+.fsq .ch{border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.08);color:#CFD9F5;border:1px solid rgba(255,255,255,.12)}.fsq .ch.g{color:#43D99A;border-color:rgba(67,217,154,.4);background:rgba(67,217,154,.1)}.fsq .ch.w{color:#FFB070;border-color:rgba(255,106,19,.5);background:rgba(255,106,19,.1)}
+.fsq .rl{width:100%;text-align:left;color:#9FB0D9;font-weight:700;font-size:13px;margin-bottom:-6px}
+.fsq .rs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.fsq .rc{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#EAF0FF;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
+.fsq .rc:hover{border-color:#FF9A4D}.fsq .rc.on{background:linear-gradient(180deg,#FF8A3D,#F04E00);border-color:#FF9A5C;color:#fff;box-shadow:0 8px 20px rgba(255,90,0,.35)}
+.fsq textarea,.fsq .tin{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.2);color:#fff;border-radius:14px;padding:12px 14px;font-size:16px;resize:vertical;min-height:48px}
+.fsq textarea:focus,.fsq .tin:focus{border-color:#FF8A3D;box-shadow:0 0 0 3px rgba(255,106,19,.25)}.fsq .rnote[hidden]{display:none}
+.fsq .alt{background:rgba(255,106,19,.1);color:#FFB070;border:1.5px solid rgba(255,106,19,.55)}.fsq .alt:hover{background:rgba(255,106,19,.22)}
+.fsq .dg{background:linear-gradient(180deg,#F0524A,#C21F18);color:#fff;border:1px solid #FF7B73;box-shadow:0 12px 30px rgba(220,38,38,.45)}
+.fsq .dg:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.fsq.dng{background:radial-gradient(70% 60% at 100% 0,rgba(240,82,74,.25),transparent 60%),radial-gradient(60% 50% at 0 100%,rgba(240,82,74,.14),transparent 60%),linear-gradient(160deg,#150B12,#1A1018 55%,#141018)}
+.fsq.dng .ill{background:radial-gradient(circle at 30% 25%,#FF8B80,#D6281F);box-shadow:0 0 0 14px rgba(240,82,74,.12),0 0 0 28px rgba(240,82,74,.06),0 24px 60px rgba(220,38,38,.4)}
+.fsq.dng .ill .wb{color:#D6281F}.fsq.dng h1::after{background:linear-gradient(90deg,#F0524A,#FF8B80)}.fsq.dng .hd .t{border-color:rgba(240,82,74,.7)}.fsq.dng .cd.o{border-color:rgba(240,82,74,.6);background:rgba(240,82,74,.09)}.fsq.dng .cd.o .ic{background:rgba(240,82,74,.2);color:#FF8B80}.fsq.dng .cd.o b{color:#FF8B80}
+.fsq.good{background:radial-gradient(70% 60% at 100% 0,rgba(47,191,125,.22),transparent 60%),linear-gradient(160deg,#08161A,#0C1E22 55%,#0E1A20)}
+.fsq.good .ill{background:radial-gradient(circle at 30% 25%,#5BE0A2,#0F8A52);box-shadow:0 0 0 14px rgba(67,217,154,.12),0 0 0 28px rgba(67,217,154,.06),0 24px 60px rgba(15,138,82,.4)}.fsq.good .ill .wb{color:#0F8A52}.fsq.good h1::after{background:linear-gradient(90deg,#2FBF7D,#7BE8B6)}.fsq.good .hd .t{border-color:rgba(67,217,154,.6)}
+.fsq .go.gr{background:linear-gradient(180deg,#2FBF7D,#0F8A52);border-color:#43D99A;box-shadow:0 12px 30px rgba(15,138,82,.45)}
+.fsq .ac button{max-width:300px}
+.ub{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:150;display:flex;align-items:center;gap:14px;min-width:min(440px,92vw);max-width:92vw;padding:14px 16px 16px;border-radius:18px;background:#0B1530;color:#fff;border:1px solid rgba(255,106,19,.55);box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;animation:ubin .3s cubic-bezier(.2,1.2,.4,1)}
+.ub.out{opacity:0;transform:translate(-50%,16px);transition:.25s}@keyframes ubin{from{opacity:0;transform:translate(-50%,24px)}}
+.ub .ui{flex:none;width:38px;height:38px;border-radius:50%;background:#FF6A13;display:grid;place-items:center}.ub .ui svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4}
+.ub .ut{flex:1;min-width:0}.ub .ut b{display:block;font-size:15px}.ub .ut span{display:block;font-size:12.5px;color:#9FB0D9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ub .ux{flex:none;border:1.5px solid #FF8A3D;background:rgba(255,106,19,.15);color:#FFB070;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;font-family:inherit}.ub .ux:disabled{opacity:.6;cursor:wait}
+.ub .up{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#FF6A13,#FF9A4D);transform-origin:left;animation:ubp 10s linear forwards}@keyframes ubp{to{transform:scaleX(0)}}
+@media(max-width:700px){.ub{bottom:84px}}
+.seg{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.lc{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:8px;flex-wrap:wrap}
+.lc .nm{flex:1;min-width:150px}.lc .nm b{display:block}.lc .nm span{display:block;color:var(--mut);font-size:13px}
+.lc .ac2{display:flex;gap:8px;flex-wrap:wrap}
+.tg{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+.tg.removed{background:#FFEDD5;color:#C2410C}.tg.archived{background:#E0E7FF;color:#3730A3}.tg.restored{background:#DCFCE7;color:#166534}.tg.deleted{background:#FEE2E2;color:#B91C1C}
+[data-theme=dark] .tg.removed{background:#4A2410;color:#FDBA74}[data-theme=dark] .tg.archived{background:#232B5E;color:#C7D2FE}[data-theme=dark] .tg.restored{background:#12361F;color:#86EFAC}[data-theme=dark] .tg.deleted{background:#4A1717;color:#FCA5A5}
+.dtl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:10px 0;font-size:14px}.dtl dt{color:var(--mut);font-weight:700}.dtl dd{margin:0;overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -376,6 +417,7 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
       <section id="v-pay" hidden></section>
       <section id="v-new" hidden></section>
       <section id="v-set" hidden></section>
+      <section id="v-arch" hidden></section>
     </main>
   </div>
   <nav class="bnav" id="bnav"></nav>
@@ -396,7 +438,7 @@ const S = { clients: [], pays: [], today: "", filter: "all", q: "", tab: "home",
 /* ---------- helpers ---------- */
 function toast(m){ const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 async function copy(txt){ try { await navigator.clipboard.writeText(txt); } catch(e){ const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch(_){} a.remove(); } toast("Tkopya ✓"); }
-const ERR = { forbidden:"Ma 3ndekch l-7a9 f had l-3amaliya", pindup:"Had l-code deja kayn", max:"Bzaf d l-khddama", txt:"Kteb chi 7aja", sub:"Notifications ma khddamach", pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
+const ERR = { reason:"Khtar raison", reasonnote:"Kteb chno hiya l-raison (Autre)", duplicate:"Kayn deja salon b nfs site wla id f Hub (doublon)", corrupt:"Fiche archivée mkhrb9a", confirmname:"Smiya ma tstnach", forbidden:"Ma 3ndekch l-7a9 f had l-3amaliya", pindup:"Had l-code deja kayn", max:"Bzaf d l-khddama", txt:"Kteb chi 7aja", sub:"Notifications ma khddamach", pin:"Code ghalat", locked:"bzaf d l-mo7awalat, 3awd mn ba3d 15 d9i9a", nopin:"Khass tzid hubpin f Script properties", noconfig:"Salon bla URL wla clé", net:"Salon ma jawbch (URL ghalat wla ma tdeployach)", key:"Clé ghalat f salon (MASTER_KEY)", nokey:"Salon ma 3ndouch MASTER_KEY — 7ett l'code jdid", op:"Salon 9dim: 7ett l'code jdid f Apps Script", notfound:"Ma tla9ach", montant:"Montant ghalat", nom:"Smiya darouria", json:"Mochkil f demande", novercel:"Zid Vercel token f ⚙ Réglages", vercel:"Vercel refuza", src:"Ma9dertch njib fichiers dyal site mn GitHub" };
 async function api(op, data){
   let j;
   try {
@@ -416,7 +458,7 @@ const daysLeft = c => { const t = c.info && c.info.trial; if (t && typeof t.days
 const LABEL = { nouveau:"Jdid", essai:"Essai", expire:"Essai tsala", paye:"Payé ✓", bloque:"Mblokee", libre:"Bla limite" };
 function badge(c){ const d = daysLeft(c); let l = LABEL[c.statut] || c.statut; if (c.statut === "essai" && d !== null) l = d === 0 ? "Essai · lyoum akher nhar" : "Essai · J-" + d; return `<span class="badge b-${esc(c.statut)}">${esc(l)}</span>`; }
 const paidOf = id => S.pays.filter(p => p.client_id === id).reduce((a, p) => a + p.montant, 0);
-const clientName = id => (S.clients.find(c => c.id === id) || {}).nom || "—";
+const clientName = id => (S.clients.find(c => c.id === id) || {}).nom || ((S.anames || {})[id] ? S.anames[id] + " (archivé)" : "—");
 function setBusy(btn, on){ if (btn) btn.disabled = !!on; }
 
 /* ---------- auth / boot ---------- */
@@ -451,7 +493,7 @@ async function doRefresh(){ const b = $("#refresh"); setBusy(b, true); try { con
 $("#refresh").onclick = doRefresh;
 
 async function load(){ apply(await api("list")); }
-function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; if (j.role) setRole(j.role); }
+function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; if (j.anames) S.anames = j.anames; if (j.role) setRole(j.role); }
 function setRole(r){ S.role = r; document.documentElement.dataset.role = r; if (r === "team" && !["home","clients","stats"].includes(S.tab)) S.tab = "home"; }
 
 /* ---------- shell: icons, nav, theme ---------- */
@@ -491,6 +533,8 @@ const P = {
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  box:'<path d="M3 7h18v4H3z"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M10 15h4"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   box:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/>',
   code:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
@@ -504,9 +548,9 @@ const P = {
   cal2:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="16" r="2"/>'
 };
 const I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
-const NAV_ALL = [["home","Accueil","home"],["clients","Clients","users"],["stats","Stats","chart"],["pay","Paiements","card"],["new","Salon jdid","store"],["set","Réglages","gear"]];
+const NAV_ALL = [["home","Accueil","home"],["clients","Clients","users"],["stats","Stats","chart"],["pay","Paiements","card"],["new","Salon jdid","store"],["arch","Archive","box"],["set","Réglages","gear"]];
 let NAV = NAV_ALL;
-const HEAD = { clients:["users","Clients","Gérez vos salons et leurs abonnements"], stats:["chart","Stats","Vue d'ensemble de votre activité"], pay:["card","Paiements","Gérez vos paiements et vos revenus"], new:["store","Salon jdid","Ajoutez un nouveau salon"], set:["gear","Réglages","Personnalisez votre système"] };
+const HEAD = { clients:["users","Clients","Gérez vos salons et leurs abonnements"], stats:["chart","Stats","Vue d'ensemble de votre activité"], pay:["card","Paiements","Gérez vos paiements et vos revenus"], new:["store","Salon jdid","Ajoutez un nouveau salon"], set:["gear","Réglages","Personnalisez votre système"], arch:["box","Archive","Barbers retirés, historique et restauration"] };
 function applyTheme(){ document.documentElement.dataset.theme = ls.get("hubTheme") === "dark" ? "dark" : "light"; $$(".js-theme").forEach(b => b.innerHTML = (ls.get("hubTheme") === "dark" ? I("sun") + " Mode clair" : I("moon") + " Mode sombre")); }
 function toggleTheme(){ ls.set("hubTheme", ls.get("hubTheme") === "dark" ? "light" : "dark"); applyTheme(); }
 function buildShell(){
@@ -533,12 +577,12 @@ function setTab(t){
   if (S.role === "team" && !["home","clients","stats"].includes(t)) t = "home";
   S.tab = t;
   $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["home","clients","stats","pay","new","set"].forEach(x => $("#v-" + x).hidden = x !== t);
+  ["home","clients","stats","pay","new","set","arch"].forEach(x => $("#v-" + x).hidden = x !== t);
   const h = HEAD[t];
   $("#pagehead").innerHTML = h ? `<div class="ph"><div class="ic">${I(h[0])}</div><div><h1>${h[1]}</h1><p>${h[2]}</p></div>${t === "clients" ? `<div class="r"><button class="btn pri" data-tab="new">${I("userplus")} Ajouter un client</button></div>` : ""}</div>` : "";
   closeModal(); renderAll(); window.scrollTo(0, 0);
 }
-function renderAll(){ updateBell(); if (S.tab === "home") renderHome(); else if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else if (S.tab === "set") renderSettings(); else renderNew(); }
+function renderAll(){ updateBell(); if (S.tab === "home") renderHome(); else if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else if (S.tab === "set") renderSettings(); else if (S.tab === "arch") renderArch(); else renderNew(); }
 function refreshViews(){ renderAll(); if (S.modalId && !$("#modal").hidden){ const c = S.clients.find(x => x.id === S.modalId); if (c) showDetail(c); } }
 addEventListener("resize", () => { if (S.tab === "clients" && $("#app") && !$("#app").hidden) renderClients(); });
 
@@ -855,43 +899,128 @@ async function pushOff(){ const reg = await navigator.serviceWorker.getRegistrat
 /* ---------- Confirmation plein écran (remplace confirm()) ---------- */
 function ask(o){
   return new Promise(resolve => {
-    const el = document.createElement("div"); el.className = "fsq"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true");
+    const el = document.createElement("div"); el.className = "fsq" + (o.theme ? " " + o.theme : ""); el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true");
     const cards = (o.cards || []).map(k => `<div class="cd ${k.tone}"><div class="ic">${k.tone === "g" ? "✓" : "−"}</div><div><small>${esc(k.label)}</small><b>${esc(k.val)}</b></div></div>`).join("");
+    const btns = (o.btns || [{ k: "yes", l: o.yes || "OK", c: "go" }]).map(x => `<button type="button" class="${x.c || "go"}" data-yes="${x.k}">${esc(x.l)}</button>`).join("");
     el.innerHTML = `<div class="pole"></div>
       <div class="hd"><img src="/logo.png" alt=""><div class="t"><h2>${esc(o.title || "Barber Hub")}</h2><p>${esc(o.sub || "Gestion des salons et des accès")}</p></div><button type="button" class="cl" data-no aria-label="Sd">✕</button></div>
       <div class="bd"><div class="ill"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2.5 20a7.5 7.5 0 0 1 15 0"/><path d="M17 9.5h5"/></svg><span class="wb">!</span></div>
-        <h1>${esc(o.q)}</h1>${o.desc ? `<p class="ds">${esc(o.desc)}</p>` : ""}${cards ? `<div class="cds">${cards}</div>` : ""}<div class="er" role="alert"></div>
+        <h1>${esc(o.q)}</h1>${o.desc ? `<p class="ds">${esc(o.desc)}</p>` : ""}${o.extra || ""}${cards ? `<div class="cds">${cards}</div>` : ""}<div class="er" role="alert"></div>
         <div class="okv"><div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>${esc(o.done || "Tkml ✓")}</h1><p class="ds">${esc(o.doneSub || "")}</p></div></div>
-      <div class="ac"><button type="button" class="no" data-no>${esc(o.no || "Annuler")}</button><button type="button" class="go" data-yes>${esc(o.yes || "OK")}</button></div>`;
+      <div class="ac"><button type="button" class="no" data-no>${esc(o.no || "Annuler")}</button>${btns}</div>`;
     document.body.appendChild(el); document.body.style.overflow = "hidden";
-    const yes = el.querySelector("[data-yes]"), no = el.querySelector(".no"), er = el.querySelector(".er"); let busy = false, fin = false;
+    const yesB = [...el.querySelectorAll("[data-yes]")], noB = [...el.querySelectorAll("[data-no]")], er = el.querySelector(".er"), lbl = yesB.map(x => x.innerHTML); let busy = false, fin = false;
     const close = v => { if (fin) return; fin = true; document.removeEventListener("keydown", key); el.classList.add("out"); document.body.style.overflow = ""; setTimeout(() => { el.remove(); resolve(v); }, 220); };
     const key = e => { if (e.key === "Escape" && !busy) close(false); };
     document.addEventListener("keydown", key);
     el.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b || fin) return;
       if (b.hasAttribute("data-no")) { if (!busy) close(false); return; }
-      if (!b.hasAttribute("data-yes") || busy) return;
-      busy = true; yes.disabled = true; no.disabled = true; er.textContent = ""; const lbl = yes.innerHTML; yes.innerHTML = `<span class="sp"></span> ${esc(o.busy || "Chargement…")}`;
+      if (!b.hasAttribute("data-yes") || busy || b.disabled) return;
+      const k = b.dataset.yes; busy = true; er.textContent = ""; yesB.forEach(x => x.disabled = true); noB.forEach(x => x.disabled = true); b.innerHTML = `<span class="sp"></span> ${esc(o.busy || "Chargement…")}`;
       try {
-        if (o.run) await o.run();
-        if (o.done) { el.classList.add("done"); setTimeout(() => close(true), 1300); } else close(true);
+        if (o.run) await o.run(k, el);
+        if (o.done) { el.classList.add("done"); setTimeout(() => close(k), 1300); } else close(k);
       } catch (err) {
         if (err && err.message === "auth") return close(false);
-        busy = false; yes.disabled = false; no.disabled = false; yes.innerHTML = lbl; er.textContent = (err && err.message) || "Erreur";
+        busy = false; yesB.forEach((x, i) => { x.disabled = false; x.innerHTML = lbl[i]; }); noB.forEach(x => x.disabled = false); er.textContent = (err && err.message) || "Erreur"; if (el.recheck) el.recheck();
       }
     });
-    setTimeout(() => no.focus(), 60);
+    if (o.init) o.init(el);
+    setTimeout(() => { const f = el.querySelector("[data-focus]") || el.querySelector(".no"); if (f) f.focus(); }, 60);
   });
 }
+const RS = { client: "Demande du client", inactive: "Barber inactif", duplicate: "Compte en double", closed: "Activité fermée", suspended: "Suspension temporaire", other: "Autre" };
+const OPL = { removed: "Retiré du Hub", archived: "Archivé", restored: "Restauré", deleted: "Supprimé définitivement" };
+const sheetState = c => c.api_url ? "Connecté" : "Non configuré";
+function profHTML(c, hub){ return `<div class="pf">${avatar(c, 64)}<div class="pi"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}</span><span>${esc(c.site_url || "Pas de site")}</span></div><div class="pc"><span class="ch ${c.api_url ? "g" : ""}">Google Sheet : ${sheetState(c)}</span><span class="ch ${hub.w ? "w" : "g"}">Hub : ${esc(hub.t)}</span></div></div>`; }
+const noteOf = n => (n || "").trim();
+
+/* Retirer du Hub / Archiver : même opération réversible (fiche gardée dans l'Archive), jamais de suppression du site ni du Sheet */
 async function removeSalon(c){
-  const ok = await ask({ title: "Retirer un barber du Hub", sub: "Gestion des salons et des accès", q: "Mss7 " + c.nom + " mn Hub ?", desc: "Site dyalo w Sheet dyalo ma ghaytmss7ouch, ghir kay-tshab mn lista dyal Hub.",
-    cards: [{ label: "Site web", val: "Préservé", tone: "g" }, { label: "Google Sheet", val: "Préservé", tone: "g" }, { label: "Liste Barber Hub", val: "Retiré", tone: "o" }],
-    yes: "Retirer du Hub", no: "Annuler", busy: "Suppression…", done: c.nom + " retiré du Hub", doneSub: "Son site et son Google Sheet n'ont pas été touchés.",
-    run: async () => { await api("delete", { id: c.id }); S.clients = S.clients.filter(x => x.id !== c.id); S.sel = ""; } });
-  if (ok){ closeModal(); renderAll(); toast("Tmss7 ✓"); }
-  return ok;
+  let reason = "";
+  const k = await ask({ title: "Retirer un barber du Hub", sub: "Gestion des salons et des accès", q: "Mss7 " + c.nom + " mn Hub ?", desc: "Site dyalo w Sheet dyalo ma ghaytmss7ouch, ghir kay-tshab mn lista dyal Hub. Tqder trja3o mn l-Archive.",
+    extra: profHTML(c, { t: "Actif · " + (LABEL[c.statut] || c.statut) }) + `<div class="rl">Raison (obligatoire)</div><div class="rs">${Object.keys(RS).map(r => `<button type="button" class="rc" data-r="${r}">${RS[r]}</button>`).join("")}</div><textarea class="rnote" maxlength="300" rows="2" placeholder="Explique la raison…" hidden></textarea>`,
+    cards: [{ label: "Site web", val: "Préservé", tone: "g" }, { label: "Google Sheet", val: "Préservé", tone: "g" }, { label: "Données du barber", val: "Gardées dans l'Archive", tone: "g" }, { label: "Liste Barber Hub", val: "Retiré", tone: "o" }],
+    btns: [{ k: "archive", l: "Archiver", c: "alt" }, { k: "hub", l: "Retirer du Hub", c: "go" }], busy: "Traitement…", theme: "cmp",
+    init(el){ el.addEventListener("click", e => { const r = e.target.closest(".rc"); if (!r) return; reason = r.dataset.r; el.querySelectorAll(".rc").forEach(x => x.classList.toggle("on", x === r)); const t = el.querySelector(".rnote"); t.hidden = reason !== "other"; if (reason === "other") t.focus(); el.querySelector(".er").textContent = ""; }); },
+    run: async (mode, el) => {
+      const note = noteOf(el.querySelector(".rnote").value);
+      if (!reason) throw new Error("Khtar raison 9bl");
+      if (reason === "other" && note.length < 3) throw new Error("Kteb chno hiya l-raison (Autre)");
+      const j = await api("retire", { id: c.id, mode, reason, note }); apply(j); S.arch = null; S.sel = "";
+    } });
+  if (k){ closeModal(); renderAll(); undoBar(c, k); }
+  return !!k;
 }
+function undoBar(c, mode){
+  document.querySelectorAll(".ub").forEach(x => x.remove());
+  const el = document.createElement("div"); el.className = "ub"; el.setAttribute("role", "status");
+  el.innerHTML = `<div class="ui">${I("check")}</div><div class="ut"><b>${mode === "archive" ? "Barber archivé" : "Barber retiré du Hub"}</b><span>${esc(c.nom)} · site et Sheet intacts</span></div><button type="button" class="ux">Annuler</button><i class="up"></i>`;
+  document.body.appendChild(el);
+  const rm = () => { el.classList.add("out"); setTimeout(() => el.remove(), 260); }; let t = setTimeout(rm, 10000), busy = false; const bt = el.querySelector(".ux");
+  bt.onclick = async () => {
+    if (busy) return; busy = true; clearTimeout(t); bt.disabled = true; bt.textContent = "…"; el.querySelector(".up").style.animationPlayState = "paused";
+    try { apply(await api("restore", { id: c.id, undo: true })); S.arch = null; rm(); renderAll(); toast("Barber restauré ✓"); }
+    catch (err){ busy = false; bt.disabled = false; bt.textContent = "Réessayer"; if (err.message !== "auth"){ el.querySelector(".ut span").textContent = "Échec : " + err.message + " (rien n'a été perdu, il est dans l'Archive)"; t = setTimeout(rm, 8000); } }
+  };
+}
+async function restoreFlow(c, after){
+  const ok = await ask({ theme: "good", title: "Restaurer un barber", sub: "Archive Barber Hub", q: "Restaurer " + c.nom + " f Hub ?", desc: "Kayrje3 l-lista dyal Hub b nfs l-identifiant, nfs l-site w nfs Google Sheet. Ma kaytsna3ch doublon.",
+    extra: profHTML(c, { t: "Archivé", w: true }),
+    cards: [{ label: "Site web", val: "Inchangé", tone: "g" }, { label: "Google Sheet", val: "Inchangé", tone: "g" }, { label: "Liste Barber Hub", val: "Réactivé", tone: "g" }],
+    btns: [{ k: "yes", l: "Restaurer", c: "go gr" }], busy: "Restauration…", done: c.nom + " restauré dans le Hub", doneSub: "Il est de nouveau dans la liste active.",
+    run: async () => { apply(await api("restore", { id: c.id })); S.arch = null; } });
+  if (ok){ closeModal(); renderAll(); toast("Barber restauré ✓"); if (after) after(); }
+}
+async function purgeFlow(c){
+  const ok = await ask({ theme: "dng", title: "Suppression définitive", sub: "Action réservée à l'administrateur", q: "Supprimer définitivement " + c.nom + " ?", desc: "Irréversible. Seules les données du Hub sont supprimées. Le site et le Google Sheet ne sont jamais touchés.",
+    extra: profHTML(c, { t: "Archivé", w: true }) + `<div class="rl">Kteb smiya bhal-hakka bach t2akked : <b style="color:#fff">${esc(c.nom)}</b></div><input class="tin" data-focus autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(c.nom)}">`,
+    cards: [{ label: "Fiche du barber dans le Hub", val: "Supprimée", tone: "o" }, { label: "Suivi, notes et " + (c.npay || 0) + " paiement(s)", val: "Supprimés", tone: "o" }, { label: "Site web", val: "Préservé", tone: "g" }, { label: "Google Sheet", val: "Préservé", tone: "g" }],
+    btns: [{ k: "yes", l: "Supprimer définitivement", c: "dg" }], busy: "Suppression…", done: c.nom + " supprimé définitivement", doneSub: "Son site et son Google Sheet n'ont pas été touchés.",
+    init(el){ const i = el.querySelector(".tin"), g = el.querySelector("[data-yes]"); el.recheck = () => { g.disabled = i.value.trim() !== c.nom; }; i.addEventListener("input", el.recheck); el.recheck(); },
+    run: async (k, el) => { const j = await api("purge", { id: c.id, confirm: el.querySelector(".tin").value }); S.arch = { archive: j.archive, history: j.history }; } });
+  if (ok){ closeModal(); renderAll(); toast("Supprimé définitivement"); }
+}
+
+/* ---------- Archive & Historique ---------- */
+const AV = { sub: "archive", q: "", reason: "", kind: "", hop: "", hbar: "", from: "", to: "" };
+async function ensureArch(){ if (!S.arch){ const j = await api("lifecycle"); S.arch = { archive: j.archive, history: j.history }; } return S.arch; }
+async function renderArch(){
+  const el = $("#v-arch"); if (S.role !== "owner"){ el.innerHTML = ""; return; }
+  if (!S.arch) el.innerHTML = '<div class="empty">…</div>';
+  try { await ensureArch(); } catch(e){ if (e.message !== "auth") el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const A = S.arch, hbars = [...new Map(A.history.map(h => [h.client_id, h.nom])).entries()];
+  const tools = AV.sub === "archive"
+    ? `<input id="a_q" placeholder="Chercher un barber, une ville, un site…" value="${esc(AV.q)}"><select id="a_r"><option value="">Toutes les raisons</option>${Object.keys(RS).map(r => `<option value="${r}" ${AV.reason === r ? "selected" : ""}>${RS[r]}</option>`).join("")}</select><select id="a_k"><option value="">Retirés + archivés</option><option value="removed" ${AV.kind === "removed" ? "selected" : ""}>Retirés du Hub</option><option value="archived" ${AV.kind === "archived" ? "selected" : ""}>Archivés</option></select>`
+    : `<input id="a_q" placeholder="Chercher (nom, ID, raison, admin)…" value="${esc(AV.q)}"><select id="a_o"><option value="">Toutes les opérations</option>${Object.keys(OPL).map(r => `<option value="${r}" ${AV.hop === r ? "selected" : ""}>${OPL[r]}</option>`).join("")}</select><select id="a_b"><option value="">Tous les barbers</option>${hbars.map(([id, n]) => `<option value="${esc(id)}" ${AV.hbar === id ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><input id="a_f" type="date" value="${esc(AV.from)}" title="Du" style="max-width:150px"><input id="a_t" type="date" value="${esc(AV.to)}" title="Au" style="max-width:150px">`;
+  el.innerHTML = `<div class="seg"><button class="chip ${AV.sub === "archive" ? "on" : ""}" data-sub="archive">Archive (${A.archive.length})</button><button class="chip ${AV.sub === "history" ? "on" : ""}" data-sub="history">Historique (${A.history.length})</button></div><div class="tools">${tools}</div><div id="a_list"></div>`;
+  paintArch();
+}
+function paintArch(){
+  const A = S.arch, L = $("#a_list"); if (!A || !L) return; const q = AV.q.trim().toLowerCase();
+  if (AV.sub === "archive"){
+    const r = A.archive.filter(c => (!AV.reason || c.meta.reason === AV.reason) && (!AV.kind || c.meta.mode === AV.kind) && (!q || [c.nom, c.ville, c.site_url, c.meta.note, c.meta.by].join(" ").toLowerCase().includes(q)));
+    L.innerHTML = r.length ? r.map(c => `<div class="lc">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")} · ${fmtD(c.meta.at)} · par ${esc(c.meta.by)}</span><span>Raison : ${esc(RS[c.meta.reason] || c.meta.reason)}${c.meta.note ? " — " + esc(c.meta.note) : ""}</span></div><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span><div class="ac2"><button class="btn sm" data-ad="${esc(c.id)}">Détails</button><button class="btn pri sm" data-ar="${esc(c.id)}">${I("undo")} Restaurer</button></div></div>`).join("") : `<div class="empty">${A.archive.length ? "Aucun résultat." : "L'archive est vide. Les barbers retirés du Hub apparaissent ici."}</div>`;
+  } else {
+    const r = A.history.filter(h => (!AV.hop || h.op === AV.hop) && (!AV.hbar || h.client_id === AV.hbar) && (!AV.from || h.at.slice(0, 10) >= AV.from) && (!AV.to || h.at.slice(0, 10) <= AV.to) && (!q || [h.nom, h.client_id, h.reason, RS[h.reason], h.note, h.by].join(" ").toLowerCase().includes(q)));
+    L.innerHTML = r.length ? r.map(h => `<div class="lc" data-hd="${esc(h.id)}" style="cursor:pointer"><span class="tg ${h.op}">${OPL[h.op]}</span><div class="nm"><b>${esc(h.nom)}</b><span>${esc(h.at.replace("T", " "))} · ${esc(h.by)}</span></div><span class="muted">${esc(h.from || "")} → ${esc(h.to || "")}</span></div>`).join("") : `<div class="empty">Aucune opération.</div>`;
+  }
+}
+const dtl = rows => `<dl class="dtl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v || "—")}</dd>`).join("")}</dl>`;
+$("#v-arch").addEventListener("input", e => { const id = e.target.id; if (id === "a_q") AV.q = e.target.value; else if (id === "a_f") AV.from = e.target.value; else if (id === "a_t") AV.to = e.target.value; else return; paintArch(); });
+$("#v-arch").addEventListener("change", e => { const m = { a_r: "reason", a_k: "kind", a_o: "hop", a_b: "hbar" }[e.target.id]; if (m){ AV[m] = e.target.value; paintArch(); } });
+$("#v-arch").addEventListener("click", e => {
+  const sb = e.target.closest("[data-sub]"); if (sb){ AV.sub = sb.dataset.sub; AV.q = ""; renderArch(); return; }
+  const g = id => S.arch.archive.find(c => c.id === id);
+  const r = e.target.closest("[data-ar]"); if (r) return restoreFlow(g(r.dataset.ar), renderArch);
+  const d = e.target.closest("[data-ad]"); if (d){ const c = g(d.dataset.ad); if (!c) return;
+    openModal(`<h2 style="margin-top:0">${esc(c.nom)}</h2><span class="tg ${c.meta.mode}">${OPL[c.meta.mode]}</span>${dtl([["ID", c.id], ["Ville", c.ville], ["Site web", c.site_url], ["Google Sheet", sheetState(c)], ["Statut avant", c.meta.prev], ["Date", c.meta.at.replace("T", " ")], ["Responsable", c.meta.by], ["Raison", RS[c.meta.reason] || c.meta.reason], ["Détail", c.meta.note], ["Paiements gardés", String(c.npay)]])}
+      <div style="display:grid;gap:8px"><button class="btn pri" id="d_r">${I("undo")} Restaurer dans le Hub</button><button class="btn bad" id="d_p">${I("trash")} Supprimer définitivement…</button><button class="btn" id="d_c">Sd</button></div>`);
+    $("#d_c").onclick = closeModal; $("#d_r").onclick = () => { closeModal(); restoreFlow(c, renderArch); }; $("#d_p").onclick = () => { closeModal(); purgeFlow(c); }; return; }
+  const h = e.target.closest("[data-hd]"); if (h){ const x = S.arch.history.find(y => y.id === h.dataset.hd); if (!x) return;
+    openModal(`<h2 style="margin-top:0">Détail de l'opération</h2><span class="tg ${x.op}">${OPL[x.op]}</span>${dtl([["Barber", x.nom], ["ID barber", x.client_id], ["Opération", OPL[x.op]], ["Date et heure", x.at.replace("T", " ")], ["Responsable", x.by], ["Raison", RS[x.reason] || x.reason], ["Détail", x.note], ["Statut précédent", x.from], ["Nouveau statut", x.to], ["ID opération", x.id]])}<button class="btn" id="d_c" style="width:100%">Sd</button>`); $("#d_c").onclick = closeModal; }
+});
 function waText(c){
   const st = c.info && c.info.stats, n = st ? st.total : 0, d = daysLeft(c);
   if (c.statut === "paye") return `Salam ${c.nom} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna.`;

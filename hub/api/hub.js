@@ -48,7 +48,20 @@ function pub(c) {
   return { id: c.id, nom: c.nom, ville: c.ville || '', telephone: c.telephone || '', api_url: c.api_url || '', site_url: c.site_url || '', admin_pin: c.admin_pin || '', master_key: c.master_key,
     prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
 }
-function listOut(st) { return { ok: true, clients: st.clients.map(pub), paiements: st.pays.slice().sort((a, b) => a.date < b.date ? 1 : -1), today: today() }; }
+function listOut(st) {
+  const an = {}; (st.archive || []).forEach(a => { an[a.client.id] = a.client.nom; });
+  return { ok: true, clients: st.clients.map(pub), paiements: st.pays.slice().sort((a, b) => a.date < b.date ? 1 : -1), today: today(), anames: an, archived: (st.archive || []).length };
+}
+/* ---------- cycle de vie d'un barber : retrait / archive / restauration / suppression définitive ----------
+   Retirer & Archiver = juste détacher du Hub (la fiche est gardée dans st.archive, site + Google Sheet jamais touchés).
+   Supprimer définitivement = séparé, owner only, seulement depuis l'archive, avec confirmation du nom. */
+const REASONS = { client: 'Client requested removal', inactive: 'Inactive barber', duplicate: 'Duplicate account', closed: 'Business closed', suspended: 'Temporary suspension', other: 'Other' };
+const whoIs = role => role === 'owner' ? 'Admin (propriétaire)' : 'Équipe';
+function logH(st, e) { st.history = st.history || []; st.history.unshift(Object.assign({ id: id8(), at: now() }, e)); st.history = st.history.slice(0, 2000); }
+const statLbl = c => 'Actif · ' + (c.statut || 'nouveau');
+function lifeOut(st) {
+  return { ok: true, archive: (st.archive || []).map(a => Object.assign(pub(a.client), { meta: a.meta, npay: st.pays.filter(p => p.client_id === a.client.id).length })), history: st.history || [], reasons: REASONS };
+}
 const find = (st, id) => st.clients.find(c => c.id === String(id));
 const E = (error, detail) => ({ ok: false, error, detail });
 
@@ -225,7 +238,47 @@ async function run(st, b, role) {
       await save(st); if (isNew) { try { await notify(st, '🆕 Salon jdid', c.nom + (c.ville ? ' · ' + c.ville : ''), 'new-' + c.id); } catch (e) {} }
       return { ok: true, client: pub(c) };
     }
-    case 'delete': { const n = st.clients.length; st.clients = st.clients.filter(c => c.id !== String(b.id)); if (st.clients.length === n) return E('notfound'); await save(st); return { ok: true }; }
+    case 'delete': b = Object.assign({}, b, { op: 'retire', mode: 'hub', reason: 'other', note: 'Ancien bouton Msse7' }); // plus jamais de suppression directe
+    // falls through
+    case 'retire': {
+      if (role !== 'owner') return E('forbidden');
+      const id = String(b.id || ''), mode = b.mode === 'archive' ? 'archive' : 'hub';
+      if ((st.archive || []).some(a => a.client.id === id)) return Object.assign(listOut(st), { already: true }); // double clic : déjà fait
+      const c = find(st, id); if (!c) return E('notfound');
+      const reason = REASONS[b.reason] ? String(b.reason) : ''; if (!reason) return E('reason');
+      const note = String(b.note || '').trim().slice(0, 300); if (reason === 'other' && note.length < 3) return E('reasonnote');
+      st.archive = st.archive || [];
+      const meta = { at: now(), by: whoIs(role), reason, note, mode: mode === 'archive' ? 'archived' : 'removed', prev: statLbl(c) };
+      st.archive.unshift({ client: c, meta });
+      st.clients = st.clients.filter(x => x.id !== id);
+      logH(st, { op: meta.mode, client_id: id, nom: c.nom, by: meta.by, reason, note, from: meta.prev, to: mode === 'archive' ? 'Archivé' : 'Retiré du Hub' });
+      await save(st); return listOut(st);
+    }
+    case 'restore': {
+      if (role !== 'owner') return E('forbidden');
+      const id = String(b.id || ''), i = (st.archive || []).findIndex(a => a.client.id === id);
+      if (i < 0) return find(st, id) ? Object.assign(listOut(st), { already: true }) : E('notfound');
+      const a = st.archive[i], c = a.client;
+      if (!c.id || !c.nom) return E('corrupt');
+      const dup = st.clients.find(x => x.id === c.id || (c.site_url && x.site_url === c.site_url) || (c.api_url && x.api_url === c.api_url));
+      if (dup) return E('duplicate', dup.nom);
+      st.clients.push(c); st.archive.splice(i, 1);
+      logH(st, { op: 'restored', client_id: id, nom: c.nom, by: whoIs(role), reason: a.meta.reason, note: b.undo ? 'Annulation (undo) dans les 10 secondes' : String(b.note || ''), from: a.meta.mode === 'archived' ? 'Archivé' : 'Retiré du Hub', to: statLbl(c) });
+      await save(st); return listOut(st);
+    }
+    case 'purge': {
+      if (role !== 'owner') return E('forbidden');
+      const id = String(b.id || ''), i = (st.archive || []).findIndex(a => a.client.id === id);
+      if (i < 0) return E('notfound'); // on ne supprime définitivement que ce qui est déjà archivé
+      const a = st.archive[i], c = a.client;
+      if (String(b.confirm || '').trim() !== c.nom) return E('confirmname');
+      const np = st.pays.filter(p => p.client_id === id).length;
+      st.pays = st.pays.filter(p => p.client_id !== id); st.archive.splice(i, 1);
+      logH(st, { op: 'deleted', client_id: id, nom: c.nom, by: whoIs(role), reason: a.meta.reason, note: 'Fiche Hub + ' + np + ' paiement(s) supprimés. Site et Google Sheet intacts.', from: a.meta.mode === 'archived' ? 'Archivé' : 'Retiré du Hub', to: 'Supprimé définitivement' });
+      await save(st); return lifeOut(st);
+    }
+    case 'lifecycle': if (role !== 'owner') return E('forbidden'); return lifeOut(st);
+
 
     case 'check': {
       const c = find(st, b.id); if (!c) return E('notfound');
@@ -282,7 +335,7 @@ async function run(st, b, role) {
       await save(st); return { ok: true, team: st.team.map(t => ({ id: t.id, nom: t.nom })) };
     }
     case 'teamdel': { st.team = (st.team || []).filter(t => t.id !== String(b.id)); await save(st); return { ok: true, team: st.team.map(t => ({ id: t.id, nom: t.nom })) }; }
-    case 'export': return { ok: true, data: { exported: now(), clients: st.clients, paiements: st.pays } };
+    case 'export': return { ok: true, data: { exported: now(), clients: st.clients, paiements: st.pays, archive: st.archive || [], history: st.history || [] } };
     case 'pushkey': { if (vapid(st)) await save(st); return { ok: true, key: st.settings.vapid.pub, supported: !!webpush }; }
     case 'pushsub': {
       const s = b.sub; if (!s || !s.endpoint || !s.keys) return E('sub');
