@@ -606,7 +606,7 @@ function setTab(t){
   $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   ["home","clients","stats","pay","new","set","arch"].forEach(x => $("#v-" + x).hidden = x !== t);
   const h = HEAD[t];
-  $("#pagehead").innerHTML = h ? `<div class="ph"><div class="ic">${I(h[0])}</div><div><h1>${h[1]}</h1><p>${h[2]}</p></div>${t === "clients" ? `<div class="r"><button class="btn pri" data-tab="new">${I("userplus")} Ajouter un client</button></div>` : ""}</div>` : "";
+  $("#pagehead").innerHTML = h ? `<div class="ph"><div class="ic">${I(h[0])}</div><div><h1>${h[1]}</h1><p>${h[2]}</p></div>${t === "clients" ? `<div class="r"><button class="btn" data-demo>${I("send")} Ib3at démo</button> <button class="btn pri" data-tab="new">${I("userplus")} Ajouter un client</button></div>` : ""}</div>` : "";
   closeModal(); renderAll(); window.scrollTo(0, 0);
 }
 function renderAll(){ updateBell(); if (S.tab === "home") renderHome(); else if (S.tab === "clients") renderClients(); else if (S.tab === "stats") renderStats(); else if (S.tab === "pay") renderPay(); else if (S.tab === "set") renderSettings(); else if (S.tab === "arch") renderArch(); else renderNew(); }
@@ -669,7 +669,7 @@ function renderHome(){
       <div class="card"><h3 class="t">${I("chart")} Revenus (6 derniers mois)</h3><div class="chartrow"><div>${lineChart(vals, labs)}</div>
         <div><div class="donut" style="background:conic-gradient(${conic});border-radius:50%"><div class="c"><div><b>${pc(paid)}%</b><span>Payé</span></div></div></div>
         <div class="legend" style="margin-top:12px">${seg.map(([l, n, col]) => `<div><i style="background:${col}"></i>${l}<b>${pc(n)}%</b></div>`).join("")}</div></div></div></div>
-      <div class="qa"><h3>Actions rapides</h3><div class="g"><button data-qa="new">${I("userplus")}Ajouter un client</button><button data-qa="refresh">${I("refresh")}Actualiser</button><button data-qa="pay">${I("wallet")}Zid khlass</button><button data-qa="set">${I("gear")}Paramètres</button></div></div>
+      <div class="qa"><h3>Actions rapides</h3><div class="g"><button data-qa="new">${I("userplus")}Ajouter un client</button><button data-qa="demo">${I("send")}Ib3at démo</button><button data-qa="refresh">${I("refresh")}Actualiser</button><button data-qa="pay">${I("wallet")}Zid khlass</button><button data-qa="set">${I("gear")}Paramètres</button></div></div>
     </div>
     <div class="hgrid b3" style="margin-top:14px">
       <div class="card"><h3 class="t">${I("users")} Derniers clients <u class="muted" data-tab="clients" style="margin-left:auto;cursor:pointer;text-decoration:none;color:var(--pri);font-weight:700">Voir tous →</u></h3><div class="rows">${last.length ? last.map(c => rowHTML(c, false)).join("") : `<div class="empty">Mazal ma 3ndek ta salon.</div>`}</div></div>
@@ -679,7 +679,7 @@ function renderHome(){
 }
 $("#v-home").onclick = e => {
   const q = e.target.closest("[data-qa]");
-  if (q){ const a = q.dataset.qa; if (a === "refresh") return doRefresh(); return setTab(a); }
+  if (q){ const a = q.dataset.qa; if (a === "refresh") return doRefresh(); if (a === "demo") return openDemo(); return setTab(a); }
   onAct(e);
 };
 
@@ -877,10 +877,47 @@ function suiviHTML(c){
 }
 
 /* ---------- templates WhatsApp ---------- */
+/* ---------- Démo (awl contact m3a prospect) ---------- */
+const DEMO_URL = { site: "https://barber-junior.vercel.app/demo/", admin: "https://barber-junior.vercel.app/demo/admin.html", pin: "1234", video: "https://barber-junior.vercel.app/video/" };
+function demoMsg(nom, o){
+  o = Object.assign({ admin: true, video: true }, o || {});
+  return `Salam${nom ? " " + nom : ""} 👋\nHad l-démo dyal système réservation dyal salon, jreb-ha b raskom:\n\n✂️ L-site li kaychoufo l-clients (jreb dir réservation):\n${DEMO_URL.site}\n` +
+    (o.admin ? `\n💈 L-espace dyal l-coiffeur / mol salon (code: ${DEMO_URL.pin}):\n${DEMO_URL.admin}\n` : "") + (o.video ? `\n🎬 Vidéo qṣira:\n${DEMO_URL.video}\n` : "") +
+    `\nIla 3jbk, kndir lik site b smiya dyal salon dyalk w kt-jrrbo 3 ayyam bla khlass. Chno ra2yk? 🙏`;
+}
+function openDemo(){
+  const owner = S.role === "owner"; let dirty = false;
+  openModal(`<div id="dm"><h2 style="margin:0 0 4px">Démo · awl contact</h2><div class="muted">Sift l prospect l-démo (site + admin + vidéo) b message jahez.</div>
+    <label>Smiya dyal salon / dyal prospect (optionnel)</label><input id="dm_n" placeholder="ex: Barber Hamza">
+    <label>Numéro WhatsApp (optionnel : sinon katkhtar contact f WhatsApp)</label><input id="dm_p" inputmode="tel" placeholder="06…">
+    <div class="tpls"><label class="lgchip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="dm_a" checked style="width:auto"> Admin démo</label><label class="lgchip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="dm_v" checked style="width:auto"> Vidéo</label></div>
+    <textarea class="tpltx" id="dm_t"></textarea>
+    ${owner ? `<label class="lgchip" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="dm_s" checked style="width:auto"> Sjjlo f Hub (statut Jdid) w sjjel bli tsift l-démo</label>` : ""}
+    <div class="tpls"><button class="btn sm" data-u="${DEMO_URL.site}">Fte7 site démo</button><button class="btn sm" data-u="${DEMO_URL.admin}">Fte7 admin démo (${DEMO_URL.pin})</button><button class="btn sm" data-u="${DEMO_URL.video}">Fte7 vidéo</button></div>
+    <div class="row" style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="dm_c">Sd</button><button class="btn" id="dm_cp">${I("copy")} Kopi</button><button class="btn wa" style="flex:1" id="dm_go">${I("msg")} Ib3at</button></div></div>`);
+  const $d = i => $("#dm " + i), upd = () => { if (!dirty) $d("#dm_t").value = demoMsg($d("#dm_n").value.trim(), { admin: $d("#dm_a").checked, video: $d("#dm_v").checked }); };
+  ["#dm_n", "#dm_a", "#dm_v"].forEach(i => $d(i).addEventListener(i === "#dm_n" ? "input" : "change", upd)); $d("#dm_t").addEventListener("input", () => { dirty = true; }); upd();
+  $("#dm").addEventListener("click", e => { const u = e.target.closest("[data-u]"); if (u) window.open(u.dataset.u, "_blank", "noopener"); });
+  $d("#dm_c").onclick = closeModal; $d("#dm_cp").onclick = () => copy($d("#dm_t").value);
+  $d("#dm_go").onclick = async () => {
+    const txt = $d("#dm_t").value.trim(), nom = $d("#dm_n").value.trim(), ph = phoneDigits($d("#dm_p").value); if (!txt) return;
+    window.open("https://wa.me/" + ph + "?text=" + encodeURIComponent(txt), "_blank");
+    if (!owner || !($d("#dm_s") && $d("#dm_s").checked) || !(nom || ph)) { closeModal(); return; }
+    const b = $d("#dm_go"); setBusy(b, true);
+    try {
+      let c = ph ? S.clients.find(x => phoneDigits(x.telephone) === ph) : null; if (!c && nom) c = S.clients.find(x => x.nom.trim().toLowerCase() === nom.toLowerCase());
+      if (!c) { const j = await api("save", { data: { nom: nom || "Prospect " + ph, telephone: $d("#dm_p").value.trim() } }); c = j.client; S.clients.push(c); }
+      const j2 = await api("addlog", { client_id: c.id, type: "wa", txt: "Tsift l-démo (site + admin" + ($d("#dm_v").checked ? " + vidéo" : "") + ")" }); const k = S.clients.findIndex(x => x.id === c.id); if (k >= 0 && j2.client) S.clients[k] = j2.client;
+      toast("Tsift w tsjjel f Hub ✓"); closeModal(); renderAll();
+    } catch(err){ if (err.message !== "auth") toast(err.message); setBusy(b, false); }
+  };
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-demo]")) openDemo(); });
 function tplList(c){
   const d = daysLeft(c), P = c.prix_dh || 500, A = c.abo_dh || 0, n = c.nom;
   const stt = c.info && c.info.stats ? c.info.stats.total : 0;
   return [
+    ["demo", "Démo", demoMsg(n)],
     ["essai", "Essai", `Salam ${n} 👋 chno ra2yk f système dyal réservation? ${stt ? "Jatk " + stt + " réservation(s) 7ta daba 🎉." : "N3awnk bach tbda tstqbel réservations."} ${P} DH marra we7da ila 3jbk.`],
     ["rappel", "Rappel", `Salam ${n} 👋 l-essai dyal système réservation ${d === null ? "9rib ysali" : d <= 0 ? "sala lyoum" : d === 1 ? "ghaysali ghedda" : "ghaysali f " + d + " ayyam"}. Bach ykml khdam bla ma yt-3tl: ${P} DH marra we7da. Nkml lik?`],
     ["merci", "Merci", `Salam ${n} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna f ay wa9t.`],
@@ -889,7 +926,7 @@ function tplList(c){
   ];
 }
 function openWaTpl(c, key){
-  const T = tplList(c), pick = key || (c.statut === "paye" ? "merci" : (c.statut === "bloque" || c.statut === "expire") ? "tsala" : (daysLeft(c) !== null && daysLeft(c) <= 1 ? "rappel" : "essai"));
+  const T = tplList(c), pick = key || (c.statut === "paye" ? "merci" : c.statut === "nouveau" ? "demo" : (c.statut === "bloque" || c.statut === "expire") ? "tsala" : (daysLeft(c) !== null && daysLeft(c) <= 1 ? "rappel" : "essai"));
   const cur = T.find(t => t[0] === pick) || T[0];
   openModal(`<div data-id="${esc(c.id)}"><h2 style="margin:0 0 4px">WhatsApp · ${esc(c.nom)}</h2><div class="muted">Khtar template, bddl l-text ila bghiti, w tsift.</div>
     <div class="tpls">${T.map(t => `<button type="button" class="lgchip ${t[0] === cur[0] ? "on" : ""}" data-a="tpl" data-k="${t[0]}">${t[1]}</button>`).join("")}</div>
@@ -1282,7 +1319,7 @@ async function renderSettings(){
 /* ---------- + Salon jdid ---------- */
 const rnd6 = () => String(Math.floor(100000 + Math.random() * 900000));
 function renderNew(){
-  $("#v-new").innerHTML = `<h2 style="margin-top:14px">Salon jdid</h2>
+  $("#v-new").innerHTML = `<button class="btn" data-demo style="width:100%;margin-top:14px">${I("send")} Awl contact? Ib3at l-démo l prospect</button><h2 style="margin-top:14px">Salon jdid</h2>
     <div class="card"><p class="muted" style="margin-top:0">Sjjel l-salon, mn ba3d Hub kay3tik l'code jahez w l-khotowat bach tdir l'installation.</p>
       ${field("n_nom","Smiya dyal salon","")}${field("n_ville","Lmdina","")}${field("n_tel","WhatsApp dyal mol salon","",'inputmode="tel" placeholder="06…"')}${field("n_site","Lien dyal site (ila 3ndek, optionnel)","",'inputmode="url" placeholder="https://…vercel.app"')}
       <div class="row"><div>${field("n_prix","Prix (DH)","500",'inputmode="numeric"')}</div><div>${field("n_abo","Abonnement/chhar (DH)","0",'inputmode="numeric"')}</div></div>
