@@ -902,6 +902,69 @@ html[lang=ar] .welcome h1{max-width:none}
 .team-strip>div{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .team-strip .av{box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--orline)}
 .gal img{border-radius:22px;box-shadow:0 14px 30px -18px rgba(11,18,32,.4)}
+
+/* ===== Workflow de réservation : stepper premium + écrans ===== */
+.steps{gap:0;margin-top:2px}
+.steps li,.steps li.on{height:auto;background:none;border-radius:0;position:relative;display:flex;justify-content:center}
+.steps li::before{content:"";position:absolute;top:16px;inset-inline-end:50%;width:100%;height:3px;border-radius:3px;background:var(--s2);transition:background .35s}
+.steps li:first-child::before{display:none}
+.steps li.on::before{background:var(--or)}
+.steps li button{min-height:0;height:auto;justify-content:flex-start;align-self:flex-start;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 2px;min-width:0;width:100%;cursor:default}
+.steps li button:not(:disabled){cursor:pointer}
+.steps li i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--bg);color:var(--mute);border:2px solid var(--s2);transition:.3s var(--e,ease);font-variant-numeric:tabular-nums}
+.steps li span{font-size:11.5px;font-weight:700;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s}
+.steps li.ok i{background:var(--or);border-color:var(--or);color:#fff}
+.steps li.ok span{color:var(--ink2)}
+.steps li.cur i{background:var(--grad,var(--or));border-color:transparent;color:#fff;box-shadow:0 0 0 5px var(--orsoft),0 10px 20px -8px rgba(22,36,92,.55);transform:scale(1.06)}
+.steps li.cur span{color:var(--or2)}
+.steps li button:not(:disabled):hover i{box-shadow:0 0 0 4px var(--orsoft)}
+.top .row{margin-bottom:14px}
+.count{display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.count b{font-size:17px;font-weight:800;letter-spacing:-.015em}
+.count span{font-size:12.5px;font-weight:600;color:var(--mute)}
+.screen>h2{position:relative;font-size:38px;letter-spacing:-.03em;margin-top:6px}
+.screen>h2::before{display:inline-flex;align-items:center;margin-bottom:12px;padding:5px 12px;border-radius:999px;background:var(--orsoft);color:var(--or2);font:800 12px/1 var(--body);letter-spacing:.08em;position:relative;top:-2px;margin-inline-end:10px;vertical-align:middle}
+#s1>h2::before{content:"01 / 05"}#s2>h2::before{content:"02 / 05"}#s3>h2::before{content:"03 / 05"}#s4>h2::before{content:"04 / 05"}#s5>h2::before{content:"05 / 05"}
+.screen>h2::before{display:flex;width:max-content}
+.screen>.sub{font-size:15.5px;margin:10px 0 22px;max-width:36ch}
+/* cartes service */
+.svc{gap:14px}
+.svc button{border-radius:22px;border:1.5px solid var(--line);background:#fff}
+.svc button[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 4px var(--orsoft),0 18px 30px -18px rgba(22,36,92,.45)}
+.svc button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--or);pointer-events:none}
+.svc .box{width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(11,18,32,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+[aria-pressed=true] .box{background:var(--or)!important;border-color:#fff!important;box-shadow:0 6px 14px -4px rgba(22,36,92,.6)}
+.svc .meta{padding-top:10px;border-top:1px dashed var(--line);margin-top:10px}
+.svc .meta span{background:var(--s1);border-radius:999px;padding:3px 9px;font-weight:700;color:var(--ink2)}
+.svc button[aria-pressed=true] .meta span{background:var(--orsoft);color:var(--or2)}
+/* coiffeurs */
+.team{gap:12px}
+.team button{border-radius:22px;padding:24px 10px 20px;background:#fff;position:relative}
+.team button[aria-checked=true]{background:linear-gradient(180deg,var(--orsoft),#fff);box-shadow:0 0 0 4px var(--orsoft),0 18px 30px -18px rgba(22,36,92,.45)}
+.team button[aria-checked=true] .av{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--or)}
+.team button[aria-checked=true]::after{content:"✓";position:absolute;top:10px;inset-inline-end:10px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+/* jours + heures */
+.days{gap:9px}
+.days button{border-radius:18px;min-height:92px;background:#fff}
+.days button[aria-checked=true]{transform:translateY(-2px)}
+.times{gap:10px}
+.times button{border-radius:16px;min-height:52px;background:#fff;font-size:15.5px}
+.times button[aria-checked=true]{transform:translateY(-1px)}
+.period{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:24px 0 10px}
+.period::after{content:"";flex:1;height:1px;background:var(--line)}
+.daychip{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(11,18,32,.04)}
+/* infos + récap */
+.field label{font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink2)}
+.field input{min-height:58px;border-radius:18px}
+.recap{border-radius:24px;padding:6px 18px;box-shadow:0 1px 2px rgba(11,18,32,.04),0 18px 36px -26px rgba(11,18,32,.3);position:relative;overflow:hidden}
+.recap::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--grad,var(--or))}
+.recap .tot{background:var(--orsoft);margin:6px -18px -6px;padding:14px 18px;border:0}
+.team .any::after{display:none!important}[aria-pressed=true] .box svg,[aria-checked=true] .box svg{stroke:#fff!important}[aria-pressed=true] .box,[aria-checked=true] .box{color:#fff}
+/* barre d'action */
+.bar{border-top:1px solid var(--line);box-shadow:0 -14px 30px -22px rgba(11,18,32,.35)}
+.bar .sum{font-weight:600}
+.bar .cta{min-height:56px;border-radius:18px;font-size:16.5px}
+@media(max-width:359px){.steps li span{display:none}}
 </style>
 </head>
 <body>
@@ -990,7 +1053,7 @@ html[lang=ar] .welcome h1{max-width:none}
       <div class="count" id="count" aria-live="polite"></div>
       <div class="mini" id="mini"></div>
     </div>
-    <ol class="steps" id="steps"><li></li><li></li><li></li><li></li><li></li></ol>
+    <ol class="steps" id="steps"><li><button type="button" data-step="1" tabindex="-1"><i>1</i><span></span></button></li><li><button type="button" data-step="2" tabindex="-1"><i>2</i><span></span></button></li><li><button type="button" data-step="3" tabindex="-1"><i>3</i><span></span></button></li><li><button type="button" data-step="4" tabindex="-1"><i>4</i><span></span></button></li><li><button type="button" data-step="5" tabindex="-1"><i>5</i><span></span></button></li></ol>
   </header>
 
   <!-- ============ 1. SERVICE ============ -->
@@ -1503,6 +1566,7 @@ function slotsFor(date, list, dur, cands){
 
 /* ---------- static UI ---------- */
 function renderStatic(){
+  if ($("#top") && !$("#top").hidden && typeof st !== "undefined") paintSteps(st.step);
   const parts = CONFIG.salon.trim().split(/\s+/);
   $("#sign").innerHTML = esc(parts[0]) + (parts.length > 1 ? "<small>" + esc(parts.slice(1).join(" ")) + "</small>" : "");
   $("#mini").textContent = CONFIG.salon;
@@ -1822,6 +1886,16 @@ $("#name").addEventListener("input", update);
 
 /* ---------- navigation ---------- */
 // show = render l-écran; go = show + history (bouton "retour" dyal téléphone kaykhdem)
+function paintSteps(n){
+  $("#count").innerHTML = `<b>${esc(t("stepNames")[n-1])}</b><span>${esc(t("stepCount", { n }))}</span>`;
+  document.querySelectorAll("#steps li").forEach((li, i) => {
+    li.classList.toggle("ok", i < n - 1); li.classList.toggle("cur", i === n - 1); li.classList.toggle("on", i < n);
+    const b = li.querySelector("button"); b.querySelector("span").textContent = t("stepNames")[i];
+    b.querySelector("i").innerHTML = i < n - 1 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : String(i + 1);
+    b.tabIndex = i < n - 1 ? 0 : -1; if (i === n - 1) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.disabled = !(i < n - 1);
+  });
+}
+$("#steps").addEventListener("click", e => { const b = e.target.closest("button[data-step]"); if (b && !b.disabled) go(Number(b.dataset.step)); });
 function show(n, opts = {}){
   const back = n < st.step;
   st.step = n; if (n >= 1 && n <= 5) st.maxStep = Math.max(st.maxStep, n);
@@ -1829,8 +1903,7 @@ function show(n, opts = {}){
   const inFlow = n >= 1 && n <= 5;
   $("#top").hidden = !inFlow; $("#bar").hidden = !inFlow;
   if (inFlow){
-    $("#count").innerHTML = `<b>${esc(t("stepNames")[n-1])}</b> · ${esc(t("stepCount", { n }))}`;
-    document.querySelectorAll("#steps li").forEach((li, i) => li.classList.toggle("on", i < n));
+    paintSteps(n);
   }
   if (n === 0){ st.fast = null; st.resched = null; renderHomeCards(); }
   if (n === 8) renderShop();
