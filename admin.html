@@ -895,9 +895,10 @@ body.dr-open{overflow:hidden}
   html.sb-c nav.tabs button .badge{position:absolute;top:5px;inset-inline-end:10px;font-size:10.5px;margin:0}
   html.sb-c .side-user{padding:8px;justify-content:center}
   header .brand{display:none}
-  header .hdr{max-width:none;padding:0 28px}
+  header .hdr{max-width:none;padding:0 36px}
   .rolechip{display:inline-block}
-  .wrap{max-width:1240px;padding:0 28px}
+  .wrap{max-width:1760px;padding:0 36px}
+  main.wrap>section:not(#t-home){max-width:1240px}
   #t-home{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-auto-flow:dense}
   #t-home>#teamToday,#t-home>#anBox{grid-column:1/-1}
   #t-home>#remBox{grid-row:4/span 3}#t-home>#waitBar,#t-home>#waitSec{grid-column:2}
@@ -905,7 +906,8 @@ body.dr-open{overflow:hidden}
   .hello.banner{min-height:170px;padding:26px 32px}.hello.banner h2{font-size:32px}.bn-art{width:260px;flex-basis:260px}
   .fab{bottom:28px;inset-inline-end:28px}
 }
-@media(min-width:1280px){.kpis4{gap:16px}}
+@media(min-width:1280px){.kpis4,.quick,.tt{gap:16px}}
+@media(min-width:1600px){.hello.banner{min-height:200px;padding:32px 44px}.hello.banner h2{font-size:38px}.hello.banner p{font-size:16px;max-width:50ch}.bn-art{width:320px;flex-basis:320px}.kp{padding:20px}.kp b{font-size:34px}.quick button{padding:20px 8px}.quick button b{font-size:15px}.gsearch{max-width:560px}}
 
 /* ---- dark: tints clairs codés en dur ---- */
 html[data-theme=dark] .after a,
