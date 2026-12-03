@@ -292,6 +292,49 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
 .lux .lft{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#071735,#0A1F55);color:#D6A638;padding:13px;font-style:italic;font-weight:800;font-size:16px;border-radius:0 0 22px 22px;border-top:2px solid #D6A638}
 .lux .lft svg{width:22px;height:22px}.lux .lft::before,.lux .lft::after{content:"";height:2px;width:18%;background:linear-gradient(90deg,transparent,#D6A638)}.lux .lft::after{transform:scaleX(-1)}
 .lux .kx{border-color:#D6A638;background:#071735}
+
+/* ---- Confirmation plein écran ---- */
+.fsq{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:200;display:flex;flex-direction:column;color:#EAF0FF;overflow:auto;
+  background:radial-gradient(70% 60% at 100% 0,rgba(255,106,19,.22),transparent 60%),radial-gradient(60% 50% at 0 100%,rgba(255,106,19,.14),transparent 60%),linear-gradient(160deg,#0A1224,#0E1730 55%,#121826);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fsin .28s cubic-bezier(.2,.8,.2,1)}
+.fsq.out{animation:fsout .22s ease forwards}
+@keyframes fsin{from{opacity:0;transform:scale(1.03)}}@keyframes fsout{to{opacity:0;transform:scale(.98)}}
+.fsq .pole{position:absolute;right:6%;top:-6%;width:90px;height:60vh;border-radius:48px;transform:rotate(14deg);opacity:.09;background:repeating-linear-gradient(-45deg,#fff 0 18px,#FF6A13 18px 36px,#4C86FF 36px 54px);pointer-events:none}
+.fsq .hd{position:relative;display:flex;align-items:center;gap:14px;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid rgba(255,255,255,.08)}
+.fsq .hd img{width:46px;height:46px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 2px rgba(255,106,19,.5)}
+.fsq .hd .t{flex:1;min-width:0;border-inline-start:2px solid rgba(255,106,19,.6);padding-inline-start:14px}
+.fsq .hd h2{margin:0;font-size:clamp(17px,2.4vw,24px);font-weight:800;color:#fff}.fsq .hd p{margin:2px 0 0;color:#9FB0D9;font-size:clamp(12px,1.6vw,14.5px)}
+.fsq .cl{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:18px;cursor:pointer;transition:.15s}
+.fsq .cl:hover{background:rgba(255,106,19,.25);border-color:#FF6A13}
+.fsq .bd{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(20px,5vh,56px) clamp(16px,4vw,48px);gap:clamp(14px,2.4vh,26px);max-width:980px;width:100%;margin:0 auto}
+.fsq .ill{width:clamp(110px,16vh,150px);height:clamp(110px,16vh,150px);border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 25%,#FF9A4D,#FF5A00);box-shadow:0 0 0 14px rgba(255,106,19,.12),0 0 0 28px rgba(255,106,19,.06),0 24px 60px rgba(255,90,0,.4);animation:fspop .5s cubic-bezier(.2,1.3,.4,1)}
+.fsq .ill svg{width:52%;height:52%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fsq .ill .wb{position:absolute;right:-4px;bottom:-4px;width:40px;height:40px;border-radius:50%;background:#fff;color:#E5460A;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+@keyframes fspop{from{transform:scale(.4);opacity:0}}
+.fsq h1{margin:0;font-size:clamp(24px,4.4vw,44px);font-weight:800;color:#fff;line-height:1.15}
+.fsq h1::after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:linear-gradient(90deg,#FF6A13,#FF9A4D);margin:14px auto 0}
+.fsq .ds{margin:0;color:#B9C6E8;font-size:clamp(15px,2vw,19px);max-width:640px;line-height:1.5}
+.fsq .cds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:6px}
+.fsq .cd{display:flex;gap:12px;align-items:center;text-align:left;border-radius:18px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:transform .2s,border-color .2s}
+.fsq .cd:hover{transform:translateY(-2px)}.fsq .cd.g{border-color:rgba(67,217,154,.45)}.fsq .cd.o{border-color:rgba(255,106,19,.6);background:rgba(255,106,19,.08)}
+.fsq .cd .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px}
+.fsq .cd.g .ic{background:rgba(67,217,154,.16);color:#43D99A}.fsq .cd.o .ic{background:rgba(255,106,19,.2);color:#FF8A3D}
+.fsq .cd small{display:block;color:#9FB0D9;font-size:12.5px}.fsq .cd b{display:block;font-size:17px;color:#fff;margin-top:1px}.fsq .cd.g b{color:#43D99A}.fsq .cd.o b{color:#FF8A3D}
+.fsq .er{min-height:22px;color:#FF8B80;font-weight:700}
+.fsq .ac{position:relative;display:flex;gap:14px;justify-content:center;padding:18px clamp(16px,4vw,48px) calc(26px + env(safe-area-inset-bottom));width:100%;max-width:980px;margin:0 auto}
+.fsq .ac button{flex:1;max-width:340px;min-height:60px;border-radius:18px;font-size:18px;font-weight:800;cursor:pointer;display:inline-flex;gap:10px;align-items:center;justify-content:center;font-family:inherit;transition:transform .15s,box-shadow .2s,background .2s}
+.fsq .ac button:active{transform:scale(.98)}
+.fsq .no{background:rgba(255,255,255,.06);color:#fff;border:1.5px solid rgba(255,255,255,.22)}.fsq .no:hover{background:rgba(255,255,255,.12)}
+.fsq .go{background:linear-gradient(180deg,#FF8A3D,#F04E00);color:#fff;border:1px solid #FF9A5C;box-shadow:0 12px 30px rgba(255,90,0,.45)}.fsq .go:hover{box-shadow:0 16px 38px rgba(255,90,0,.6);transform:translateY(-1px)}
+.fsq .go.ok{background:linear-gradient(180deg,#2FBF7D,#0F8A52);border-color:#43D99A;box-shadow:0 12px 30px rgba(15,138,82,.45)}
+.fsq button:disabled{opacity:.7;cursor:wait}
+.fsq .sp{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:fsr .7s linear infinite}@keyframes fsr{to{transform:rotate(360deg)}}
+.fsq .okv{display:none}.fsq.done .bd>*:not(.okv),.fsq.done .ac{display:none}.fsq.done .okv{display:grid;place-items:center;gap:12px}
+.fsq .okv .ck{width:110px;height:110px;border-radius:50%;background:linear-gradient(180deg,#2FBF7D,#0F8A52);display:grid;place-items:center;animation:fspop .5s cubic-bezier(.2,1.3,.4,1);box-shadow:0 0 0 14px rgba(67,217,154,.14)}
+.fsq .okv svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fsq .okv h1::after{display:none}
+@media(max-width:700px){.fsq .cds{grid-template-columns:1fr}.fsq .ac{flex-direction:column-reverse}.fsq .ac button{max-width:none;min-height:56px}.fsq .pole{display:none}}
+@media(max-height:620px){.fsq .ill{display:none}}
+@media(prefers-reduced-motion:reduce){.fsq,.fsq .ill,.fsq .okv .ck{animation:none}}
 </style>
 
 </head>
@@ -650,7 +693,7 @@ async function onAct(e){
     refreshViews(); return;
   }
   if (a === "dellog"){
-    if (!confirm("Msse7 had s-satr?")) return;
+    if (!await ask({ title: "Suivi", q: "Msse7 had s-satr ?", yes: "Msse7", no: "Annuler" })) return;
     try { const j = await api("dellog", { client_id: id, id: b.dataset.lid }); const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; } catch(err){ if (err.message !== "auth") toast(err.message); }
     refreshViews(); return;
   }
@@ -659,14 +702,13 @@ async function onAct(e){
     if (a === "edit") return openEdit(c);
     if (a === "wa") return openWaTpl(c);
     if (a === "del"){
-      if (!confirm("Msse7 " + c.nom + " mn Hub?\nSite dyalo w Sheet dyalo ma ghaytmss7ouch, ghir kay-tshab mn lista dyal Hub.")) return setBusy(b, false);
-      await api("delete", { id }); S.clients = S.clients.filter(x => x.id !== id); S.sel = ""; closeModal(); renderAll(); return toast("Tmss7 ✓");
+      await removeSalon(c); return setBusy(b, false);
     }
     setBusy(b, true);
     let j;
     if (a === "check") j = await api("check", { id });
     else if (a === "plus3") j = await api("remote", { id, rop:"settrial", days:3, contact: ls.get("myContact") });
-    else if (a === "block"){ if (!confirm("Blokih " + c.nom + " daba? L-clients dyalo ma ghaydkhlouch.")) { setBusy(b, false); return; } j = await api("remote", { id, rop:"block" }); }
+    else if (a === "block"){ if (!await ask({ title: "Blocage", q: "Blokih " + c.nom + " daba ?", desc: "L-clients dyalo ma ghaydkhlouch l-site.", yes: "Blokih", no: "Annuler" })) { setBusy(b, false); return; } j = await api("remote", { id, rop:"block" }); }
     else if (a === "unblock") j = await api("remote", { id, rop:"unblock" });
     else if (a === "paid"){
       const okPay = await payModal(c, async r => { j = await api("remote", { id, rop:"paid", montant: r.montant, note: r.mode, pid: r.pid }); await load(); });
@@ -809,6 +851,47 @@ async function pushOn(){
   await api("pushsub", { sub: sub.toJSON() });
 }
 async function pushOff(){ const reg = await navigator.serviceWorker.getRegistration("/"); const sub = reg && await reg.pushManager.getSubscription(); if (sub){ await api("pushunsub", { endpoint: sub.endpoint }); await sub.unsubscribe(); } }
+
+/* ---------- Confirmation plein écran (remplace confirm()) ---------- */
+function ask(o){
+  return new Promise(resolve => {
+    const el = document.createElement("div"); el.className = "fsq"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true");
+    const cards = (o.cards || []).map(k => `<div class="cd ${k.tone}"><div class="ic">${k.tone === "g" ? "✓" : "−"}</div><div><small>${esc(k.label)}</small><b>${esc(k.val)}</b></div></div>`).join("");
+    el.innerHTML = `<div class="pole"></div>
+      <div class="hd"><img src="/logo.png" alt=""><div class="t"><h2>${esc(o.title || "Barber Hub")}</h2><p>${esc(o.sub || "Gestion des salons et des accès")}</p></div><button type="button" class="cl" data-no aria-label="Sd">✕</button></div>
+      <div class="bd"><div class="ill"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2.5 20a7.5 7.5 0 0 1 15 0"/><path d="M17 9.5h5"/></svg><span class="wb">!</span></div>
+        <h1>${esc(o.q)}</h1>${o.desc ? `<p class="ds">${esc(o.desc)}</p>` : ""}${cards ? `<div class="cds">${cards}</div>` : ""}<div class="er" role="alert"></div>
+        <div class="okv"><div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>${esc(o.done || "Tkml ✓")}</h1><p class="ds">${esc(o.doneSub || "")}</p></div></div>
+      <div class="ac"><button type="button" class="no" data-no>${esc(o.no || "Annuler")}</button><button type="button" class="go" data-yes>${esc(o.yes || "OK")}</button></div>`;
+    document.body.appendChild(el); document.body.style.overflow = "hidden";
+    const yes = el.querySelector("[data-yes]"), no = el.querySelector(".no"), er = el.querySelector(".er"); let busy = false, fin = false;
+    const close = v => { if (fin) return; fin = true; document.removeEventListener("keydown", key); el.classList.add("out"); document.body.style.overflow = ""; setTimeout(() => { el.remove(); resolve(v); }, 220); };
+    const key = e => { if (e.key === "Escape" && !busy) close(false); };
+    document.addEventListener("keydown", key);
+    el.addEventListener("click", async e => {
+      const b = e.target.closest("button"); if (!b || fin) return;
+      if (b.hasAttribute("data-no")) { if (!busy) close(false); return; }
+      if (!b.hasAttribute("data-yes") || busy) return;
+      busy = true; yes.disabled = true; no.disabled = true; er.textContent = ""; const lbl = yes.innerHTML; yes.innerHTML = `<span class="sp"></span> ${esc(o.busy || "Chargement…")}`;
+      try {
+        if (o.run) await o.run();
+        if (o.done) { el.classList.add("done"); setTimeout(() => close(true), 1300); } else close(true);
+      } catch (err) {
+        if (err && err.message === "auth") return close(false);
+        busy = false; yes.disabled = false; no.disabled = false; yes.innerHTML = lbl; er.textContent = (err && err.message) || "Erreur";
+      }
+    });
+    setTimeout(() => no.focus(), 60);
+  });
+}
+async function removeSalon(c){
+  const ok = await ask({ title: "Retirer un barber du Hub", sub: "Gestion des salons et des accès", q: "Mss7 " + c.nom + " mn Hub ?", desc: "Site dyalo w Sheet dyalo ma ghaytmss7ouch, ghir kay-tshab mn lista dyal Hub.",
+    cards: [{ label: "Site web", val: "Préservé", tone: "g" }, { label: "Google Sheet", val: "Préservé", tone: "g" }, { label: "Liste Barber Hub", val: "Retiré", tone: "o" }],
+    yes: "Retirer du Hub", no: "Annuler", busy: "Suppression…", done: c.nom + " retiré du Hub", doneSub: "Son site et son Google Sheet n'ont pas été touchés.",
+    run: async () => { await api("delete", { id: c.id }); S.clients = S.clients.filter(x => x.id !== c.id); S.sel = ""; } });
+  if (ok){ closeModal(); renderAll(); toast("Tmss7 ✓"); }
+  return ok;
+}
 function waText(c){
   const st = c.info && c.info.stats, n = st ? st.total : 0, d = daysLeft(c);
   if (c.statut === "paye") return `Salam ${c.nom} 👋 chokran 3la tiqa! Ila 7tajiti chi 7aja f l'système dyal réservation, ana hna.`;
@@ -859,8 +942,7 @@ function openEdit(c){
     } catch(e){ if (e.message !== "auth") toast(e.message); }
   };
   $("#e_del").onclick = async () => {
-    if (!confirm("Msse7 " + c.nom + " mn Hub? Site dyalo w Sheet dyalo ma ghaytmss7ouch.")) return;
-    try { await api("delete", { id:c.id }); S.clients = S.clients.filter(x => x.id !== c.id); closeModal(); renderAll(); } catch(e){ if (e.message !== "auth") toast(e.message); }
+    await removeSalon(c);
   };
 }
 
@@ -918,7 +1000,7 @@ function renderPay(){
     try { const j = await api("addpay", { client_id:$("#p_c").value, montant:$("#p_m").value, ptype:$("#p_t").value, date:$("#p_d").value, note:$("#p_n").value }); apply(j); toast("Tzad ✓"); renderPay(); } catch(e){ if (e.message !== "auth") toast(e.message); }
   };
 }
-$("#v-pay").onclick = async e => { const b = e.target.closest("[data-del]"); if (!b || !confirm("Msse7 had khlass?")) return; try { apply(await api("delpay", { id:b.dataset.del })); renderPay(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
+$("#v-pay").onclick = async e => { const b = e.target.closest("[data-del]"); if (!b || !await ask({ title: "Paiements", q: "Msse7 had khlass ?", yes: "Msse7", no: "Annuler" })) return; try { apply(await api("delpay", { id:b.dataset.del })); renderPay(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
 
 /* ---------- Réglages ---------- */
 async function renderSettings(){
@@ -945,11 +1027,11 @@ async function renderSettings(){
     <h2>Code sirri</h2>
     <div class="card"><label>Code jdid</label><input id="s_pin" type="password" inputmode="numeric" placeholder="4 irqam 3la l-a9al"><button class="btn" id="s_pinsave" style="margin-top:10px">Beddel l-code</button></div>`;
   $("#s_save").onclick = async () => { const b = $("#s_save"); setBusy(b, true); try { const r = await api("savesettings", { token: $("#s_tok").value }); toast("Token s7i7 ✓"); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); setBusy(b, false); } };
-  const c = $("#s_clear"); if (c) c.onclick = async () => { if (!confirm("Msse7 l-token?")) return; try { await api("savesettings", { clear:true }); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); } };
+  const c = $("#s_clear"); if (c) c.onclick = async () => { if (!await ask({ title: "Réglages", q: "Msse7 l-token ?", yes: "Msse7", no: "Annuler" })) return; try { await api("savesettings", { clear:true }); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); } };
   $("#x_cl").onclick = exportClients; $("#x_pay").onclick = exportPays; $("#x_bk").onclick = async () => { const b = $("#x_bk"); setBusy(b, true); try { await exportBackup(); toast("Backup tn9el ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } setBusy(b, false); };
   const drawTeam = async () => { try { const j = await api("teamlist"); $("#teamBox").innerHTML = j.team.length ? j.team.map(t => `<div class="lgitem"><div class="e">👤</div><div class="tx"><b>${esc(t.nom)}</b></div><button class="rm" data-tdel="${esc(t.id)}" aria-label="Msse7">✕</button></div>`).join("") : "Mazal ma 3ndek ta khddam."; } catch(e){ if (e.message !== "auth") $("#teamBox").textContent = e.message; } };
   drawTeam();
-  $("#teamBox").onclick = async e => { const b = e.target.closest("[data-tdel]"); if (!b || !confirm("Msse7 had l-khddam?")) return; try { await api("teamdel", { id: b.dataset.tdel }); drawTeam(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
+  $("#teamBox").onclick = async e => { const b = e.target.closest("[data-tdel]"); if (!b || !await ask({ title: "Équipe", q: "Msse7 had l-khddam ?", yes: "Msse7", no: "Annuler" })) return; try { await api("teamdel", { id: b.dataset.tdel }); drawTeam(); } catch(err){ if (err.message !== "auth") toast(err.message); } };
   $("#t_add").onclick = async () => { const b = $("#t_add"); setBusy(b, true); try { await api("teamsave", { nom: $("#t_nom").value, npin: $("#t_pin").value.trim() }); $("#t_nom").value = $("#t_pin").value = ""; toast("Tzad ✓"); drawTeam(); } catch(e){ if (e.message !== "auth") toast(e.message); } setBusy(b, false); };
   const paintPush = async () => {
     const st = await pushState(), btn = $("#pushBtn"), msg = $("#pushSt"), t = $("#pushTest");
