@@ -599,6 +599,7 @@ function detailHTML(c){
       ${c.statut !== "nouveau" && c.statut !== "paye" ? `<button class="btn or" data-a="plus3">${I("cal")} +3 jours</button>` : ""}
       ${c.statut !== "paye" && c.statut !== "nouveau" ? `<button class="btn ok own" data-a="paid">${I("check")} Khllss ✓</button>` : ""}
       ${c.statut !== "nouveau" ? (blocked ? `<button class="btn own" data-a="unblock">${I("check")} Fta7</button>` : `<button class="btn bad own" data-a="block">${I("ban")} Blokih</button>`) : ""}
+      <button class="btn bad own" data-a="del">${I("trash")} Msse7</button>
     </div>
     <h2 style="margin:16px 2px 6px">Activité récente</h2>
     ${pays.length ? pays.map(p => `<div class="act"><div class="d">${I("check")}</div><div><b>Paiement reçu: ${num(p.montant)} DH</b><span>${esc(fmtD(p.date))}${p.note ? " · " + esc(p.note) : ""}</span></div></div>`).join("") : `<div class="muted">Ma kayn ta khlass mazal.</div>`}
@@ -657,6 +658,10 @@ async function onAct(e){
     if (a === "kit") return openKit(c);
     if (a === "edit") return openEdit(c);
     if (a === "wa") return openWaTpl(c);
+    if (a === "del"){
+      if (!confirm("Msse7 " + c.nom + " mn Hub?\nSite dyalo w Sheet dyalo ma ghaytmss7ouch, ghir kay-tshab mn lista dyal Hub.")) return setBusy(b, false);
+      await api("delete", { id }); S.clients = S.clients.filter(x => x.id !== id); S.sel = ""; closeModal(); renderAll(); return toast("Tmss7 ✓");
+    }
     setBusy(b, true);
     let j;
     if (a === "check") j = await api("check", { id });
