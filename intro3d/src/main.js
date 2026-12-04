@@ -7,7 +7,7 @@ import {
   MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, PointsMaterial,
   BoxGeometry, CylinderGeometry, PlaneGeometry, TorusGeometry, ConeGeometry, BufferGeometry, Float32BufferAttribute,
   Shape, Path, ExtrudeGeometry, CanvasTexture, SpotLight, PointLight, AmbientLight,
-  AdditiveBlending, DoubleSide, ACESFilmicToneMapping, SRGBColorSpace, PMREMGenerator, RepeatWrapping
+  AdditiveBlending, DoubleSide, RingGeometry, SphereGeometry, ACESFilmicToneMapping, SRGBColorSpace, PMREMGenerator, RepeatWrapping
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -61,7 +61,7 @@ function rrRing(w, h, r, th) { const s = rrShape(w, h, r), p = new Path(), i = r
 function createWorld(mob) {
   const scene = new Scene(); scene.background = new Color(0x020203); scene.fog = new Fog(0x030304, 14, 44);
   const M = {
-    leather: new MeshPhysicalMaterial({ color: 0x030304, roughness: .42, metalness: 0, clearcoat: .4, clearcoatRoughness: .4, envMapIntensity: .6, sheen: .3, sheenColor: new Color(0x1a1a1e) }),
+    leather: new MeshPhysicalMaterial({ color: 0x030304, roughness: .42, metalness: 0, clearcoat: .18, clearcoatRoughness: .5, envMapIntensity: .25, specularIntensity: .5, sheen: .3, sheenColor: new Color(0x1a1a1e) }),
     gold: new MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: .22, envMapIntensity: 1.5 }),
     brushed: new MeshStandardMaterial({ color: DARKGOLD, metalness: 1, roughness: .42, envMapIntensity: 1.2 }),
     chrome: new MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: .12, envMapIntensity: 1.4 }),
@@ -156,6 +156,22 @@ function createWorld(mob) {
   toolDefs.forEach(td => { const grp = new Group(); grp.add(td.g); const ring = new Mesh(new TorusGeometry(.46, .0045, 8, 90), M.led); ring.rotation.x = 1.2; grp.add(ring); const hud = mkHud(1.15, .55); grp.add(hud); grp.scale.setScalar(0); grp.visible = false; scene.add(grp); world.tools.push({ ...td, grp, ring, hud }); world.huds.push(hud); });
   [[-3.3, 2.2, -1.2, .7], [3.3, 2.0, -1.2, -.7]].forEach(([x, y, z, ry], i) => { const p = new Mesh(new PlaneGeometry(1.6, 1), new MeshBasicMaterial({ map: uiT, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false })); p.position.set(x, y, z); p.rotation.y = ry; scene.add(p); world.uis.push(p); });
 
+
+  /* barber poles (gold / black / white) — scrolling stripes, left & right of the mirror */
+  const poleTex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, w, h); for (let i = -4; i < 10; i++) { g.save(); g.translate(0, i * 64); g.transform(1, 0, 0, 1, 0, 0); g.fillStyle = i % 2 ? '#D4AF37' : '#f4efe2'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 22); g.lineTo(w, 46); g.lineTo(0, 24); g.closePath(); g.fill(); g.restore(); } });
+  poleTex.wrapS = poleTex.wrapT = RepeatWrapping; poleTex.repeat.set(1, 2.4); world.poleTex = poleTex;
+  [-1, 1].forEach(sx => { const pg = new Group(); pg.position.set(sx * 5.2, 0, -5.4); scene.add(pg);
+    const body = new Mesh(new CylinderGeometry(.2, .2, 3.4, 28), new MeshBasicMaterial({ map: poleTex, color: 0xcccccc, toneMapped: false })); body.position.y = 2.3; pg.add(body);
+    const glass2 = new Mesh(new CylinderGeometry(.27, .27, 3.5, 28, 1, true), new MeshStandardMaterial({ color: 0x111114, metalness: .3, roughness: .05, transparent: true, opacity: .22, envMapIntensity: 1.2, side: DoubleSide })); glass2.position.y = 2.3; pg.add(glass2);
+    cyl(.3, .3, .12, M.gold, 0, .6, 0, pg, 28); cyl(.3, .3, .12, M.gold, 0, 4.0, 0, pg, 28); const bl = new Mesh(new SphereGeometry(.2, 20, 14), M.gold); bl.position.y = 4.25; pg.add(bl); });
+  /* shockwave rings on the floor */
+  world.rings = [1.25, 4.45].map(t0 => { const r = new Mesh(new RingGeometry(.96, 1, 96), new MeshBasicMaterial({ color: 0xFFD978, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false })); r.rotation.x = -Math.PI / 2; r.position.set(0, .26, -1.5); r.visible = false; scene.add(r); return { m: r, t0 }; });
+  /* comet trails behind each tool */
+  world.trails = world.tools.map(() => { const n = 14, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3));
+    const pt = new Points(g, new PointsMaterial({ map: spr, size: mob ? .22 : .2, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false })); pt.frustumCulled = false; pt.visible = false; scene.add(pt); return { pt, n }; });
+  /* rim light behind the chair so the silhouette pops */
+  { const rim = new PointLight(0xffc860, 14, 8, 1.6); rim.position.set(0, 2.2, -3.6); scene.add(rim); world.lights.push({ l: rim, i: 14 }); }
+
   /* god ray + dust */
   const ray = new Mesh(new ConeGeometry(2.1, 5.6, 40, 1, true), new MeshBasicMaterial({ color: 0xffd98a, map: null, alphaMap: rayTex(), transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, toneMapped: false }));
   ray.position.set(0, 3.1, -1.5); scene.add(ray); world.ray = ray;
@@ -178,13 +194,13 @@ const KEYS = [
   { t: 0,   p: [0, 1.75, 24],   l: [0, 1.9, 0],     f: 42 },
   { t: 1.0, p: [0, 1.7, 13.2],  l: [0, 1.7, 0],     f: 44 },
   { t: 1.6, p: [.3, 1.75, 8.3], l: [0, 1.5, -1.5],  f: 46 },
-  { t: 2.2, p: [1.5, 1.85, 5.6],l: [0, 1.35, -1.5], f: 44 },
-  { t: 3.0, p: [-1.9, 1.7, 3.9],l: [0, 1.3, -1.5],  f: 42 },
-  { t: 3.8, p: [-.4, 2.0, 3.55],l: [.2, 1.45, -1.5],f: 40 },
-  { t: 4.5, p: [2.2, 1.9, 4.2], l: [0, 1.5, -1.5],  f: 40 },
-  { t: 5.3, p: [.9, 2.2, 6.4],  l: [0, 1.75, -1.5], f: 42 },
-  { t: 6.0, p: [0, 2.35, 8.2],  l: [0, 1.9, -1.5],  f: 42 },
-  { t: 9.5, p: [0, 2.5, 9.2],   l: [0, 2.0, -1.5],  f: 42 }
+  { t: 2.2, p: [1.8, 1.5, 5.4], l: [0, 1.3, -1.5],  f: 44 },
+  { t: 3.0, p: [-2.6, .95, 3.3],l: [0, 1.35, -1.5], f: 40 },
+  { t: 3.8, p: [-.2, 1.05, 3.0],l: [.1, 1.5, -1.5], f: 38 },
+  { t: 4.5, p: [2.5, 1.45, 3.7],l: [0, 1.5, -1.5],  f: 40 },
+  { t: 5.3, p: [1.0, 1.9, 6.2], l: [0, 1.45, -1.5], f: 42 },
+  { t: 6.0, p: [0, 2.3, 8.6],   l: [0, 1.2, -1.5],  f: 42 },
+  { t: 9.5, p: [0, 2.45, 9.6],  l: [0, 1.2, -1.5],  f: 42 }
 ];
 function hermite(p0, p1, p2, p3, t0, t1, t2, t3, t) {
   const u = (t - t1) / (t2 - t1), d = t2 - t1;
@@ -249,6 +265,12 @@ function start(o) {
     });
     const sc = world.tools[1].grp.children[0]; if (sc.userData.a) { const o2 = (Math.sin(t * 4.2) * .5 + .5) * .38; sc.userData.a.rotation.z = -.04 - o2; sc.userData.b.rotation.z = .04 + o2; }
     world.uis.forEach((p, i) => { const s = sm(seg(t, 3.5 + i * .25, 4.2 + i * .25)); p.material.opacity = .85 * s * (1 - sm(seg(t, 5.4, 6.2)) * .7); p.position.y = (i ? 2.0 : 2.2) + Math.sin(t * 1.1 + i) * .05; p.visible = s > .001; });
+
+    world.poleTex.offset.y = -t * .35;
+    world.rings.forEach(r => { const u = (t - r.t0) / 1.5; r.m.visible = u > 0 && u < 1; if (r.m.visible) { const sc2 = .6 + eo(u) * 13; r.m.scale.set(sc2, sc2, 1); r.m.material.opacity = .85 * (1 - u) * (1 - u); } });
+    world.tools.forEach((tool, i) => { const T = world.trails[i], pa2 = T.pt.geometry.attributes.position, ca = T.pt.geometry.attributes.color, vis = tool.grp.visible; T.pt.visible = vis; if (!vis) return;
+      for (let k = 0; k < T.n; k++) { const ang = tool.a + (t - 3 - k * .075) * .42, f = 1 - k / T.n; pa2.setXYZ(k, Math.cos(ang) * tool.r, tool.y + Math.sin((t - k * .075) * 1.4 + i * 2) * .06, -1.5 + Math.sin(ang) * tool.r * .55); const b = f * f * .9 * Math.min(1, tool.grp.scale.x / tool.s); ca.setXYZ(k, b, b * .8, b * .35); }
+      pa2.needsUpdate = true; ca.needsUpdate = true; });
     /* dust */
     const D = world.dust, pa = D.pts.geometry.attributes.position; for (let i = 0; i < D.N; i++) { let y = pa.getY(i) + D.vel[i] * dt; if (y > 5.6) y = 0; pa.setY(i, y); pa.setX(i, pa.getX(i) + Math.sin(t * .6 + i) * .0016); } pa.needsUpdate = true;
     D.pts.material.opacity = .8 * sm(seg(t, .2, 1.0));
@@ -256,7 +278,7 @@ function start(o) {
     const k = sample(t); let [px, py, pz] = k.p, [lx, ly, lz] = k.l;
     if (asp < 1) { const f = 1 + (1 / asp - 1) * .62; px = lx + (px - lx) * f; py = ly + (py - ly) * (1 + (f - 1) * .55); pz = lz + (pz - lz) * f; }
     px += Math.sin(t * 1.3) * .012; py += Math.cos(t * 1.7) * .01;
-    cam.position.set(px, py, pz); look.set(lx, ly, lz); cam.lookAt(look); cam.fov = k.f + (asp < 1 ? 12 : 0); cam.updateProjectionMatrix();
+    cam.position.set(px, py, pz); look.set(lx, ly, lz); cam.lookAt(look); cam.rotateZ(Math.sin(t * .9) * .012 + (t > 2.9 && t < 4.6 ? Math.sin((t - 2.9) / 1.7 * Math.PI) * -.035 : 0)); cam.fov = k.f + (asp < 1 ? 12 : 0); cam.updateProjectionMatrix();
     renderer.toneMappingExposure = .9 * (1 - .15 * sm(seg(t, 4.6, 6)));
     bloom && (bloom.strength = (low ? 0 : .4 + .18 * sm(seg(t, 4.4, 5.4))));
     o.onTime && o.onTime(t);
