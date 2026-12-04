@@ -6,7 +6,7 @@ let webpush = null; try { webpush = require('web-push'); } catch (e) {}
 const LEGACY = 'hub/state.bin';
 const PREFIX = 'hub/s-';
 const SRC = 'https://raw.githubusercontent.com/rafiayacine12-beep/oussama-barber/main/';
-const SITE_FILES = ['index.html', 'admin.html', 'sw.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'vendor/qrcode.js', 'affiche.html', 'affiche-bg.jpg', 'api/ics.js'];
+const SITE_FILES = ['index.html', 'admin.html', 'sw.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'vendor/qrcode.js','intro3d.js', 'affiche.html', 'affiche-bg.jpg', 'api/ics.js'];
 const TEXT = /\.(html|js|webmanifest)$/;
 
 /* ---------- storage ---------- */
