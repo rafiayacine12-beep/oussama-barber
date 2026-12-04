@@ -130,6 +130,68 @@ Object.assign(CONFIG, window.SITE_CONFIG || {});
   } catch(e){}
 })();
 </script>
+<script>
+/* intro cinématique (1 mra l kol téléphone): ?intro=1 bach tchoufha men jdid. Ma kat-t3awedch f lien b paramètres / # / reduced-motion. */
+(function(){var d=document.documentElement,ok=false;try{
+  var force=/[?&]intro=1/.test(location.search);
+  ok=force||(!location.hash&&!location.search&&localStorage.getItem("ob_cin")!=="1"&&window.top===window
+    &&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)
+    &&!/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|lighthouse/i.test(navigator.userAgent||""));
+  if(ok&&!force)localStorage.setItem("ob_cin","1");
+}catch(e){ok=false}
+if(!ok)return;window.__cin=1;d.className+=" cin-on";
+var st=document.createElement("style");st.textContent="html.cin-on{background:#07090E!important}html.cin-on body{visibility:hidden}html.cin-run body{visibility:visible}";document.head.appendChild(st);
+window.__cinT=setTimeout(function(){d.classList.remove("cin-on");var o=document.getElementById("cin");if(o)o.remove()},7500);
+})();
+</script>
+<style>
+.cin{--k:1;--a:#3B5BFF;position:fixed;inset:0;z-index:2147483001;overflow:hidden;color:#fff;font-family:"Instrument Sans",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cin.m{--k:.8}
+.cin-p{position:absolute;top:0;bottom:0;width:50.2%;background:#07090E;transition:transform calc(var(--k)*.85s) cubic-bezier(.76,0,.18,1);will-change:transform}
+.cin-p1{left:0;box-shadow:1px 0 0 rgba(255,255,255,.18),8px 0 40px color-mix(in srgb,var(--a) 55%,transparent)}
+.cin-p2{right:0;box-shadow:-1px 0 0 rgba(255,255,255,.18),-8px 0 40px color-mix(in srgb,var(--a) 55%,transparent)}
+.cin.out .cin-p1{transform:translateX(-101%)}.cin.out .cin-p2{transform:translateX(101%)}
+.cin-fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 20px;transition:opacity calc(var(--k)*.3s) ease,transform calc(var(--k)*.5s) ease}
+.cin.out .cin-fx{opacity:0;transform:scale(1.06)}
+.cin-glow{position:absolute;left:50%;top:44%;width:min(900px,150vw);height:min(900px,150vw);transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 34%,transparent),transparent 70%);opacity:0;animation:cinFade calc(var(--k)*1.4s) calc(var(--k)*.3s) ease forwards}
+.cin-line{position:absolute;left:50%;top:0;width:2px;height:100%;margin-left:-1px;background:linear-gradient(180deg,transparent,#fff 40%,#FFC93C 60%,transparent);transform:scaleY(0);transform-origin:50% 50%;opacity:0;animation:cinLine calc(var(--k)*.9s) calc(var(--k)*.05s) cubic-bezier(.2,.7,.2,1) forwards;filter:drop-shadow(0 0 8px var(--a))}
+.cin.out .cin-line{opacity:0!important;transition:opacity .15s}
+.cin-dust{position:absolute;inset:0;pointer-events:none}
+.cin-dust i{position:absolute;bottom:-10px;border-radius:50%;opacity:0;animation:cinDust var(--d) var(--l) linear infinite}
+.cin-st{display:block;width:min(340px,78vw,46vh);height:auto;overflow:visible}
+.cin-d{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:cinDraw calc(var(--k)*var(--du,.9s)) calc(var(--k)*var(--de,.4s)) cubic-bezier(.5,0,.2,1) forwards}
+.cin-fill{opacity:0;animation:cinFade calc(var(--k)*.5s) calc(var(--k)*var(--fe,1.3s)) ease forwards}
+.cin-bands{animation:cinBand calc(var(--k)*1.1s) linear infinite}
+.cin-bandwrap{opacity:0;animation:cinFade calc(var(--k)*.6s) calc(var(--k)*1.25s) ease forwards}
+.cin-bl{transform-box:view-box;animation-duration:calc(var(--k)*.55s);animation-timing-function:ease-in-out;animation-fill-mode:both}
+.cin-bA{transform-origin:70px 126px;animation-name:cinSnipA;animation-delay:calc(var(--k)*1.45s);animation-iteration-count:2}
+.cin-bB{transform-origin:70px 126px;animation-name:cinSnipB;animation-delay:calc(var(--k)*1.45s);animation-iteration-count:2}
+.cin-spk{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:cinSpk calc(var(--k)*.55s) calc(var(--k)*var(--se,1.7s)) ease-out both}
+.cin-t{margin-top:clamp(10px,2.4vh,22px);text-align:center;display:flex;flex-direction:column;align-items:center}
+.cin-t p{margin:0;opacity:0}
+.cin-a{font:700 12px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#FFC93C;animation:cinUp calc(var(--k)*.6s) calc(var(--k)*1.85s) ease forwards}
+.cin-b{margin:.22em 0 .3em!important;font:800 clamp(34px,7vw,74px)/1.04 "Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;opacity:1!important;text-shadow:0 2px 28px rgba(0,0,0,.6);max-width:92vw}
+.cin-b span{display:inline-block;opacity:0;white-space:pre;animation:cinCh calc(var(--k)*.6s) calc(var(--k)*(2.05s + var(--i)*.045s)) cubic-bezier(.2,.8,.2,1) forwards}
+.cin-hr{display:block;width:70px;height:1px;margin:2px auto 12px;transform:scaleX(0);background:linear-gradient(90deg,transparent,#FFC93C,transparent);animation:cinHr calc(var(--k)*.6s) calc(var(--k)*2.55s) ease forwards}
+.cin-c{max-width:32ch;font:400 clamp(14px,1.5vw,18px)/1.45 "Instrument Sans",system-ui,sans-serif;color:#B6BEDA;animation:cinUp calc(var(--k)*.6s) calc(var(--k)*2.7s) ease forwards}
+html[dir=rtl] .cin-a{letter-spacing:0;text-transform:none;font-size:16px}
+html[dir=rtl] .cin-b{letter-spacing:0}
+.cin-skip{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:16px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(8,11,20,.55);color:#fff;font:600 14px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer;opacity:0;animation:cinFade .4s .5s ease forwards;touch-action:manipulation}
+.cin-skip:hover{background:color-mix(in srgb,var(--a) 45%,transparent)}
+.cin-skip:focus-visible{outline:2px solid #FFC93C;outline-offset:3px}
+.cin.out .cin-skip{opacity:0!important}
+@keyframes cinLine{0%{transform:scaleY(0);opacity:0}30%{opacity:1}100%{transform:scaleY(1);opacity:.55}}
+@keyframes cinFade{to{opacity:1}}
+@keyframes cinDraw{to{stroke-dashoffset:0}}
+@keyframes cinBand{to{transform:translateY(28px)}}
+@keyframes cinSnipA{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-24deg)}}
+@keyframes cinSnipB{0%,100%{transform:rotate(5deg)}50%{transform:rotate(24deg)}}
+@keyframes cinSpk{0%{transform:scale(0) rotate(0)}40%{transform:scale(1.15) rotate(45deg)}100%{transform:scale(0) rotate(90deg)}}
+@keyframes cinUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cinCh{from{opacity:0;transform:translateY(.55em);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes cinHr{to{transform:scaleX(1)}}
+@keyframes cinDust{0%{opacity:0;transform:translate3d(0,0,0)}15%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--x),-105vh,0)}}
+</style>
 <style>
 :root{
   --bg:#FFFFFF; --s1:#F4F6FB; --s2:#E9EDF6; --line:#E3E8F2; --ink:#0B1220; --ink2:#334155; --mute:#64748B;
@@ -968,6 +1030,60 @@ html[lang=ar] .welcome h1{max-width:none}
 </style>
 </head>
 <body>
+<script>
+(function(){
+if(!window.__cin)return;var D=document,d=D.documentElement,root,done=false;
+function end(){if(done)return;done=true;clearTimeout(window.__cinT);clearTimeout(tm);
+  if(root){root.classList.add("out");setTimeout(function(){root&&root.remove()},900)}
+  d.classList.remove("cin-on");d.classList.remove("cin-run")}
+var tm=0;
+try{
+var C=window.CONFIG||{},name=String(C.salon||"Barber"),acc=/^#[0-9a-f]{6}$/i.test(C.couleur||"")?C.couleur:"#3B5BFF";
+var lang=(function(){try{var v=localStorage.getItem("ob_lang");if(v){v=JSON.parse(v)}}catch(e){}
+  if(v==="ar"||v==="fr"||v==="da")return v;return(navigator.language||"").slice(0,2)==="ar"?"ar":(C.langueParDefaut||"da")})();
+var T={fr:["Bienvenue chez","Réservez votre coupe en 30 secondes.","Passer l’intro"],da:["Marhba bik f","Réservi l-coupe dyalek f 30 tanya.","Fout l-intro"],ar:["مرحبا بكم في","احجز قصّتك في 30 ثانية.","تخطي المقدمة"]}[lang]||["Bienvenue chez","",""];
+var MOB=(innerWidth||1024)<=820;
+var seed=11;function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
+var dust="";for(var i=0;i<(MOB?16:30);i++){var sz=1+rnd()*2.4,col=["#fff","#FFC93C",acc][i%3];
+  dust+='<i style="left:'+(rnd()*100).toFixed(1)+'%;width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;background:'+col+';--d:'+(3+rnd()*3).toFixed(1)+'s;--l:'+(rnd()*2.4).toFixed(2)+'s;--o:'+(.25+rnd()*.5).toFixed(2)+';--x:'+(rnd()*60-30).toFixed(0)+'px"></i>'}
+var bands="";for(var j=-4;j<14;j++){bands+='<rect x="90" y="'+(j*28)+'" width="140" height="14" fill="'+(j%2?"#F4F6FB":acc)+'"/>'}
+var teeth="";for(var q=0;q<12;q++){teeth+='M'+(5+q*5.3).toFixed(1)+' 14V'+(30+(q%2)*0)}
+var letters=Array.from(name).map(function(c,i){return'<span style="--i:'+i+'">'+c.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span>'}).join("");
+var svg='<svg class="cin-st" viewBox="0 0 320 232" aria-hidden="true"><defs>'+
+ '<linearGradient id="cinM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#9AA6C0"/><stop offset="1" stop-color="#5C6783"/></linearGradient>'+
+ '<linearGradient id="cinG" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'+
+ '<clipPath id="cinCp"><rect x="136" y="52" width="48" height="124" rx="6"/></clipPath></defs>'+
+ /* pole */
+ '<g><g class="cin-bandwrap" clip-path="url(#cinCp)"><g transform="rotate(-38 160 114)"><g class="cin-bands">'+bands+'</g></g><rect x="136" y="52" width="48" height="124" fill="url(#cinG)"/></g>'+
+ '<rect class="cin-d" pathLength="1" x="136" y="52" width="48" height="124" rx="6" style="--de:.45s;--du:1s"/>'+
+ '<rect class="cin-d" pathLength="1" x="128" y="34" width="64" height="20" rx="8" style="--de:.65s;--du:.7s"/><rect class="cin-fill" x="128" y="34" width="64" height="20" rx="8" fill="url(#cinM)" style="--fe:1.2s"/>'+
+ '<rect class="cin-d" pathLength="1" x="128" y="174" width="64" height="20" rx="8" style="--de:.65s;--du:.7s"/><rect class="cin-fill" x="128" y="174" width="64" height="20" rx="8" fill="url(#cinM)" style="--fe:1.2s"/>'+
+ '<circle class="cin-d" pathLength="1" cx="160" cy="22" r="10" style="--de:.8s;--du:.6s"/><circle class="cin-fill" cx="160" cy="22" r="10" fill="#FFC93C" style="--fe:1.3s"/></g>'+
+ /* scissors */
+ '<g transform="translate(70 126)"><g class="cin-bl cin-bA" style="transform-origin:0 0"><g>'+
+   '<path class="cin-d" pathLength="1" d="M-5 6L5 6L3 -92L0 -100Z" style="--de:.7s"/><path class="cin-fill" d="M-5 6L5 6L3 -92L0 -100Z" fill="url(#cinM)" style="--fe:1.3s"/>'+
+   '<path class="cin-d" pathLength="1" d="M0 6V30" style="--de:.9s;--du:.5s"/><circle class="cin-d" pathLength="1" cx="0" cy="44" r="14" style="--de:.95s;--du:.7s"/></g></g>'+
+ '<g class="cin-bl cin-bB" style="transform-origin:0 0"><g>'+
+   '<path class="cin-d" pathLength="1" d="M-5 6L5 6L0 -100L-3 -92Z" style="--de:.75s"/><path class="cin-fill" d="M-5 6L5 6L0 -100L-3 -92Z" fill="url(#cinM)" style="--fe:1.3s"/>'+
+   '<path class="cin-d" pathLength="1" d="M0 6V30" style="--de:.95s;--du:.5s"/><circle class="cin-d" pathLength="1" cx="0" cy="44" r="14" style="--de:1s;--du:.7s"/></g></g>'+
+ '<circle cx="0" cy="4" r="4.5" fill="#FFC93C" class="cin-fill" style="--fe:1.3s"/></g>'+
+ '<g transform="translate(66 32)"><path class="cin-spk" d="M0-13L2.6-2.6L13 0L2.6 2.6L0 13L-2.6 2.6L-13 0L-2.6-2.6Z" fill="#fff" style="--se:1.75s"/></g>'+
+ /* comb */
+ '<g transform="translate(228 112) rotate(14)"><rect class="cin-d" pathLength="1" x="0" y="0" width="70" height="14" rx="5" style="--de:.85s;--du:.8s"/><rect class="cin-fill" x="0" y="0" width="70" height="14" rx="5" fill="'+acc+'" style="--fe:1.4s"/>'+
+ '<path class="cin-d" pathLength="1" d="'+teeth+'" style="--de:1s;--du:.8s"/></g>'+
+'</svg>';
+root=D.createElement("div");root.id="cin";root.className="cin"+(MOB?" m":"");root.setAttribute("role","presentation");root.style.setProperty("--a",acc);
+root.innerHTML='<div class="cin-p cin-p1"></div><div class="cin-p cin-p2"></div><div class="cin-glow"></div><div class="cin-dust">'+dust+'</div><div class="cin-line"></div>'+
+ '<div class="cin-fx">'+svg+'<div class="cin-t"><p class="cin-a">'+T[0]+'</p><p class="cin-b" aria-label="'+name.replace(/"/g,"")+'">'+letters+'</p><span class="cin-hr"></span><p class="cin-c">'+T[1]+'</p></div></div>'+
+ '<button type="button" class="cin-skip">'+T[2]+'</button>';
+D.body.insertBefore(root,D.body.firstChild);
+d.classList.add("cin-run");
+root.querySelector(".cin-skip").addEventListener("click",function(e){e.stopPropagation();end()});
+["pointerdown","keydown","wheel","touchmove"].forEach(function(ev){addEventListener(ev,function(e){if(e.type==="keydown"&&e.key==="Tab")return;end()},{passive:true,once:true})});
+tm=setTimeout(end,(MOB?3.5:4.3)*1000-700);
+}catch(e){end()}
+})();
+</script>
 <button type="button" class="cart-fab" id="cartFab" hidden><span class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span data-t="cart"></span><i id="cartN">0</i></span><b id="cartTot"></b></button>
 <div class="sh-ov" id="pSheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="pdT"><span class="sh-grab" aria-hidden="true"></span><button type="button" class="sh-x" data-shclose aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sh-body" id="pdBody"></div><div class="sh-foot" id="pdFoot"></div></div></div>
 <div class="sh-ov" id="cSheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="ctT"><span class="sh-grab" aria-hidden="true"></span><button type="button" class="sh-x" data-shclose aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sh-body" id="ctBody"></div><div class="sh-foot" id="ctFoot"></div></div></div>

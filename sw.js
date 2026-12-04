@@ -1,5 +1,5 @@
 // Service worker: stale-while-revalidate (repeat visits open instantly, always refreshed in background).
-const CACHE = "ob-v22";
+const CACHE = "ob-v23";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/config.js", "/icons/icon-192.png", "/icons/icon-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
