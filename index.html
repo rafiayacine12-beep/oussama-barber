@@ -195,7 +195,7 @@ window.__cinT=setTimeout(function(){d.classList.remove("cin-on");var o=document.
 .k-lg{perspective:900px;perspective-origin:50% 40%;opacity:0}
 .k2.s-name .k-lg{opacity:1;animation:k2in 1.5s cubic-bezier(.16,.84,.24,1) 0s 1 both,k2sway 5s ease-in-out 1.5s infinite alternate}
 .k-3d{position:relative;transform-style:preserve-3d}
-.k-l{display:block;font:800 clamp(40px,min(15.5vw,17vh),150px)/.98 "Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.k-l{display:block;font:800 calc(clamp(40px,min(15.5vw,17vh),150px)*var(--km,1))/.98 "Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .k-l i{display:block;font-style:normal}
 .k-b{position:absolute;left:0;top:0;width:100%;pointer-events:none}
 .k-b:first-child{text-shadow:0 22px 34px rgba(0,0,0,.65),0 4px 10px rgba(0,0,0,.6)}
@@ -1229,7 +1229,7 @@ D.head.appendChild(sc);
 <script>
 (function(){
 if(!window.__cin||!window.__cinV)return;
-var D=document,d=D.documentElement,C=window.CONFIG||{},done=false,root=null,tmW=0,raf=0,v=null,vb=null,cv=null,cx=null,AC=null,anims=[];
+var D=document,d=D.documentElement,C=(typeof CONFIG!=="undefined"&&CONFIG)||window.CONFIG||window.SITE_CONFIG||{},done=false,root=null,tmW=0,raf=0,v=null,vb=null,cv=null,cx=null,AC=null,anims=[];
 function fb(){ /* repli: intro 2D "pro" (ou rien si une erreur arrive) */
   if(done)return;done=true;stopAll();
   if(root){root.remove();root=null}
@@ -1241,7 +1241,9 @@ function stopAll(){cancelAnimationFrame(raf);clearTimeout(tmW);anims.forEach(fun
   if(AC){try{AC.close()}catch(e){}AC=null}}
 var cn=navigator.connection||{};
 if(cn.saveData){fb();return}
-var BRAND=String(C.introBrand||"BARBER BOOKING").toUpperCase(),W=BRAND.split(" "),esc=function(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
+var BRAND=String(C.introBrand||C.salon||"Barber Booking").replace(/\s+/g," ").trim().toUpperCase()||"BARBER BOOKING",WD=BRAND.split(" "),W=WD;
+if(WD.length>2){var bi=1,bd=1e9;for(var q=1;q<WD.length;q++){var df=Math.abs(WD.slice(0,q).join(" ").length-WD.slice(q).join(" ").length);if(df<bd){bd=df;bi=q}}W=[WD.slice(0,bi).join(" "),WD.slice(bi).join(" ")]}
+var LL=Math.max.apply(null,W.map(function(x){return x.length})),KM=Math.min(1,8/Math.max(LL,1)).toFixed(3),esc=function(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
 var lang=(function(){var q=null;try{q=JSON.parse(localStorage.getItem("ob_lang"))}catch(e){}
   if(q==="ar"||q==="fr"||q==="da")return q;return(navigator.language||"").slice(0,2)==="ar"?"ar":(C.langueParDefaut||"da")})();
 var TX={fr:["YOUR STYLE. YOUR TIME.","Commencer maintenant","Passer l’intro"],da:["YOUR STYLE. YOUR TIME.","Commencer maintenant","Fout l-intro"],ar:["YOUR STYLE. YOUR TIME.","ابدأ الآن","تخطي المقدمة"]}[lang]||["YOUR STYLE. YOUR TIME.","Commencer maintenant","Passer"];
@@ -1257,7 +1259,7 @@ var vat='muted playsinline preload="auto" disablepictureinpicture';
 root=D.createElement("div");root.id="cinv";root.className="c3 cv k2"+(wide?" w":"");root.setAttribute("role","presentation");
 root.innerHTML=(wide?'<video class="cv-b" '+vat+' src="/intro-cin.mp4" tabindex="-1"></video>':'')+'<video class="cv-v" '+vat+' src="/intro-cin.mp4" poster="/intro-cin-poster.webp" tabindex="-1"></video>'+
  '<div class="k-gl"></div><canvas class="k-pt"></canvas><div class="c3-vg"></div><div class="c3-gr"></div><div class="k-sw"></div>'+
- '<div class="k-st"><div class="k-lg" aria-label="'+esc(BRAND)+'"><div class="k-3d">'+lg+'</div></div><div class="k-rule"></div><p class="c3-tag">'+TX[0]+'</p><button type="button" class="c3-go">'+TX[1]+'</button></div>'+
+ '<div class="k-st"><div class="k-lg" style="--km:'+KM+'" aria-label="'+esc(BRAND)+'"><div class="k-3d">'+lg+'</div></div><div class="k-rule"></div><p class="c3-tag">'+TX[0]+'</p><button type="button" class="c3-go">'+TX[1]+'</button></div>'+
  '<button type="button" class="c3-skip">'+TX[2]+'</button><button type="button" class="c3-snd" aria-pressed="false">'+ICO0+'<span>'+SN[0]+'</span></button>';
 D.body.insertBefore(root,D.body.firstChild);d.classList.add("cin-run");
 v=root.querySelector(".cv-v");vb=root.querySelector(".cv-b");v.muted=true;if(vb)vb.muted=true;
