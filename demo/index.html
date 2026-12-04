@@ -1265,9 +1265,15 @@ function tick(){
 }
 function go(){
   if(started||done)return;started=true;
-  var pr=v.play();if(vb)try{vb.play()}catch(e){}
-  if(pr&&pr.then)pr.then(function(){if(done)return;root.classList.add("rdy");raf=requestAnimationFrame(tick)},function(){fb()});
-  else{root.classList.add("rdy");raf=requestAnimationFrame(tick)}
+  function ok(){if(done)return;root.classList.add("rdy");raf=requestAnimationFrame(tick)}
+  function mutedPlay(){v.muted=true;sOn=false;setSnd(false);var q=v.play();if(q&&q.then)q.then(ok,function(){fb()});else ok()}
+  if(vb)try{vb.play()}catch(e){}
+  /* son actif direct: on essaie avec le son; si le navigateur refuse l'autoplay sonore -> muet + 1er toucher active le son */
+  v.muted=false;v.volume=.9;var pr=v.play();
+  if(pr&&pr.then)pr.then(function(){sOn=!v.muted;setSnd(sOn);ok()},function(){mutedPlay()});
+  else ok();
+  function unlock(e){if(e&&e.target&&e.target.closest&&e.target.closest(".c3-snd"))return;["pointerdown","touchstart","keydown"].forEach(function(n){removeEventListener(n,unlock,true)});if(done||!v||sOn)return;v.muted=false;v.volume=.9;sOn=true;setSnd(true);try{v.play()}catch(e){}}
+  ["pointerdown","touchstart","keydown"].forEach(function(n){addEventListener(n,unlock,true)});
 }
 v.addEventListener("ended",function(){end()});
 v.addEventListener("error",function(){fb()});
