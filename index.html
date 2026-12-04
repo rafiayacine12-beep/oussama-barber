@@ -177,7 +177,7 @@ window.__cinT=setTimeout(function(){d.classList.remove("cin-on");var o=document.
 .c3-go:active{transform:scale(.97)}
 @keyframes c3pl{0%{box-shadow:0 0 0 0 rgba(255,200,80,.4),0 10px 34px -8px rgba(212,175,55,.6)}100%{box-shadow:0 0 0 18px rgba(255,200,80,0),0 10px 34px -8px rgba(212,175,55,.6)}}
 .c3-skip,.c3-snd{position:absolute;top:max(14px,env(safe-area-inset-top));z-index:3;appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,217,120,.35);background:rgba(10,10,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#FFD978;font:600 12px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
-.c3-skip{right:14px}.c3-snd{left:14px}.c3-snd svg{width:18px;height:18px}
+.c3-skip,.c3-snd{width:42px;height:42px;padding:0;justify-content:center}.c3-skip{right:14px}.c3-snd{left:14px}.c3-snd svg,.c3-skip svg{width:19px;height:19px}
 .c3-snd[hidden]{display:none}
 @media (max-width:380px){.c3-snd span{display:none}.c3-snd{padding:0 11px}.c3-go{padding:14px 24px;letter-spacing:.12em}}
 @media (prefers-reduced-motion:reduce){.c3-name,.c3-tag,.c3-go{transition:none;animation:none!important}}
@@ -1142,7 +1142,7 @@ var ICO0='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 1
 var MOB=(innerWidth||1024)<=820;
 root=D.createElement("div");root.id="cin3";root.className="c3";root.setAttribute("role","presentation");
 root.innerHTML='<canvas></canvas><div class="c3-ln"></div><div class="c3-vg"></div><div class="c3-gr"></div><div class="c3-bar t"></div><div class="c3-bar b"></div><div class="c3-fx"><p class="c3-name" lang="">'+esc(name)+'</p><p class="c3-tag">'+TX[0]+'</p><button type="button" class="c3-go">'+TX[1]+'</button></div>'+
- '<button type="button" class="c3-skip">'+TX[2]+'</button><button type="button" class="c3-snd" aria-pressed="false">'+ICO0+'<span>'+SN[0]+'</span></button>';
+ '<button type="button" class="c3-skip" aria-label="'+TX[2]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9-6.5z" fill="currentColor"/><path d="M17.5 5.5v13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="c3-snd" aria-pressed="false" aria-label="'+SN[0]+'">'+ICO0+'</button>';
 D.body.insertBefore(root,D.body.firstChild);d.classList.add("cin-run");
 /* ---- son (synthèse WebAudio, muet par défaut, aucun fichier) ---- */
 var AC=window.AudioContext||window.webkitAudioContext,ac=null,mg=null,nb=null,sOn=false,tS=0,EV=[];
@@ -1158,7 +1158,7 @@ ev(1.9,function(t){osc("sine",58,72,t,2.6,.28,1.2);osc("triangle",220,330,t,2.4,
 ev(4.5,function(t){[523,784,1046,1568].forEach(function(f,i){osc("sine",f,0,t+i*.04,2.0,.09/(1+i*.5),.01)});nz(t,.6,6000,3000,1,.05,.01,"highpass")});   /* nom */
 function play(){if(!sOn||!ac)return;var el=(performance.now()-tS)/1000,now=ac.currentTime;EV.forEach(function(e){if(e[0]>=el)e[1](now+e[0]-el)})}
 var bs=root.querySelector(".c3-snd");
-function setSnd(on){bs.setAttribute("aria-pressed",on);bs.querySelector("span").textContent=SN[on?1:0];bs.firstChild.outerHTML=on?ICO1:ICO0}
+function setSnd(on){bs.setAttribute("aria-pressed",on);bs.setAttribute("aria-label",SN[on?1:0]);bs.firstChild.outerHTML=on?ICO1:ICO0}
 function snd(on){
   if(!AC)return;
   if(on){try{if(!ac){ac=new AC();mg=ac.createGain();mg.gain.value=.7;var cp=ac.createDynamicsCompressor();mg.connect(cp);cp.connect(ac.destination)}
@@ -1222,12 +1222,12 @@ var wide=(innerWidth||1)/(innerHeight||1)>1.1;
 root=D.createElement("div");root.id="cinv";root.className="c3 cv"+(wide?" w":"");root.setAttribute("role","presentation");
 var vat='muted playsinline preload="auto" disablepictureinpicture';
 root.innerHTML=(wide?'<video class="cv-b" '+vat+' src="/intro.mp4" tabindex="-1"></video>':'')+'<video class="cv-v" '+vat+' src="/intro.mp4" poster="/intro-poster.jpg" tabindex="-1"></video><div class="c3-ln"></div><div class="c3-vg"></div><div class="c3-gr"></div><div class="c3-fx"><p class="c3-name">'+esc(name)+'</p><p class="c3-tag">'+TX[0]+'</p><button type="button" class="c3-go">'+TX[1]+'</button></div>'+
- '<button type="button" class="c3-skip">'+TX[2]+'</button><button type="button" class="c3-snd" aria-pressed="false">'+ICO0+'<span>'+SN[0]+'</span></button>';
+ '<button type="button" class="c3-skip" aria-label="'+TX[2]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9-6.5z" fill="currentColor"/><path d="M17.5 5.5v13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="c3-snd" aria-pressed="false" aria-label="'+SN[0]+'">'+ICO0+'</button>';
 D.body.insertBefore(root,D.body.firstChild);d.classList.add("cin-run");
 v=root.querySelector(".cv-v");vb=root.querySelector(".cv-b");
 v.muted=true;if(vb)vb.muted=true;
 var bs=root.querySelector(".c3-snd"),sOn=false;
-function setSnd(on){bs.setAttribute("aria-pressed",on);bs.querySelector("span").textContent=SN[on?1:0];bs.firstChild.outerHTML=on?ICO1:ICO0}
+function setSnd(on){bs.setAttribute("aria-pressed",on);bs.setAttribute("aria-label",SN[on?1:0]);bs.firstChild.outerHTML=on?ICO1:ICO0}
 bs.addEventListener("click",function(e){e.stopPropagation();if(!v)return;sOn=!sOn;v.muted=!sOn;if(sOn){v.volume=.9;try{v.play()}catch(x){}}setSnd(sOn)});
 function end(go){
   if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(tmW);removeEventListener("keydown",key);removeEventListener("pointerdown",tap);
