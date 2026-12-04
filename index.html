@@ -1274,7 +1274,7 @@ function go(){
 v.addEventListener("ended",function(){end()});
 v.addEventListener("error",function(){fb()});
 function enter(){if(started||done)return;root.classList.remove("g");clearTimeout(window.__cinT);tmW=setTimeout(function(){end()},14000);go();setTimeout(function(){if(root&&!root.classList.contains("rdy"))fb()},5000)}
-var gate=root.querySelector(".cv-gate");gate.addEventListener("click",enter);gate.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")enter()});
+var gate=root.querySelector(".cv-gate");gate.addEventListener("click",enter);gate.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")enter()});gate.remove();enter();   /* pas d'ecran d'entree: lecture directe (son actif si le navigateur l'autorise, sinon muet + 1er toucher) */
 })();
 </script>
 <script>
