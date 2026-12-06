@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Inscription de votre salon</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1d1b16;--mute:#6f6a5d;--line:#e3ddcf;--gold:#b8892b;--gold-d:#8f6718;--ok:#1f7a4d;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14120e;--card:#1e1b15;--ink:#f3eee2;--mute:#a39c8a;--line:#383327;--gold:#d4a54a;--gold-d:#e8bf6a;--ok:#4cc38a;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+header{padding:18px 0 8px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}
+.lead{color:var(--mute);margin:0}
+.ar{direction:rtl;text-align:right;color:var(--mute);font-size:14px;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.card h2{font-size:17px;margin:0 0 2px;display:flex;gap:10px;align-items:center}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:14px;font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label .req{color:var(--err)}
+input[type=text],input[type=tel],input[type=number],input[type=time]{width:100%;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+input.bad{border-color:var(--err)}
+.row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+.svc{grid-template-columns:1fr 84px 84px 36px}
+.mem{grid-template-columns:1fr 36px}
+.colh{display:grid;grid-template-columns:1fr 84px 84px 36px;gap:8px;font-size:12px;color:var(--mute);margin-bottom:4px}
+.x{width:36px;height:44px;border:0;background:none;color:var(--err);font-size:22px;cursor:pointer}
+.add{background:none;border:1px dashed var(--gold);color:var(--gold-d);padding:10px 14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+.day{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.day:last-of-type{border-bottom:0}
+.day .t{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.day .chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:0}
+.day .chk input{width:20px;height:20px;accent-color:var(--gold)}
+.day.off .t{opacity:.35;pointer-events:none}
+.link{background:none;border:0;color:var(--gold-d);font-weight:600;padding:8px 0;cursor:pointer;font-size:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-weight:500;cursor:pointer}
+.opt input{margin-top:4px;accent-color:var(--gold)}
+.pick{display:block;width:100%;text-align:center;padding:12px;border:1px dashed var(--gold);border-radius:10px;color:var(--gold-d);font-weight:600;cursor:pointer;margin:6px 0}
+.pick input{display:none}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;margin-top:16px;background:var(--gold);color:#fff}
+.btn[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--err);font-size:14px;margin-top:10px;display:none}
+.err.show{display:block}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#thanks{display:none;text-align:center;padding:40px 8px}
+#thanks.show{display:block}
+#thanks .big{font-size:56px}
+.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="formView">
+<header>
+  <h1>Créons le site de réservation de votre salon</h1>
+  <p class="lead">Remplissez ce formulaire (3 minutes). Nous nous occupons du reste.</p>
+  <p class="ar">عمّر هاد الفورم (3 دقايق) وحنا نكملو الباقي.</p>
+</header>
+
+<form id="f" novalidate>
+<input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<section class="card">
+  <h2><span class="num">1</span> Le salon</h2>
+  <label for="salon">Nom du salon <span class="req">*</span></label>
+  <input type="text" id="salon" autocomplete="organization" placeholder="Ex : Barber Elite">
+  <label for="owner">Nom du propriétaire <span class="req">*</span></label>
+  <input type="text" id="owner" autocomplete="name" placeholder="Prénom et nom">
+  <label for="tel">Téléphone / WhatsApp <span class="req">*</span></label>
+  <input type="tel" id="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78">
+  <label for="ville">Ville <span class="req">*</span></label>
+  <input type="text" id="ville" autocomplete="address-level2" placeholder="Ex : Salé">
+  <label for="addr">Adresse du salon <span class="req">*</span></label>
+  <input type="text" id="addr" autocomplete="street-address" placeholder="Rue, quartier">
+</section>
+
+<section class="card">
+  <h2><span class="num">2</span> Services, tarifs et durée</h2>
+  <p class="hint">Chaque ligne = un service. Durée en minutes.</p>
+  <p class="ar" style="margin:-6px 0 12px">كتب كل خدمة، الثمن بالدرهم، والمدة بالدقيقة.</p>
+  <div class="colh"><span>Service</span><span>Prix (DH)</span><span>Durée (min)</span><span></span></div>
+  <div id="svcList"></div>
+  <button type="button" class="add" id="addSvc">+ Ajouter un service</button>
+</section>
+
+<section class="card">
+  <h2><span class="num">3</span> L'équipe</h2>
+  <p class="hint">Les coiffeurs que les clients pourront choisir.</p>
+  <p class="ar" style="margin:-6px 0 12px">سميات الحلاقين لي خدامين عندك.</p>
+  <div id="memList"></div>
+  <button type="button" class="add" id="addMem">+ Ajouter un coiffeur</button>
+</section>
+
+<section class="card">
+  <h2><span class="num">4</span> Horaires de travail</h2>
+  <p class="hint">Décochez les jours de fermeture.</p>
+  <div id="days"></div>
+  <button type="button" class="link" id="copyDays">Appliquer les horaires du lundi à tous les jours ouverts</button>
+</section>
+
+<section class="card">
+  <h2><span class="num">5</span> Photos et logo</h2>
+  <p class="hint">Facultatif, mais ça rend votre site beaucoup plus beau.</p>
+  <label>Logo</label>
+  <label class="pick">Choisir mon logo<input type="file" id="logoIn" accept="image/*"></label>
+  <div class="thumbs" id="logoTh"></div>
+  <label class="opt" style="margin-top:8px"><input type="checkbox" id="noLogo"> <span>Je n'ai pas de logo, vous pouvez m'en créer un</span></label>
+  <label style="margin-top:16px">Photos du salon (jusqu'à 6)</label>
+  <label class="pick">Ajouter des photos<input type="file" id="phIn" accept="image/*" multiple></label>
+  <div class="thumbs" id="phTh"></div>
+</section>
+
+<div class="err" id="err" role="alert"></div>
+<button type="submit" class="btn" id="go">Envoyer mon formulaire</button>
+</form>
+</div>
+
+<div id="thanks">
+  <div class="big">✅</div>
+  <h1 class="ok">Merci, c'est reçu !</h1>
+  <p class="lead">Nous vous contactons très vite sur WhatsApp pour finaliser votre site.</p>
+  <p class="ar" style="text-align:center">شكرا! توصلنا بالمعلومات، وغادي نتواصلو معاك قريب فالواتساب.</p>
+</div>
+</div>
+
+<script>
+var DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+var $ = function(id){return document.getElementById(id)};
+var logoData = "", photoData = [];
+
+function mk(tag, attrs){ var e = document.createElement(tag); for (var k in (attrs||{})) e.setAttribute(k, attrs[k]); return e; }
+function removeBtn(row){ var b = mk("button",{type:"button","class":"x","aria-label":"Supprimer"}); b.textContent = "×"; b.onclick = function(){ row.remove(); }; return b; }
+function addSvc(){
+  var row = mk("div",{"class":"row svc"});
+  row.append(mk("input",{type:"text","class":"s-n",placeholder:"Ex : Coupe homme","aria-label":"Service"}),
+    mk("input",{type:"number","class":"s-p",inputmode:"numeric",min:"0",placeholder:"50","aria-label":"Prix en DH"}),
+    mk("input",{type:"number","class":"s-d",inputmode:"numeric",min:"0",placeholder:"30","aria-label":"Durée en minutes"}),
+    removeBtn(row));
+  $("svcList").appendChild(row);
+}
+function addMem(){
+  var row = mk("div",{"class":"row mem"});
+  row.append(mk("input",{type:"text","class":"m-n",placeholder:"Prénom du coiffeur","aria-label":"Coiffeur"}), removeBtn(row));
+  $("memList").appendChild(row);
+}
+DAYS.forEach(function(name,i){
+  var wrap = mk("div",{"class":"day"});
+  var lab = mk("label",{"class":"chk"});
+  var cb = mk("input",{type:"checkbox","class":"d-on"}); cb.checked = i < 6;
+  var sp = mk("span"); sp.textContent = name; lab.append(cb,sp);
+  var t = mk("div",{"class":"t"});
+  var a = mk("input",{type:"time","class":"d-a","aria-label":name+" ouverture"}); a.value = "09:00";
+  var b = mk("input",{type:"time","class":"d-b","aria-label":name+" fermeture"}); b.value = "20:00";
+  t.append(a,b); wrap.append(lab,t);
+  function sync(){ wrap.classList.toggle("off", !cb.checked); } cb.onchange = sync; sync();
+  $("days").appendChild(wrap);
+});
+addSvc(); addSvc(); addSvc(); addMem(); addMem();
+$("addSvc").onclick = addSvc; $("addMem").onclick = addMem;
+$("copyDays").onclick = function(){
+  var rows = document.querySelectorAll(".day"), a = rows[0].querySelector(".d-a").value, b = rows[0].querySelector(".d-b").value;
+  rows.forEach(function(r){ r.querySelector(".d-a").value = a; r.querySelector(".d-b").value = b; });
+};
+
+/* ---- images : redimensionnées dans le navigateur avant l'envoi ---- */
+function shrink(file, max, type){
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var r = Math.min(1, max / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * r)), h = Math.max(1, Math.round(img.height * r));
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var x = c.getContext("2d");
+      if (type === "image/jpeg"){ x.fillStyle = "#fff"; x.fillRect(0,0,w,h); }
+      x.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      var q = 0.78, out = c.toDataURL(type, q);
+      while (out.length > 850 * 1024 * 1.33 && type === "image/jpeg" && q > 0.4){ q -= 0.1; out = c.toDataURL(type, q); }
+      if (out.length > 850 * 1024 * 1.33 && type === "image/png") out = c.toDataURL("image/jpeg", 0.8);
+      res(out);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("img")); };
+    img.src = url;
+  });
+}
+function thumb(src, onDel){
+  var d = mk("div",{"class":"th"}), i = mk("img",{alt:""}); i.src = src;
+  var b = mk("button",{type:"button","aria-label":"Retirer"}); b.textContent = "×"; b.onclick = onDel;
+  d.append(i,b); return d;
+}
+function drawLogo(){
+  var t = $("logoTh"); t.textContent = "";
+  if (logoData) t.appendChild(thumb(logoData, function(){ logoData = ""; drawLogo(); }));
+}
+function drawPhotos(){
+  var t = $("phTh"); t.textContent = "";
+  photoData.forEach(function(p,i){ t.appendChild(thumb(p, function(){ photoData.splice(i,1); drawPhotos(); })); });
+}
+$("logoIn").onchange = function(e){
+  var f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  shrink(f, 600, "image/png").then(function(d){ logoData = d; $("noLogo").checked = false; drawLogo(); }, function(){ showErr("Image illisible. Essayez une autre photo."); });
+};
+$("phIn").onchange = function(e){
+  var fs = Array.prototype.slice.call(e.target.files); e.target.value = "";
+  var room = 6 - photoData.length; fs = fs.slice(0, Math.max(0, room));
+  fs.reduce(function(p,f){ return p.then(function(){ return shrink(f, 1280, "image/jpeg").then(function(d){ photoData.push(d); }, function(){}); }); }, Promise.resolve()).then(drawPhotos);
+};
+$("noLogo").onchange = function(){ if (this.checked){ logoData = ""; drawLogo(); } };
+
+function val(id){ return $(id).value.trim(); }
+function showErr(m){ var e = $("err"); e.textContent = m; e.classList.add("show"); }
+
+$("f").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var bad = [];
+  ["salon","owner","tel","ville","addr"].forEach(function(id){ var empty = !val(id); $(id).classList.toggle("bad", empty); if (empty) bad.push(id); });
+  if (bad.length){ showErr("Merci de remplir les champs marqués d'une étoile."); $(bad[0]).focus(); return; }
+  var services = [];
+  document.querySelectorAll("#svcList .svc").forEach(function(r){
+    var n = r.querySelector(".s-n").value.trim(); if (!n) return;
+    services.push({n:n, p:r.querySelector(".s-p").value, d:r.querySelector(".s-d").value});
+  });
+  if (!services.length){ showErr("Ajoutez au moins un service avec son prix."); return; }
+  var team = []; document.querySelectorAll("#memList .m-n").forEach(function(i){ var v = i.value.trim(); if (v) team.push(v); });
+  var hours = []; document.querySelectorAll(".day").forEach(function(r){ hours.push({on:r.querySelector(".d-on").checked, a:r.querySelector(".d-a").value, b:r.querySelector(".d-b").value}); });
+  var body = JSON.stringify({op:"intake", website:val("website"), salon:val("salon"), owner:val("owner"), tel:val("tel"), ville:val("ville"), addr:val("addr"),
+    services:services, team:team, hours:hours, logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData});
+  if (body.length > 4000000){ showErr("Les photos sont trop lourdes. Retirez-en quelques-unes."); return; }
+  $("err").classList.remove("show");
+  var btn = $("go"); btn.disabled = true; btn.textContent = "Envoi en cours…";
+  fetch("/api/hub", {method:"POST", headers:{"Content-Type":"application/json"}, body:body})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (j && j.ok){ $("formView").style.display = "none"; $("thanks").classList.add("show"); window.scrollTo(0,0); return; }
+      var m = "Une erreur est survenue. Réessayez dans un instant.";
+      if (j && j.error === "busy") m = "Trop de demandes en ce moment. Réessayez dans une heure.";
+      else if (j && j.error === "invalid") m = "Certaines informations sont incomplètes ou invalides (" + (j.detail || "") + ").";
+      showErr(m); btn.disabled = false; btn.textContent = "Envoyer mon formulaire";
+    })
+    .catch(function(){ showErr("Pas de connexion. Vérifiez internet et réessayez."); btn.disabled = false; btn.textContent = "Envoyer mon formulaire"; });
+});
+</script>
+</body>
+</html>

@@ -637,7 +637,7 @@ function openAlerts(){
   openModal(`<h2 style="margin-top:0">Notifications & Alertes</h2>${a.length ? alertRows(a) : `<div class="al"><div class="d g">${I("check")}</div><div><b>Kolchi mzyan</b><span>Ma kayn ta mochkil daba.</span></div></div>`}<button class="btn" id="d_close" style="width:100%;margin-top:14px">Sd</button>`);
   $("#d_close").onclick = closeModal;
 }
-function rowHTML(c, sel){ return `<div class="rw ${sel ? "sel" : ""}" data-open="${esc(c.id)}">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}</span></div>${badge(c)}<div class="dt">${fmtD(c.cree_le)}</div></div>`; }
+function rowHTML(c, sel){ return `<div class="rw ${sel ? "sel" : ""}" data-open="${esc(c.id)}">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}${c.intake && c.statut === "nouveau" ? " · 📝 formulaire" : ""}</span></div>${badge(c)}<div class="dt">${fmtD(c.cree_le)}</div></div>`; }
 function kpiCard(ic, n, l, sub){ return `<div class="kpi"><div class="ico">${I(ic)}</div><b>${n}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ""}</div>`; }
 
 /* ---------- Accueil ---------- */
@@ -687,11 +687,27 @@ $("#v-home").onclick = e => {
 function warnOf(c){
   const i = c.info || {}, st = i.stats, d = daysLeft(c);
   if (i.error) return "Salon ma jawbch — chouf URL w MASTER_KEY.";
+  if (c.statut === "nouveau" && c.intake) return "Formulaire m3emmer ✓ — kml l'installation (Kit) w sayb l-site.";
   if (c.statut === "nouveau") return "Mazal ma tconnectach. Kml l'installation (Kit).";
   if (c.statut === "essai" && st && st.total === 0) return "Mazal ma jat ta réservation.";
   if (c.statut === "essai" && d !== null && d <= 1 && st) return "L-essai kaysali — wa9t l-closing.";
   if (st && st.pending > 0) return st.pending + " réservation(s) f l-intidar.";
   return "";
+}
+function intakeHTML(c){
+  const k = c.intake; if (!k) return "";
+  const DK = [["lundi","Lun"],["mardi","Mar"],["mercredi","Mer"],["jeudi","Jeu"],["vendredi","Ven"],["samedi","Sam"],["dimanche","Dim"]];
+  const sv = (k.services || []).map(x => `<div class="muted">• ${esc(x.n)} — ${esc(x.p)} DH${x.d ? " · " + esc(x.d) + " min" : ""}</div>`).join("");
+  const hr = DK.map(([d, l]) => { const h = (k.horaires || {})[d]; return `<span style="display:inline-block;margin:0 10px 2px 0">${l} <b>${h ? esc(h[0]) + "–" + esc(h[1]) : "msdod"}</b></span>`; }).join("");
+  const imgs = (k.logo_url ? [k.logo_url] : []).concat(k.photos || []).filter(u => /^https:\/\//.test(u)).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></a>`).join("");
+  return `<div class="card" style="margin-top:14px"><h3 class="t" style="margin:0 0 8px">📝 Formulaire dyal client</h3>
+    <div class="muted"><b>Mol salon:</b> ${esc(k.owner || "—")}</div><div class="muted"><b>3enwan:</b> ${esc(k.adresse || "—")}</div>
+    <div class="muted" style="margin-top:6px"><b>Services:</b></div>${sv || '<div class="muted">—</div>'}
+    <div class="muted" style="margin-top:6px"><b>Équipe:</b> ${esc((k.equipe || []).join(", ") || "—")}</div>
+    <div class="muted" style="margin-top:6px"><b>Horaires:</b><br>${hr}</div>
+    <div class="muted" style="margin-top:6px"><b>Logo:</b> ${k.logo_url ? "reçu ✓" : (k.logo_choice === "non" ? "bla logo — khassk tsayb lih wa7ed" : "ma tsiftch")}</div>
+    ${imgs ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${imgs}</div>` : ""}
+    <div class="muted" style="margin-top:6px">Reçu: ${esc((k.at || "").replace("T", " "))}</div></div>`;
 }
 function detailHTML(c){
   const i = c.info || {}, st = i.stats, paid = paidOf(c.id), due = c.statut === "paye" ? 0 : Math.max(0, (c.prix_dh || 0) - paid);
@@ -703,6 +719,7 @@ function detailHTML(c){
     <div class="tiles"><div class="tile"><span>Inscription</span><b>${esc(fmtD(c.cree_le))}</b></div><div class="tile"><span>Réservations</span><b>${st ? st.total : "—"}</b></div><div class="tile"><span>7 jours</span><b>${st ? st.last7 : "—"}</b></div><div class="tile"><span>À encaisser</span><b>${num(due)} DH</b></div></div>
     <div class="muted">Akher réservation: ${esc(st && st.lastBooking ? st.lastBooking : "—")}${c.info_at ? " · check " + esc(c.info_at.slice(5)) : ""}</div>
     ${w ? `<div class="warn">${esc(w)}</div>` : ""}
+    ${intakeHTML(c)}
     <h2 style="margin:16px 2px 10px">Actions rapides</h2>
     <div class="qgrid">
       ${c.statut === "nouveau" ? `<button class="btn pri own" data-a="kit">${I("box")} Kit installation</button>` : `<button class="btn lt" data-a="check">${I("refresh")} Actualiser</button>`}
@@ -1318,14 +1335,21 @@ async function renderSettings(){
 
 /* ---------- + Salon jdid ---------- */
 const rnd6 = () => String(Math.floor(100000 + Math.random() * 900000));
+function regLink(){ return location.origin + "/inscription"; }
 function renderNew(){
-  $("#v-new").innerHTML = `<button class="btn" data-demo style="width:100%;margin-top:14px">${I("send")} Awl contact? Ib3at l-démo l prospect</button><h2 style="margin-top:14px">Salon jdid</h2>
+  $("#v-new").innerHTML = `<div class="card" style="margin-top:14px"><h2 style="margin:0 0 6px">${I("send")} Lien dyal l-formulaire</h2>
+      <p class="muted" style="margin-top:0">Ib3at had l-lien l-kol client jdid. Y3emmer l-formulaire (info, services, horaires, logo, tsawer) w kaybane 3ndek f "Clients" b 📝 + notification.</p>
+      <input id="reg_l" readonly value="${esc(regLink())}" onclick="this.select()">
+      <div class="row" style="margin-top:10px"><div><button class="btn pri" id="reg_c" style="width:100%">${I("copy")} Kopi l-lien</button></div><div><button class="btn wa" id="reg_w" style="width:100%">${I("msg")} Ib3at b WhatsApp</button></div></div></div>
+    ` + `<button class="btn" data-demo style="width:100%;margin-top:14px">${I("send")} Awl contact? Ib3at l-démo l prospect</button><h2 style="margin-top:14px">Salon jdid</h2>
     <div class="card"><p class="muted" style="margin-top:0">Sjjel l-salon, mn ba3d Hub kay3tik l'code jahez w l-khotowat bach tdir l'installation.</p>
       ${field("n_nom","Smiya dyal salon","")}${field("n_ville","Lmdina","")}${field("n_tel","WhatsApp dyal mol salon","",'inputmode="tel" placeholder="06…"')}${field("n_site","Lien dyal site (ila 3ndek, optionnel)","",'inputmode="url" placeholder="https://…vercel.app"')}
       <div class="row"><div>${field("n_prix","Prix (DH)","500",'inputmode="numeric"')}</div><div>${field("n_abo","Abonnement/chhar (DH)","0",'inputmode="numeric"')}</div></div>
       <div class="row"><div>${field("n_pin","Code admin dyal salon",rnd6())}</div><div>${field("n_days","Jours dyal essai","3",'inputmode="numeric"')}</div></div>
       <label>WhatsApp dyalek (kayban l-client mli ytsala l-essai)</label><input id="n_me" inputmode="tel" value="${esc(ls.get("myContact"))}" placeholder="06…">
       <button class="btn pri" id="n_go" style="width:100%;margin-top:14px">Sjjel w wjjed l-kit</button></div>`;
+  $("#reg_c").onclick = () => copy(regLink());
+  $("#reg_w").onclick = () => { const m = "Salam 👋 3mmer had l-formulaire (3 dqayq) bach nsayb lik site dyal réservation l salon dyalk:\n" + regLink(); window.open("https://wa.me/?text=" + encodeURIComponent(m), "_blank"); };
   $("#n_go").onclick = async () => {
     const nom = $("#n_nom").value.trim(); if (!nom){ toast("Kteb smiyt salon"); return; }
     const b = $("#n_go"); setBusy(b, true);

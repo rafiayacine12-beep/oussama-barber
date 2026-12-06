@@ -46,7 +46,7 @@ function okPin(st, pin) { if (!st.pin) return false; const a = Buffer.from(hashP
 
 function pub(c) {
   return { id: c.id, nom: c.nom, ville: c.ville || '', telephone: c.telephone || '', api_url: c.api_url || '', site_url: c.site_url || '', admin_pin: c.admin_pin || '', master_key: c.master_key,
-    prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
+    prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', source: c.source || '', intake: c.intake || null, info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
 }
 function listOut(st) {
   const an = {}; (st.archive || []).forEach(a => { an[a.client.id] = a.client.nom; });
@@ -130,10 +130,21 @@ function slugOf(c) {
   const base = String(c.nom || 'salon').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/g, '') || 'salon';
   return base + '-' + c.id.toLowerCase().slice(0, 4);
 }
+// Données du formulaire d'inscription (services, équipe, horaires, logo, photos) -> config du site
+function intakeCfg(c) {
+  const k = c.intake, o = {}; if (!k) return o;
+  if (k.adresse) o.adresse = safe(k.adresse);
+  if (k.services && k.services.length) o.services = k.services.map(x => { const n = safe(x.n); return { prix: Number(x.p) || 0, duree: Number(x.d) || 30, nom: { fr: n, da: n, ar: n }, desc: { fr: '', da: '', ar: '' } }; });
+  if (k.equipe && k.equipe.length) o.coiffeurs = k.equipe.map(safe).filter(Boolean);
+  if (k.horaires) o.horaires = k.horaires;
+  if (k.logo_url) o.logo = k.logo_url;
+  if (k.photos && k.photos.length) o.galerie = k.photos;
+  return o;
+}
 function configJs(c, wa) {
   const nom = safe(c.nom), ville = safe(c.ville);
-  return 'window.SITE_CONFIG = ' + JSON.stringify({ salon: nom, ville, adresse: ville, mapsUrl: 'https://maps.google.com/?q=' + encodeURIComponent((nom + ' ' + ville).trim()),
-    whatsapp: wa, telAffiche: c.telephone || '', apiUrl: c.api_url || '', coiffeurs: ['Coiffeur'], promos: [], galerie: [] }, null, 2) + ';\n';
+  return 'window.SITE_CONFIG = ' + JSON.stringify(Object.assign({ salon: nom, ville, adresse: ville, mapsUrl: 'https://maps.google.com/?q=' + encodeURIComponent((nom + ' ' + ville).trim()),
+    whatsapp: wa, telAffiche: c.telephone || '', apiUrl: c.api_url || '', coiffeurs: ['Coiffeur'], promos: [], galerie: [] }, intakeCfg(c)), null, 2) + ';\n';
 }
 function brand(t, c, wa, host, slug) {
   const nom = safe(c.nom), ville = safe(c.ville);
@@ -229,10 +240,64 @@ async function runCron() {
   return { ok: true, checked: cs.length, sent };
 }
 
+/* ---------- formulaire public d'inscription : un seul lien (/inscription), chaque envoi = un client "nouveau" ---------- */
+const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const DKEY = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const isHM = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v));
+function imgKind(buf) {
+  if (buf.length > 12 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return ['jpg', 'image/jpeg'];
+  if (buf.length > 12 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return ['png', 'image/png'];
+  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return ['webp', 'image/webp'];
+  return null;
+}
+async function intakeImg(data, path) {
+  const s = String(data || ''), i = s.indexOf(';base64,');
+  if (!s.startsWith('data:image/') || i < 0 || i > 30) return '';
+  const buf = Buffer.from(s.slice(i + 8), 'base64');
+  if (!buf.length || buf.length > 900 * 1024) return '';
+  const k = imgKind(buf); if (!k) return '';
+  const r = await put(path + '.' + k[0], buf, { access: 'public', addRandomSuffix: true, contentType: k[1] });
+  return r.url;
+}
+async function intake(st, b) {
+  if (b.website) return { ok: true }; // honeypot : un robot croit que c'est passé
+  const h = Date.now() - 3600000, ip = String(b._ip || '');
+  st.intake_log = (st.intake_log || []).filter(x => x.t > h);
+  if (st.intake_log.length >= 60 || (ip && st.intake_log.filter(x => x.ip === ip).length >= 15)) return E('busy');
+  if ((st.clients || []).filter(c => c.source === 'form' && c.statut === 'nouveau').length >= 300) return E('busy');
+
+  const nom = clip(b.salon, 60), owner = clip(b.owner, 60), tel = clip(b.tel, 25), ville = clip(b.ville, 40), adresse = clip(b.addr, 120);
+  if (!nom) return E('invalid', 'salon'); if (!owner) return E('invalid', 'owner');
+  const pd = waDigits(tel); if (pd.length < 9) return E('invalid', 'tel');
+  if (!ville) return E('invalid', 'ville'); if (!adresse) return E('invalid', 'addr');
+  const services = (Array.isArray(b.services) ? b.services : []).slice(0, 30).map(x => ({ n: clip(x && x.n, 50), p: Math.min(10000, Math.max(0, Number(x && x.p) || 0)), d: Math.min(480, Math.max(0, Math.round(Number(x && x.d) || 0))) })).filter(x => x.n);
+  if (!services.length) return E('invalid', 'services');
+  const equipe = (Array.isArray(b.team) ? b.team : []).slice(0, 15).map(x => clip(x, 40)).filter(Boolean);
+  const hin = Array.isArray(b.hours) ? b.hours : [], horaires = {};
+  DKEY.forEach((k, i) => { const x = hin[i] || {}; horaires[k] = x.on && isHM(x.a) && isHM(x.b) ? [x.a, x.b] : null; });
+  const logo_choice = b.logo === 'non' ? 'non' : 'oui';
+
+  let c = (st.clients || []).find(x => x.source === 'form' && x.statut === 'nouveau' && waDigits(x.telephone) === pd), isNew = false;
+  if (!c) { c = { id: id8(), master_key: newKey(), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
+  const prev = c.intake || {};
+  let logo_url = prev.logo_url || '', photos = prev.photos || [];
+  if (b.logoImg) { const u = await intakeImg(b.logoImg, 'intake/' + c.id + '/logo'); if (u) logo_url = u; }
+  const ph = Array.isArray(b.photos) ? b.photos.slice(0, 6) : [];
+  if (ph.length) { const us = []; for (let i = 0; i < ph.length; i++) { const u = await intakeImg(ph[i], 'intake/' + c.id + '/photo-' + (i + 1)); if (u) us.push(u); } if (us.length) photos = us; }
+  Object.assign(c, { nom, ville, telephone: tel });
+  c.intake = { owner, adresse, services, equipe, horaires, logo_choice, logo_url, photos, at: now(), n: (prev.n || 0) + 1 };
+  if (isNew) st.clients.push(c);
+  st.intake_log.push({ t: Date.now(), ip });
+  await save(st);
+  try { await notify(st, '🆕 Formulaire jdid', nom + ' · ' + ville, 'new-' + c.id); } catch (e) {}
+  return { ok: true };
+}
+
 /* ---------- ops ---------- */
 async function handle(b) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return E('nostore');
   const st = await load();
+  if (b.op === 'intake') return intake(st, b); // public : formulaire d'inscription (pas de code)
   if (b.op === 'status') return { ok: true, setup: !st.pin };
   if (b.op === 'setup') {
     if (st.pin) return E('exists');
@@ -423,6 +488,7 @@ module.exports = async (req, res) => {
   if (req.method === 'GET' && req.query && req.query.cron && /vercel-cron/i.test(req.headers['user-agent'] || '')) { let o; try { o = await runCron(); } catch (e) { o = E('server', String(e.message || e).slice(0, 200)); } return res.end(JSON.stringify(o)); }
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"ok":false,"error":"method"}'); }
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
+  b._ip = crypto.createHash('sha256').update(String((req.headers['x-forwarded-for'] || '').split(',')[0].trim())).digest('hex').slice(0, 16);
   let out; try { out = await handle(b); } catch (e) { out = E('server', String((e && e.message) || e).slice(0, 200)); }
   res.end(JSON.stringify(out));
 };
