@@ -278,7 +278,7 @@ async function intake(st, b) {
   const logo_choice = b.logo === 'non' ? 'non' : 'oui';
 
   let c = (st.clients || []).find(x => x.source === 'form' && x.statut === 'nouveau' && waDigits(x.telephone) === pd), isNew = false;
-  if (!c) { c = { id: id8(), master_key: newKey(), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
+  if (!c) { c = { id: id8(), master_key: newKey(), admin_pin: String(crypto.randomInt(100000, 1000000)), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
   const prev = c.intake || {};
   let logo_url = prev.logo_url || '', photos = prev.photos || [];
   if (b.logoImg) { const u = await intakeImg(b.logoImg, 'intake/' + c.id + '/logo'); if (u) logo_url = u; }
