@@ -718,7 +718,7 @@ function stepperBar(c){ return `<div class="stp">${[0, 1, 2, 3].map(i => `<i cla
 function flowHTML(c){
   const n = nextOf(c), sg = stageOf(c);
   const bar = [["1", "Jdid"], ["2", "Site"], ["3", sg === "tsala" ? "Tsala" : "Essai"], ["4", "Payé"]].map(([k, l], i) => { const cl = stepCls(c, i); return `<div class="fs ${cl}"><b>${cl === "ok" ? "✓" : k}</b><span>${l}</span></div>`; }).join("");
-  return `<div class="flow">${bar}</div><div class="nxt"><div><small>Prochaine étape</small><b>${esc(n.why)}</b></div>${n.a ? `<button class="btn ${n.cls || "pri"}" data-a="${n.a}">${n.l}</button>` : ""}</div>`;
+  return `<div class="flow">${bar}</div><div class="nxt"><div><small>Prochaine étape</small><b>${esc(n.why)}</b></div>${n.a ? `<button class="btn ${n.cls || "pri"}" data-a="${n.a}">${n.l}</button>` : ""}</div>${c.admin_pin ? `<div class="muted" style="margin:0 0 8px">🔑 Code admin: <b>${esc(c.admin_pin)}</b> <button class="btn lt" data-a="cpin" style="padding:3px 10px;font-size:12px;margin-left:6px">Kopi</button></div>` : ""}`;
 }
 function warnOf(c){
   const i = c.info || {}, st = i.stats, d = daysLeft(c);
@@ -741,6 +741,10 @@ function intakeHTML(c){
     <div class="muted" style="margin-top:6px"><b>Services:</b></div>${sv || '<div class="muted">—</div>'}
     <div class="muted" style="margin-top:6px"><b>Équipe:</b> ${esc((k.equipe || []).join(", ") || "—")}</div>
     <div class="muted" style="margin-top:6px"><b>Horaires:</b><br>${hr}</div>
+    <div class="muted" style="margin-top:6px"><b>Réseaux:</b> ${[k.reseaux && k.reseaux.instagram ? "Instagram @" + esc(k.reseaux.instagram) : "", k.reseaux && k.reseaux.facebook ? "Facebook" : "", k.reseaux && k.reseaux.tiktok ? "TikTok @" + esc(k.reseaux.tiktok) : ""].filter(Boolean).join(" · ") || "—"}</div>
+    ${k.maps && /^https:\/\//.test(k.maps) ? `<div class="muted"><b>Maps:</b> <a href="${esc(k.maps)}" target="_blank" rel="noopener">ouvrir</a></div>` : ""}${k.avis && /^https:\/\//.test(k.avis) ? `<div class="muted"><b>Avis Google:</b> <a href="${esc(k.avis)}" target="_blank" rel="noopener">ouvrir</a></div>` : ""}
+    <div class="muted" style="margin-top:6px"><b>Site:</b> langue ${esc({ da: "Darija", fr: "Français", ar: "العربية" }[k.langue] || "Darija")} · créneau ${esc(k.creneau || 30)} min${k.couleur && /^#[0-9a-fA-F]{6}$/.test(k.couleur) ? ` · couleur <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${k.couleur};vertical-align:-1px"></span>` : ""}</div>
+    ${k.repos && Object.keys(k.repos).length ? `<div class="muted"><b>Repos:</b> ${esc(Object.keys(k.repos).map(n => n + " (" + k.repos[n][0] + ")").join(", "))}</div>` : ""}
     <div class="muted" style="margin-top:6px"><b>Logo:</b> ${k.logo_url ? "reçu ✓" : (k.logo_choice === "non" ? "bla logo — khassk tsayb lih wa7ed" : "ma tsiftch")}</div>
     ${imgs ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${imgs}</div>` : ""}
     <div class="muted" style="margin-top:6px">Reçu: ${esc((k.at || "").replace("T", " "))}</div></div>`;
@@ -824,6 +828,7 @@ async function onAct(e){
     refreshViews(); return;
   }
   try {
+    if (a === "cpin") return copy(c.admin_pin);
     if (a === "kit") return openKit(c);
     if (a === "edit") return openEdit(c);
     if (a === "wa") return openWaTpl(c);

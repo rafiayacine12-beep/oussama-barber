@@ -39,6 +39,7 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/C
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Africa/Casablanca' }).slice(0, 16);
 const id8 = () => crypto.randomBytes(4).toString('hex').toUpperCase();
 const newKey = () => crypto.randomBytes(16).toString('hex');
+const newPin = () => String(crypto.randomInt(100000, 1000000));
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s));
 const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString('hex');
 function setPin(st, pin) { const salt = crypto.randomBytes(16).toString('hex'); st.pin = { salt, hash: hashPin(pin, salt) }; }
@@ -138,6 +139,14 @@ function intakeCfg(c) {
   if (k.equipe && k.equipe.length) o.coiffeurs = k.equipe.map(safe).filter(Boolean);
   if (k.horaires) o.horaires = k.horaires;
   if (k.logo_url) o.logo = k.logo_url;
+  if (k.reseaux && k.reseaux.instagram) o.instagram = k.reseaux.instagram;
+  if (k.reseaux && k.reseaux.facebook) o.facebook = k.reseaux.facebook;
+  if (k.maps) o.mapsUrl = k.maps;
+  if (k.avis) o.avisGoogle = k.avis;
+  if (k.couleur) o.couleur = k.couleur;
+  if (k.langue) o.langueParDefaut = k.langue;
+  if (k.creneau) o.creneau = k.creneau;
+  if (k.repos && Object.keys(k.repos).length) o.reposCoiffeurs = k.repos;
   if (k.photos && k.photos.length) o.galerie = k.photos;
   return o;
 }
@@ -276,16 +285,26 @@ async function intake(st, b) {
   const hin = Array.isArray(b.hours) ? b.hours : [], horaires = {};
   DKEY.forEach((k, i) => { const x = hin[i] || {}; horaires[k] = x.on && isHM(x.a) && isHM(x.b) ? [x.a, x.b] : null; });
   const logo_choice = b.logo === 'non' ? 'non' : 'oui';
+  const rin = (b.repos && typeof b.repos === 'object') ? b.repos : {}, repos = {};
+  equipe.forEach(n => { const d = String(rin[n] || '').toLowerCase(); if (DKEY.includes(d)) repos[n] = [d]; });
+  const httpsUrl = v => { v = clip(v, 300); return /^https:\/\/[^\s]+$/.test(v) ? v : ''; };
+  const handle = (v, host) => { v = clip(v, 120).replace(/^@/, ''); const m = new RegExp(host + '/@?([A-Za-z0-9._-]+)', 'i').exec(v); if (m) v = m[1]; return /^[A-Za-z0-9._-]{1,60}$/.test(v) ? v : ''; };
+  const fbIn = clip(b.facebook, 200), facebook = /^https:\/\/[^\s]+$/.test(fbIn) ? fbIn : (handle(fbIn, 'facebook\\.com') ? 'https://facebook.com/' + handle(fbIn, 'facebook\\.com') : '');
+  const reseaux = { instagram: handle(b.instagram, 'instagram\\.com'), facebook, tiktok: handle(b.tiktok, 'tiktok\\.com') };
+  const maps = httpsUrl(b.maps), avis = httpsUrl(b.avis);
+  const couleur = /^#[0-9a-fA-F]{6}$/.test(String(b.couleur || '')) ? String(b.couleur) : '';
+  const langue = ['da', 'fr', 'ar'].includes(b.langue) ? b.langue : 'da';
+  const creneau = [15, 20, 30, 45, 60].includes(Number(b.creneau)) ? Number(b.creneau) : 30;
 
   let c = (st.clients || []).find(x => x.source === 'form' && x.statut === 'nouveau' && waDigits(x.telephone) === pd), isNew = false;
-  if (!c) { c = { id: id8(), master_key: newKey(), admin_pin: String(crypto.randomInt(100000, 1000000)), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
+  if (!c) { c = { id: id8(), master_key: newKey(), admin_pin: newPin(), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
   const prev = c.intake || {};
   let logo_url = prev.logo_url || '', photos = prev.photos || [];
   if (b.logoImg) { const u = await intakeImg(b.logoImg, 'intake/' + c.id + '/logo'); if (u) logo_url = u; }
   const ph = Array.isArray(b.photos) ? b.photos.slice(0, 6) : [];
   if (ph.length) { const us = []; for (let i = 0; i < ph.length; i++) { const u = await intakeImg(ph[i], 'intake/' + c.id + '/photo-' + (i + 1)); if (u) us.push(u); } if (us.length) photos = us; }
   Object.assign(c, { nom, ville, telephone: tel });
-  c.intake = { owner, adresse, services, equipe, horaires, logo_choice, logo_url, photos, at: now(), n: (prev.n || 0) + 1 };
+  c.intake = { owner, adresse, services, equipe, repos, horaires, reseaux, maps, avis, couleur, langue, creneau, logo_choice, logo_url, photos, at: now(), n: (prev.n || 0) + 1 };
   if (isNew) st.clients.push(c);
   st.intake_log.push({ t: Date.now(), ip });
   await save(st);
@@ -333,6 +352,7 @@ async function run(st, b, role) {
         if (!c.master_key) c.master_key = newKey();
         isNew = true; st.clients.push(c);
       } else Object.assign(c, o);
+      if (!c.admin_pin) c.admin_pin = newPin(); // jamais de client sans code admin
       await save(st); if (isNew) { try { await notify(st, '🆕 Salon jdid', c.nom + (c.ville ? ' · ' + c.ville : ''), 'new-' + c.id); } catch (e) {} }
       return { ok: true, client: pub(c) };
     }

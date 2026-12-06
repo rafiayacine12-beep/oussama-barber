@@ -26,7 +26,9 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 input.bad{border-color:var(--err)}
 .row{display:grid;gap:8px;align-items:center;margin-bottom:8px}
 .svc{grid-template-columns:1fr 84px 84px 36px}
-.mem{grid-template-columns:1fr 36px}
+.mem{grid-template-columns:1fr 118px 36px}
+select{width:100%;padding:12px 8px;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.sw{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}.sw button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;outline:1px solid var(--line)}.sw button.on{border-color:var(--ink)}.sw input[type=color]{width:44px;height:38px;border:0;padding:0;background:none;cursor:pointer}
 .colh{display:grid;grid-template-columns:1fr 84px 84px 36px;gap:8px;font-size:12px;color:var(--mute);margin-bottom:4px}
 .x{width:36px;height:44px;border:0;background:none;color:var(--err);font-size:22px;cursor:pointer}
 .add{background:none;border:1px dashed var(--gold);color:var(--gold-d);padding:10px 14px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;width:100%}
@@ -94,7 +96,7 @@ input.bad{border-color:var(--err)}
 
 <section class="card">
   <h2><span class="num">3</span> L'équipe</h2>
-  <p class="hint">Les coiffeurs que les clients pourront choisir.</p>
+  <p class="hint">Les coiffeurs que les clients pourront choisir, et leur jour de repos.</p>
   <p class="ar" style="margin:-6px 0 12px">سميات الحلاقين لي خدامين عندك.</p>
   <div id="memList"></div>
   <button type="button" class="add" id="addMem">+ Ajouter un coiffeur</button>
@@ -108,7 +110,33 @@ input.bad{border-color:var(--err)}
 </section>
 
 <section class="card">
-  <h2><span class="num">5</span> Photos et logo</h2>
+  <h2><span class="num">5</span> Réseaux sociaux et liens</h2>
+  <p class="hint">Facultatif. Ils s'affichent sur votre site.</p>
+  <p class="ar" style="margin:-6px 0 12px">اختياري. غادي يبانو فالموقع ديالك.</p>
+  <label for="ig">Instagram</label>
+  <input type="text" id="ig" autocapitalize="none" placeholder="@nom_du_salon ou lien du profil">
+  <label for="fb">Facebook</label>
+  <input type="text" id="fb" autocapitalize="none" placeholder="Lien de la page Facebook">
+  <label for="tk">TikTok</label>
+  <input type="text" id="tk" autocapitalize="none" placeholder="@nom_du_salon">
+  <label for="maps">Lien Google Maps du salon</label>
+  <input type="text" id="maps" autocapitalize="none" placeholder="https://maps.app.goo.gl/...">
+  <label for="avis">Lien pour laisser un avis Google</label>
+  <input type="text" id="avis" autocapitalize="none" placeholder="https://g.page/r/...">
+</section>
+
+<section class="card">
+  <h2><span class="num">6</span> Préférences du site</h2>
+  <label>Couleur principale</label>
+  <div class="sw" id="sw"></div>
+  <label for="lang">Langue par défaut</label>
+  <select id="lang"><option value="da">Darija</option><option value="fr">Français</option><option value="ar">العربية</option></select>
+  <label for="cren">Durée d'un créneau de réservation</label>
+  <select id="cren"><option value="15">15 min</option><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+</section>
+
+<section class="card">
+  <h2><span class="num">7</span> Photos et logo</h2>
   <p class="hint">Facultatif, mais ça rend votre site beaucoup plus beau.</p>
   <label>Logo</label>
   <label class="pick">Choisir mon logo<input type="file" id="logoIn" accept="image/*"></label>
@@ -149,9 +177,22 @@ function addSvc(){
 }
 function addMem(){
   var row = mk("div",{"class":"row mem"});
-  row.append(mk("input",{type:"text","class":"m-n",placeholder:"Prénom du coiffeur","aria-label":"Coiffeur"}), removeBtn(row));
+  var sel = mk("select",{"class":"m-r","aria-label":"Jour de repos"});
+  [["","Repos : aucun"],["lundi","Lundi"],["mardi","Mardi"],["mercredi","Mercredi"],["jeudi","Jeudi"],["vendredi","Vendredi"],["samedi","Samedi"],["dimanche","Dimanche"]].forEach(function(o){ var op = mk("option",{value:o[0]}); op.textContent = o[1]; sel.appendChild(op); });
+  row.append(mk("input",{type:"text","class":"m-n",placeholder:"Prénom du coiffeur","aria-label":"Coiffeur"}), sel, removeBtn(row));
   $("memList").appendChild(row);
 }
+var color = "";
+(function(){
+  var box = $("sw"), presets = ["#1F9D55","#2563EB","#B8892B","#C2271B","#7C3AED","#0F172A"];
+  function pick(c, btn){ color = c; box.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b === btn); }); }
+  presets.forEach(function(c){ var b = mk("button",{type:"button","aria-label":c}); b.style.background = c; b.onclick = function(){ pick(c, b); }; box.appendChild(b); });
+  var inp = mk("input",{type:"color","aria-label":"Autre couleur"}); inp.value = "#b8892b";
+  inp.oninput = function(){ pick(inp.value, null); };
+  box.appendChild(inp);
+  var none = mk("button",{type:"button","class":"link"}); none.textContent = "Par défaut"; none.onclick = function(){ pick("", null); };
+  box.appendChild(none);
+})();
 DAYS.forEach(function(name,i){
   var wrap = mk("div",{"class":"day"});
   var lab = mk("label",{"class":"chk"});
@@ -228,10 +269,10 @@ $("f").addEventListener("submit", function(ev){
     services.push({n:n, p:r.querySelector(".s-p").value, d:r.querySelector(".s-d").value});
   });
   if (!services.length){ showErr("Ajoutez au moins un service avec son prix."); return; }
-  var team = []; document.querySelectorAll("#memList .m-n").forEach(function(i){ var v = i.value.trim(); if (v) team.push(v); });
+  var team = [], repos = {}; document.querySelectorAll("#memList .row").forEach(function(r){ var v = r.querySelector(".m-n").value.trim(); if (!v) return; team.push(v); var d = r.querySelector(".m-r").value; if (d) repos[v] = d; });
   var hours = []; document.querySelectorAll(".day").forEach(function(r){ hours.push({on:r.querySelector(".d-on").checked, a:r.querySelector(".d-a").value, b:r.querySelector(".d-b").value}); });
   var body = JSON.stringify({op:"intake", website:val("website"), salon:val("salon"), owner:val("owner"), tel:val("tel"), ville:val("ville"), addr:val("addr"),
-    services:services, team:team, hours:hours, logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData});
+    services:services, team:team, repos:repos, hours:hours, instagram:val("ig"), facebook:val("fb"), tiktok:val("tk"), maps:val("maps"), avis:val("avis"), couleur:color, langue:$("lang").value, creneau:$("cren").value, logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData});
   if (body.length > 4000000){ showErr("Les photos sont trop lourdes. Retirez-en quelques-unes."); return; }
   $("err").classList.remove("show");
   var btn = $("go"); btn.disabled = true; btn.textContent = "Envoi en cours…";
