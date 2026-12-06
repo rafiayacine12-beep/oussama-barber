@@ -149,12 +149,30 @@ label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10p
 html[data-theme=dark] .b-nouveau,html[data-theme=dark] .b-libre{background:#1C2A5E}
 .ban .badge{background:rgba(255,255,255,.95)}
 .stp{display:flex;gap:4px;margin-top:5px}.stp i{height:4px;flex:1;max-width:30px;border-radius:4px;background:var(--line)}.stp i.on{background:var(--pri)}.stp i.ok{background:var(--ok)}.stp i.bad{background:var(--bad)}
-.hint2{display:block;font-size:12px;font-weight:700;margin-top:3px}.hint2.pri{color:var(--pri)}.hint2.ok{color:var(--ok)}.hint2.warn{color:var(--warn)}.hint2.bad{color:var(--bad)}
+.hint2{display:block;font-size:12px;font-weight:700;margin-top:3px}.hint2.t-pri{color:var(--pri)}.hint2.t-ok{color:var(--ok)}.hint2.t-warn{color:var(--warn)}.hint2.t-bad{color:var(--bad)}
 .flow{display:flex;gap:6px;margin:12px 0 8px}.fs{flex:1;text-align:center;font-size:12px;color:var(--mut)}
 .fs b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--line);color:var(--mut);font-size:14px}
 .fs.on b{background:var(--pri);color:#fff}.fs.ok b{background:var(--ok);color:#fff}.fs.bad b{background:var(--bad);color:#fff}.fs.on,.fs.ok,.fs.bad{color:var(--ink);font-weight:700}
 .nxt{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--pri2);border-radius:14px;padding:12px 14px;margin:6px 0 10px}.nxt small{display:block;color:var(--mut);font-size:12px}.nxt b{font-size:14px}.nxt .btn{white-space:nowrap}
 .chips .chip em{font-style:normal;opacity:.7;margin-left:4px}
+/* liste clients : cartes pro */
+.clist{display:grid;gap:12px}
+.cc{--acc:var(--pri);background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:16px;padding:13px 14px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.cc:hover{box-shadow:var(--shadow)}.cc.sel{background:var(--pri2);border-color:var(--acc)}
+.cc.s-new{--acc:#8A6BF5}.cc.s-site{--acc:var(--pri)}.cc.s-essai{--acc:var(--warn)}.cc.s-tsala{--acc:var(--bad)}.cc.s-paye{--acc:var(--ok)}
+.cc-h{display:flex;align-items:center;gap:11px}.cc-h .av{width:44px;height:44px;font-size:17px}
+.cc-t{flex:1;min-width:0}.cc-t b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-t span{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 9px}
+.cs i{display:block;height:5px;border-radius:5px;background:var(--line)}.cs.ok i{background:var(--ok)}.cs.on i{background:var(--acc)}.cs.bad i{background:var(--bad)}
+.cs em{display:block;font-style:normal;font-size:10.5px;color:var(--mut);margin-top:4px;font-weight:700}.cs.on em,.cs.ok em,.cs.bad em{color:var(--ink)}
+.cc-n{font-size:12.5px;font-weight:700;display:flex;gap:7px;align-items:center}.cc-n .dot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.cc-n.t-pri{color:var(--pri)}.cc-n.t-ok{color:var(--ok)}.cc-n.t-warn{color:var(--warn)}.cc-n.t-bad{color:var(--bad)}
+.cc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+.cc-d{font-size:12px;color:var(--mut)}.cc-a{display:flex;gap:6px;align-items:center}
+.ib{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.ib svg{width:18px;height:18px}.ib.wa{color:#1F9D55}
+.cc .btn.sm{margin:0;width:auto;white-space:nowrap}
+#fch{flex-wrap:wrap;overflow:visible}
+.cempty{text-align:center;padding:26px 10px;color:var(--mut)}
 .warn{background:var(--warn2);color:var(--warn);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin:10px 0}
 .muted{color:var(--mut);font-size:13px}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2F7BFF,#5434D2);border-radius:99px}
@@ -644,7 +662,7 @@ function openAlerts(){
   openModal(`<h2 style="margin-top:0">Notifications & Alertes</h2>${a.length ? alertRows(a) : `<div class="al"><div class="d g">${I("check")}</div><div><b>Kolchi mzyan</b><span>Ma kayn ta mochkil daba.</span></div></div>`}<button class="btn" id="d_close" style="width:100%;margin-top:14px">Sd</button>`);
   $("#d_close").onclick = closeModal;
 }
-function rowHTML(c, sel){ const n = nextOf(c); return `<div class="rw ${sel ? "sel" : ""}" data-open="${esc(c.id)}">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}${c.intake && c.statut === "nouveau" ? " · 📝 formulaire" : ""}</span>${stepperBar(c)}<span class="hint2 ${n.tone}">→ ${esc(n.why)}</span></div>${badge(c)}<div class="dt">${fmtD(c.cree_le)}</div></div>`; }
+function rowHTML(c, sel){ const n = nextOf(c); return `<div class="rw ${sel ? "sel" : ""}" data-open="${esc(c.id)}">${avatar(c)}<div class="nm"><b>${esc(c.nom)}</b><span>${esc(c.ville || "—")}${c.intake && c.statut === "nouveau" ? " · 📝 formulaire" : ""}</span>${stepperBar(c)}<span class="hint2 t-${n.tone}">→ ${esc(n.why)}</span></div>${badge(c)}<div class="dt">${fmtD(c.cree_le)}</div></div>`; }
 function kpiCard(ic, n, l, sub){ return `<div class="kpi"><div class="ico">${I(ic)}</div><b>${n}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ""}</div>`; }
 
 /* ---------- Accueil ---------- */
@@ -720,6 +738,24 @@ function flowHTML(c){
   const bar = [["1", "Jdid"], ["2", "Site"], ["3", sg === "tsala" ? "Tsala" : "Essai"], ["4", "Payé"]].map(([k, l], i) => { const cl = stepCls(c, i); return `<div class="fs ${cl}"><b>${cl === "ok" ? "✓" : k}</b><span>${l}</span></div>`; }).join("");
   return `<div class="flow">${bar}</div><div class="nxt"><div><small>Prochaine étape</small><b>${esc(n.why)}</b></div>${n.a ? `<button class="btn ${n.cls || "pri"}" data-a="${n.a}">${n.l}</button>` : ""}</div>${c.admin_pin ? `<div class="muted" style="margin:0 0 8px">🔑 Code admin: <b>${esc(c.admin_pin)}</b> <button class="btn lt" data-a="cpin" style="padding:3px 10px;font-size:12px;margin-left:6px">Kopi</button></div>` : ""}`;
 }
+function prioOf(c){
+  const sg = stageOf(c), i = c.info || {}, st = i.stats, d = daysLeft(c);
+  if (sg === "tsala") return 0;
+  if (sg === "essai" && ((d !== null && d <= 1) || (st && st.total === 0))) return 1;
+  return { new: 2, site: 3, essai: 4, paye: 5 }[sg];
+}
+function clientCard(c, sel){
+  const sg = stageOf(c), n = nextOf(c), names = ["Jdid", "Site", sg === "tsala" ? "Tsala" : "Essai", "Payé"];
+  const steps = names.map((l, i) => `<div class="cs ${stepCls(c, i)}"><i></i><em>${l}</em></div>`).join("");
+  const sub = [c.ville ? "📍 " + esc(c.ville) : "", c.telephone ? "📱 " + esc(String(c.telephone).replace(/^'/, "")) : ""].filter(Boolean).join(" · ") || "—";
+  const acts = (c.telephone ? `<button class="ib" data-a="call" aria-label="Appeler">${I("phone")}</button>` : "") + (c.telephone && n.a !== "wa" ? `<button class="ib wa" data-a="wa" aria-label="WhatsApp">${I("msg")}</button>` : "") + (n.a ? `<button class="btn ${n.cls || "pri"} sm" data-a="${n.a}">${n.l}</button>` : "");
+  return `<div class="cc s-${sg} ${sel ? "sel" : ""}" data-open="${esc(c.id)}" data-id="${esc(c.id)}">
+    <div class="cc-h">${avatar(c)}<div class="cc-t"><b>${esc(c.nom)}</b><span>${sub}</span></div>${badge(c)}</div>
+    <div class="cc-steps">${steps}</div>
+    <div class="cc-n t-${n.tone}"><span class="dot"></span>${esc(n.why)}</div>
+    <div class="cc-f"><span class="cc-d">${esc(fmtD(c.cree_le))}${c.intake && c.statut === "nouveau" ? " · 📝 formulaire" : ""}</span><div class="cc-a">${acts}</div></div>
+  </div>`;
+}
 function warnOf(c){
   const i = c.info || {}, st = i.stats, d = daysLeft(c);
   if (i.error) return "Salon ma jawbch — chouf URL w MASTER_KEY.";
@@ -787,7 +823,7 @@ function renderClients(){
   const cs = S.clients, cnt = k => cs.filter(c => c.statut === k).length, paid = cnt("paye"), trialed = cs.filter(c => c.statut !== "nouveau").length;
   const f = S.filter, q = S.q.toLowerCase();
   const sgN = k => cs.filter(c => stageOf(c) === k).length;
-  const list = cs.filter(c => (f === "all" || stageOf(c) === f) && (!q || (c.nom + " " + c.ville).toLowerCase().includes(q)));
+  const list = cs.filter(c => (f === "all" || stageOf(c) === f) && (!q || (c.nom + " " + c.ville).toLowerCase().includes(q))).sort((a, b) => prioOf(a) - prioOf(b) || String(b.cree_le || "").localeCompare(String(a.cree_le || "")));
   if (wide() && !list.some(c => c.id === S.sel)) S.sel = list[0] ? list[0].id : "";
   const sel = wide() ? cs.find(c => c.id === S.sel) : null;
   $("#v-clients").innerHTML = `
@@ -795,7 +831,7 @@ function renderClients(){
     <div class="cgrid">
       <div class="card"><h3 class="t">${I("users")} Liste des clients <span class="cnt">${list.length} / ${cs.length}</span></h3>
         <div class="chips" id="fch">${[["all", "Tous", cs.length]].concat(STAGES.map(([k, l]) => [k, l, sgN(k)])).map(([k, l, n]) => `<button class="chip ${f === k ? "on" : ""}" data-f="${k}">${l}<em>${n}</em></button>`).join("")}</div>
-        <div class="rows">${list.length ? list.map(c => rowHTML(c, sel && c.id === sel.id)).join("") : `<div class="empty">${cs.length ? "Ma kayn ta salon f had l-filtre." : "Mazal ma 3ndek ta salon. Sir l 'Salon jdid'."}</div>`}</div></div>
+        <div class="clist">${list.length ? list.map(c => clientCard(c, sel && c.id === sel.id)).join("") : `<div class="cempty">${cs.length ? "Ma kayn ta salon f had l-filtre." : "Mazal ma 3ndek ta salon.<br>Ib3at l-lien dyal l-formulaire mn \"Salon jdid\"."}</div>`}</div></div>
       ${sel ? `<div class="card" id="detail">${detailHTML(sel)}</div>` : ""}
     </div>`;
   $("#fch").onclick = e => { const b = e.target.closest("[data-f]"); if (b){ S.filter = b.dataset.f; renderClients(); } };
@@ -828,6 +864,7 @@ async function onAct(e){
     refreshViews(); return;
   }
   try {
+    if (a === "call"){ location.href = "tel:" + String(c.telephone || "").replace(/[^\d+]/g, ""); return; }
     if (a === "cpin") return copy(c.admin_pin);
     if (a === "kit") return openKit(c);
     if (a === "edit") return openEdit(c);
