@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#151515">
+<title>BARBER JUNIOR PARTNERS</title>
+<style>
+:root{--k:#151515;--k2:#1f1f1f;--k3:#2a2a2a;--g:#E8B94F;--g2:#f4d588;--w:#fff;--bg:#F6F7F9;--ink:#151515;--mut:#6b7280;--line:#e7e9ee;--ok:#12805c;--ok2:#e3f5ec;--bad:#c62828;--bad2:#fdeceb;--warn:#a15c07;--warn2:#fff3dc;--sh:0 6px 24px rgba(20,20,20,.08)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.gold{color:var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:800;background:var(--w);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.btn.g{background:linear-gradient(180deg,#f2cb6c,var(--g));color:#1a1405;border:0;box-shadow:0 6px 16px rgba(232,185,79,.35)}
+.btn.k{background:var(--k);color:#fff;border:0}
+.btn.wa{background:#25D366;color:#073b1b;border:0}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.logo b{display:block;font-size:17px;letter-spacing:.5px;line-height:1.05;font-weight:900}
+.logo span{display:block;font-size:11px;letter-spacing:3px;color:var(--g);font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--bg);color:var(--mut)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.bad{background:var(--bad2);color:var(--bad)}.chip.warn{background:var(--warn2);color:var(--warn)}.chip.gold{background:#fbf0d3;color:#7a5a0b}
+/* ---------- LANDING ---------- */
+.top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;max-width:1180px;margin:0 auto}
+.top nav{display:flex;gap:18px;align-items:center;color:#fff;font-size:13px;font-weight:600}
+.top nav a{color:#fff;text-decoration:none;opacity:.9}
+@media(max-width:700px){.top nav a.h{display:none}}
+.hero{position:relative;background:#0e0e0e;color:#fff;min-height:560px;overflow:hidden}
+.hero .ph{position:absolute;inset:0 0 0 0;background:url(/ins-man.jpg) 18% 20%/cover no-repeat;opacity:.9}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.1) 0%,rgba(10,10,10,.85) 46%,#0e0e0e 70%)}
+.hero .in{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:130px 20px 70px;display:flex;justify-content:flex-end}
+.hero .tx{width:min(560px,100%)}
+.hero .tag{display:inline-block;background:var(--g);color:#1a1405;font-weight:800;border-radius:999px;padding:7px 16px;font-size:14px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:18px 0 6px;font-weight:900;letter-spacing:-.5px}
+.hero .big{font-size:clamp(56px,13vw,108px);line-height:.95;font-weight:900;color:var(--g);letter-spacing:-3px;margin:0 0 14px;font-style:italic}
+.hero p{font-size:17px;color:#e8e8e8;margin:0 0 24px;max-width:460px}
+@media(max-width:760px){.hero .ph{background-position:30% 0;opacity:.55}.hero:after{background:linear-gradient(180deg,rgba(14,14,14,.3),#0e0e0e 70%)}.hero .in{padding-top:110px;justify-content:flex-start}}
+.sec{max-width:1180px;margin:0 auto;padding:40px 20px}
+.sec h2{text-align:center;font-size:clamp(22px,4vw,30px);margin:0 0 26px;font-weight:900}
+.sec h2:before,.sec h2:after{content:"";display:inline-block;width:46px;height:2px;background:var(--g);vertical-align:middle;margin:0 14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:22px;text-align:center;position:relative}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-weight:900;margin:0 auto 10px}
+.step .ic{width:54px;height:54px;border-radius:50%;background:#fbf0d3;color:#7a5a0b;display:grid;place-items:center;margin:0 auto 10px}
+.step .ic .i{width:28px;height:28px}
+.step b{display:block;font-size:17px}.step span{color:var(--mut);font-size:14px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:20px}
+.card h3{margin:0 0 12px;font-size:17px}
+.ck{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.ck li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.ck li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/13px no-repeat;margin-top:1px}
+.cta{background:var(--k);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.cta h3{color:#fff}.cta p{margin:0;color:#cfcfcf;font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.rules{grid-template-columns:1fr}}
+.rules .card{padding:16px}.rules b{display:block;margin-bottom:3px}.rules span{color:var(--mut);font-size:14px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+/* ---------- LOGIN ---------- */
+.modalbg{position:fixed;inset:0;background:rgba(10,10,10,.62);z-index:50;display:grid;place-items:center;padding:16px;overflow:auto}
+.mod{background:#fff;border-radius:22px;width:min(440px,100%);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);position:relative}
+.mod h2{margin:0 0 4px;font-size:21px}
+.mod .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center}
+label.l{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+input,select{width:100%;padding:12px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f7f8;font-size:16px}
+input:focus,select:focus{outline:2px solid var(--g);background:#fff}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin-top:8px}
+.note{background:#fbf0d3;color:#6b4e07;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.note.b{background:var(--bad2);color:var(--bad)}.note.inf{background:#eef4ff;color:#1e3a8a}
+/* ---------- APP ---------- */
+#app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--k);color:#fff;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;overflow:auto}
+aside .nav{display:grid;gap:4px}
+aside .nav button{display:flex;align-items:center;gap:12px;background:none;border:0;color:#d8d8d8;padding:12px 14px;border-radius:12px;font-weight:600;text-align:left}
+aside .nav button:hover{background:var(--k3)}
+aside .nav button.on{background:linear-gradient(180deg,#f2cb6c,var(--g));color:#1a1405;font-weight:800}
+aside .promo{margin-top:auto;border:1px solid #3a3a3a;border-radius:16px;padding:16px;text-align:center;font-size:13px;color:#d8d8d8}
+aside .promo b{color:#fff;display:block;font-size:15px}
+main{padding:22px 26px 40px;min-width:0}
+.hd{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.hd h1{margin:0;font-size:28px;font-weight:900;line-height:1.1}
+.hd p{margin:3px 0 0;color:var(--mut)}
+.hd .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bell{position:relative;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.bell b{position:absolute;right:-2px;top:-2px;background:var(--g);color:#1a1405;border-radius:999px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.usr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;font-weight:700}
+.usr i{width:32px;height:32px;border-radius:50%;background:var(--k);color:var(--g);display:grid;place-items:center;font-style:normal;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.st{background:#fff;border-radius:16px;box-shadow:var(--sh);padding:16px;display:flex;gap:12px;align-items:center;min-width:0}
+.st .ic{width:46px;height:46px;border-radius:14px;background:#fbf0d3;color:#7a5a0b;display:grid;place-items:center;flex:none}
+.st b{display:block;font-size:22px;line-height:1.1;font-weight:900}.st span{color:var(--mut);font-size:13px}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}}
+.linkc{background:var(--k);color:#fff;border-radius:20px;padding:20px;margin-bottom:16px}
+.linkc .row1{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.linkc .star{width:48px;height:48px;border-radius:50%;background:#2c2512;color:var(--g);display:grid;place-items:center}
+.linkc h3{margin:0;font-size:20px}.linkc p{margin:2px 0 0;color:#bdbdbd;font-size:13px}
+.linkc .gen{margin-left:auto}
+.lkrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lkrow .url{flex:1;min-width:200px;background:#fff;color:#151515;border-radius:12px;padding:12px 14px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.lkmeta{display:flex;gap:16px;margin-top:12px;font-size:13px;color:#d0d0d0;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(min-width:981px){.grid2.eq{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.grid2>*{min-width:0}
+.box{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--mut);font-weight:700;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.cards{display:none}
+@media(max-width:700px){.tbl.rs{display:none}.cards{display:grid;gap:10px}.mc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}.mc .t{display:flex;justify-content:space-between;gap:8px;align-items:center}}
+.pos{color:var(--ok);font-weight:800}.neg{color:var(--bad);font-weight:800}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.filters button.on{background:var(--k);color:var(--g);border-color:var(--k)}
+.bal{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:760px){.bal{grid-template-columns:1fr}}
+.bal .big{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:18px;display:flex;align-items:center;gap:14px}
+.bal .big b{font-size:34px;color:var(--ok);display:block;line-height:1.05}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.banner.warn{background:var(--warn2);color:var(--warn)}.banner.bad{background:var(--bad2);color:var(--bad)}
+.donut{display:grid;place-items:center;padding:6px 0}
+.chartw svg{width:100%;height:auto;display:block}
+.tabbar{display:none}
+@media(max-width:900px){
+  #app{display:block}aside{display:none}
+  main{padding:14px 14px 96px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--k);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;gap:2px}
+  .tabbar button{background:none;border:0;color:#bdbdbd;display:grid;place-items:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:12px;font-weight:700}
+  .tabbar button.on{color:#1a1405;background:var(--g)}
+  .hd h1{font-size:23px}
+  .mtop{display:flex!important}
+}
+.mtop{display:none;align-items:center;justify-content:space-between;background:var(--k);margin:-14px -14px 14px;padding:12px 14px}
+.dlist{position:absolute;right:0;top:50px;width:min(340px,92vw);background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);z-index:30;overflow:hidden}
+.dlist .it{padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}.dlist .it b{display:block;font-size:14px}.dlist .it.un{background:#fffaf0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--k);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:99;font-size:14px}
+.wdc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;margin-bottom:10px}
+.wdc .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.faq details{border-bottom:1px solid var(--line);padding:10px 0}.faq summary{font-weight:800;cursor:pointer}.faq p{margin:8px 0 0;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict";
+/* ============ utilitaires ============ */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var IC = {
+  crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>', home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  out: '<path d="M12 19V5M5 12l7-7 7 7"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><path d="M12 17h.01"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 13v4M8 20h8M10 17h4"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 5 5"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>', copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  wa: '<path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.2-2-1-.8.8c-.8-.4-1.4-1-1.8-1.8l.8-.8-1-2z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', gift: '<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8c-2-4-6-3-5 0 .5 1.5 3 1 5 0zM12 8c2-4 6-3 5 0-.5 1.5-3 1-5 0z"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+};
+var ic = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || "") + "</svg>"; };
+var TZ = "Africa/Casablanca";
+function fdate(s, t) { if (!s) return "—"; var d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + "T12:00:00Z" : s); if (isNaN(d)) return "—"; return d.toLocaleDateString("fr-FR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" }) + (t ? " " + d.toLocaleTimeString("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : ""); }
+function dh(n) { n = Number(n) || 0; return (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("fr-FR") + " DH"; }
+function toast(m) { var t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
+var LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 34l8-20 14 14 10-18 10 18 14-14 8 20z" fill="#E8B94F"/><rect x="18" y="34" width="64" height="5" rx="2" fill="#c99a30"/><circle cx="27" cy="82" r="10" fill="none" stroke="#fff" stroke-width="6"/><circle cx="73" cy="82" r="10" fill="none" stroke="#fff" stroke-width="6"/><path d="M34 75L62 44M66 75L38 44" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/></svg>';
+var LOGOH = '<span class="logo" aria-label="Barber Junior Partners">' + LOGO + '<span><b>BARBER JUNIOR</b><span>— PARTNERS —</span></span></span>';
+
+/* ============ API ============ */
+var SES = null; try { SES = JSON.parse(sessionStorage.getItem("bjp") || "null"); } catch (e) {}
+function api(op, data) {
+  var body = Object.assign({ op: op }, data || {}); if (SES && op.indexOf("p_") === 0 && op !== "p_settings" && op !== "p_check") { body.tel = SES.tel; body.pin = SES.pin; }
+  return fetch("/api/hub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+}
+var ERR = { auth: "Téléphone ou code incorrect.", locked: "Trop de tentatives. Réessayez dans 15 minutes.", noteligible: "Le programme est réservé aux salons BARBER JUNIOR dont l'abonnement est actif.", paused: "Le programme est temporairement en pause.", suspended: "Votre compte partenaire est suspendu.", wait: "Un instant… évitez de cliquer deux fois.", toomany: "Trop de demandes ouvertes.", min: "Montant inférieur au minimum de retrait.", balance: "Montant supérieur à votre solde disponible.", detail: "Merci de remplir tous les champs du mode de retrait.", method: "Mode de retrait indisponible.", locked_wd: "Cette demande ne peut plus être modifiée.", busy: "Serveur occupé, réessayez.", server: "Erreur du serveur." };
+var D = null, PROG = null, route = "", filt = "all";
+function errMsg(j) { return ERR[j && j.error] || "Une erreur est survenue."; }
+
+/* ============ routage ============ */
+var VIEWS = { dashboard: 1, links: 1, wallet: 1, transactions: 1, withdraw: 1, help: 1 };
+function pathRoute() { var m = /^\/partners\/?([a-z]*)/.exec(location.pathname); var r = m ? m[1] : ""; return VIEWS[r] ? r : ""; }
+function go(r, push) { route = r; if (push !== false) { try { history.pushState({}, "", "/partners" + (r ? "/" + r : "")); } catch (e) {} } render(); window.scrollTo(0, 0); }
+addEventListener("popstate", function () { route = pathRoute(); render(); });
+
+/* ============ rendu racine ============ */
+function render() {
+  var root = $("#root");
+  if (!SES || !D) { root.innerHTML = landing(); bindLanding(); return; }
+  if (!route) route = "dashboard";
+  root.innerHTML = appShell();
+  bindApp();
+}
+function landing() {
+  var p = PROG || { commission: 100, days: 30, minWd: 100, status: "active", text: "" };
+  return '<section class="hero"><div class="ph"></div><div class="top">' + LOGOH + '<nav><a class="h" href="#avantages">Avantages</a><a class="h" href="#how">Comment ça marche ?</a><a class="h" href="#regles">Règles</a><button class="btn g sm" id="lg">Se connecter</button></nav></div>' +
+    '<div class="in"><div class="tx"><span class="tag">Programme de parrainage</span><h1>Partagez. Recommandez.<br><span class="gold">Gagnez.</span></h1><div class="big">' + esc(p.commission) + ' DH</div>' +
+    '<p>Gagnez <b class="gold">' + esc(p.commission) + ' DH</b> pour chaque nouveau salon qui rejoint BARBER JUNIOR grâce à vous.</p>' +
+    (p.status === "paused" ? '<div class="note">Le programme est temporairement en pause : aucun nouveau lien ne peut être créé pour le moment.</div>' : "") +
+    '<button class="btn g" id="join" style="font-size:16px;padding:14px 22px">Rejoindre le programme ' + ic("arrow") + '</button></div></div></section>' +
+    '<section class="sec" id="how"><h2>Comment ça marche ?</h2><div class="steps">' +
+    '<div class="step"><div class="n">1</div><div class="ic">' + ic("link") + '</div><b>Générez un lien</b><span>Un lien unique et sécurisé, pensé pour <b>un seul</b> nouveau salon.</span></div>' +
+    '<div class="step"><div class="n">2</div><div class="ic">' + ic("users") + '</div><b>Invitez un salon</b><span>Votre ami s\'inscrit avec le lien, puis paie et active son site.</span></div>' +
+    '<div class="step"><div class="n">3</div><div class="ic">' + ic("gift") + '</div><b>Recevez ' + esc(p.commission) + ' DH</b><span>La commission est créditée dans votre portefeuille dès que tout est validé.</span></div></div></section>' +
+    '<section class="sec" id="avantages" style="padding-top:0"><div class="two"><div class="card"><h3>Pourquoi devenir partenaire ?</h3><ul class="ck"><li>Un lien personnel et sécurisé pour chaque invitation</li><li>Un portefeuille personnel avec suivi de vos gains</li><li>Des retraits dès ' + esc(p.minWd) + ' DH</li><li>Un suivi transparent de vos parrainages, en toute confidentialité</li></ul></div>' +
+    '<div class="cta"><h3>Prêt à commencer ?</h3><p>Connectez-vous pour générer votre premier lien.</p><button class="btn g" id="join2">Se connecter ' + ic("arrow") + '</button></div></div></section>' +
+    '<section class="sec" id="regles" style="padding-top:0"><h2>Les règles du programme</h2><div class="rules">' +
+    '<div class="card"><b>Éligibilité</b><span>Réservé aux salons BARBER JUNIOR dont l\'abonnement est actif. Un salon non actif ne peut pas générer de nouveaux liens.</span></div>' +
+    '<div class="card"><b>Un lien = un nouveau client</b><span>Chaque lien est à usage unique et valable ' + esc(p.days) + ' jours. Pour inviter un autre ami, générez un nouveau lien.</span></div>' +
+    '<div class="card"><b>Commission de ' + esc(p.commission) + ' DH</b><span>Versée uniquement pour un client réellement nouveau, une seule fois, après paiement <b>complet</b> et activation effective de son site. Pas de commission pour les renouvellements.</span></div>' +
+    '<div class="card"><b>Délai de ' + esc(p.days) + ' jours</b><span>Le salon parrainé doit finaliser son paiement et l\'activation de son site dans les ' + esc(p.days) + ' jours suivant la première visite du lien.</span></div>' +
+    '<div class="card"><b>Pas de remise pour le salon invité</b><span>Le nouveau salon ne bénéficie d\'aucune réduction : seul le parrain reçoit la commission.</span></div>' +
+    '<div class="card"><b>Retraits</b><span>Dès ' + esc(p.minWd) + ' DH, par les modes proposés. Chaque demande est vérifiée et payée par l\'équipe BARBER JUNIOR.</span></div></div>' +
+    (p.text ? '<div class="note inf" style="margin-top:14px">' + esc(p.text) + '</div>' : "") + '</section><footer>© BARBER JUNIOR PARTNERS</footer>';
+}
+function bindLanding() {
+  ["lg", "join", "join2"].forEach(function (id) { var b = $("#" + id); if (b) b.onclick = loginModal; });
+}
+function loginModal() {
+  var m = document.createElement("div"); m.className = "modalbg";
+  m.innerHTML = '<div class="mod" role="dialog" aria-modal="true"><button class="x" aria-label="Fermer">' + ic("x") + '</button><h2>Espace partenaire</h2><p style="margin:0;color:var(--mut);font-size:14px">Connectez-vous avec le téléphone de votre salon et son code admin.</p>' +
+    '<label class="l" for="lt">Téléphone du salon</label><input id="lt" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78">' +
+    '<label class="l" for="lp">Code admin du salon</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">' +
+    '<div class="err" id="le" hidden></div><button class="btn g" id="lgo" style="width:100%;margin-top:16px">Se connecter</button>' +
+    '<div class="note" style="margin-top:14px">Pas encore client BARBER JUNIOR ? Le programme est réservé aux salons actifs. Contactez-nous pour créer votre site.</div></div>';
+  document.body.appendChild(m);
+  m.querySelector(".x").onclick = function () { m.remove(); };
+  var go1 = function () {
+    var t = $("#lt").value.trim(), p = $("#lp").value.trim(), e = $("#le"); e.hidden = true;
+    if (!t || !p) { e.textContent = "Renseignez les deux champs."; e.hidden = false; return; }
+    var b = $("#lgo"); b.disabled = true; b.textContent = "Connexion…";
+    SES = { tel: t, pin: p };
+    api("p_login").then(function (j) {
+      if (j && j.ok) { sessionStorage.setItem("bjp", JSON.stringify(SES)); D = j; PROG = j.program; m.remove(); route = pathRoute() || "dashboard"; go(route, true); }
+      else { SES = null; e.textContent = errMsg(j); e.hidden = false; b.disabled = false; b.textContent = "Se connecter"; }
+    }).catch(function () { SES = null; e.textContent = "Pas de connexion."; e.hidden = false; b.disabled = false; b.textContent = "Se connecter"; });
+  };
+  $("#lgo").onclick = go1; m.onkeydown = function (ev) { if (ev.key === "Enter") go1(); };
+  setTimeout(function () { $("#lt").focus(); }, 50);
+}
+function logout() { SES = null; D = null; sessionStorage.removeItem("bjp"); try { history.pushState({}, "", "/partners"); } catch (e) {} route = ""; render(); }
+
+/* ============ application partenaire ============ */
+var NAV = [["dashboard", "Dashboard", "home"], ["links", "Mes liens", "link"], ["wallet", "Mon portefeuille", "wallet"], ["transactions", "Mes transactions", "list"], ["withdraw", "Demande de retrait", "out"], ["help", "Aide & Support", "help"]];
+var TABS = [["dashboard", "Accueil", "home"], ["links", "Liens", "link"], ["wallet", "Wallet", "wallet"], ["transactions", "Historique", "list"], ["withdraw", "Retrait", "out"]];
+var TITLES = { dashboard: ["", "Partagez votre lien et gagnez {c} DH par client qualifié."], links: ["Mes liens", "Un lien = un seul nouveau client."], wallet: ["Mon portefeuille", "Gérez vos gains et demandez un retrait."], transactions: ["Mes transactions", "Vos gains et vos retraits."], withdraw: ["Demande de retrait", "Retirez vos gains dès {m} DH."], help: ["Aide & Support", "Comment fonctionne le programme."] };
+function appShell() {
+  var p = D.program, unread = D.notifs.filter(function (n) { return !n.read; }).length, t = TITLES[route] || TITLES.dashboard;
+  var title = route === "dashboard" ? 'Bonjour, ' + esc(D.me.salon) + ' ! 👋' : esc(t[0]);
+  var sub = t[1].replace("{c}", p.commission).replace("{m}", p.minWd);
+  var banners = "";
+  if (p.status === "paused") banners += '<div class="banner warn">' + ic("info") + '<div><b>Programme en pause.</b> Aucun nouveau lien ne peut être généré pour le moment. Vos liens, parrainages et gains existants sont conservés.</div></div>';
+  if (D.me.status === "suspended") banners += '<div class="banner bad">' + ic("info") + '<div><b>Compte suspendu.</b> Vous ne pouvez plus générer de liens. Vos gains restent intacts, contactez l\'administrateur.</div></div>';
+  else if (!D.me.eligible) banners += '<div class="banner warn">' + ic("info") + '<div><b>Abonnement non actif.</b> Vous ne pouvez pas générer de nouveaux liens. Vos parrainages en cours et votre solde restent valides.</div></div>';
+  return '<div id="app"><aside><div style="padding:4px 6px">' + LOGOH + '</div><div class="nav">' + NAV.map(function (n) { return '<button data-r="' + n[0] + '" class="' + (route === n[0] ? "on" : "") + '">' + ic(n[2]) + n[1] + "</button>"; }).join("") + '</div>' +
+    '<div class="promo">' + ic("gift") + '<b>Programme BARBER JUNIOR PARTNERS</b>Gagnez <span class="gold"><b style="display:inline">' + esc(p.commission) + ' DH</b></span><br>par client qualifié !</div></aside>' +
+    '<main><div class="mtop">' + LOGOH + '<button class="btn sm" data-r="help" style="background:#2a2a2a;color:#fff;border:0">' + ic("help") + '</button></div>' +
+    '<div class="hd" style="position:relative"><div><h1>' + title + '</h1><p>' + sub + '</p></div><div class="r"><button class="bell" id="bell" aria-label="Notifications">' + ic("bell") + (unread ? "<b>" + unread + "</b>" : "") + '</button><button class="usr" id="usr"><i>' + esc((D.me.salon || "?")[0]).toUpperCase() + '</i><span>' + esc(D.me.salon) + '</span></button></div><div id="dd"></div></div>' +
+    banners + '<div id="view">' + view() + '</div></main>' +
+    '<nav class="tabbar">' + TABS.map(function (n) { return '<button data-r="' + n[0] + '" class="' + (route === n[0] ? "on" : "") + '">' + ic(n[2]) + n[1] + "</button>"; }).join("") + "</nav></div>";
+}
+function view() { return ({ dashboard: vDash, links: vLinks, wallet: vWallet, transactions: vTx, withdraw: vWd, help: vHelp }[route] || vDash)(); }
+var ST_LABEL = { available: ["Disponible", "ok"], visited: ["Visité", "gold"], claimed: ["Utilisé", "gold"], qualified: ["Qualifié", "ok"], expired: ["Expiré", "bad"], invalidated: ["Invalidé", "bad"] };
+function url(tok) { return location.origin + "/inscription?ref=" + encodeURIComponent(tok); }
+function activeLink() { return D.links.filter(function (l) { return (l.status === "available" || l.status === "visited") && Date.parse(l.expires_at) > Date.now(); })[0]; }
+function daysLeft(l) { return Math.max(0, Math.ceil((Date.parse(l.expires_at) - Date.now()) / 86400000)); }
+function canGen() { return D.program.status === "active" && D.me.status === "active" && D.me.eligible; }
+function stat(icn, v, l) { return '<div class="st"><div class="ic">' + ic(icn) + "</div><div><b>" + v + "</b><span>" + l + "</span></div></div>"; }
+function vDash() {
+  var w = D.wallet, s = D.stats, al = activeLink();
+  var lc = '<div class="linkc"><div class="row1"><div class="star">' + ic("star") + '</div><div><h3>Votre lien d\'invitation</h3><p>Chaque lien est valable pour un seul nouveau client.</p></div><button class="btn g gen" data-gen ' + (canGen() ? "" : "disabled") + '>' + ic("plus") + " Générer un nouveau lien</button></div>" +
+    (al ? '<div class="lkrow"><div class="url">' + ic("link") + "<span>" + esc(url(al.token)) + '</span></div><button class="btn g" data-copy="' + esc(al.token) + '">' + ic("copy") + ' Copier</button><button class="btn wa" data-wa="' + esc(al.token) + '">' + ic("wa") + ' Partager</button></div><div class="lkmeta"><span class="chip ok">Lien actif</span><span>' + ic("clock").replace('class="i"', 'class="i" style="width:15px;height:15px;vertical-align:-3px"') + " Expire dans : " + daysLeft(al) + " jours</span><span>" + s.available + " lien(s) disponible(s)</span></div>"
+      : '<div class="lkmeta" style="margin-top:14px">Aucun lien actif pour le moment. Générez-en un pour inviter un ami.</div>') + "</div>";
+  var conv = s.links ? Math.round(s.qualified / s.links * 1000) / 10 : 0;
+  return '<div class="stats">' + stat("wallet", dh(w.available), "Solde disponible") + stat("trophy", dh(w.earned), "Total gagné") + stat("users", s.referred, "Clients référés") + stat("check", s.qualified, "Conversions") + "</div>" + lc +
+    '<div class="grid2"><div class="box"><h3>Mes performances <span class="chip" style="margin-left:auto">30 derniers jours</span></h3><div class="chartw">' + chart(D.chart) + '</div></div>' +
+    '<div class="box"><h3>Taux de conversion</h3><div class="donut">' + donut(conv) + '</div><div style="text-align:center;font-weight:800">' + s.qualified + " / " + s.links + ' <span style="color:var(--mut);font-weight:600">liens générés</span></div></div></div>' +
+    '<div class="box"><h3>Derniers liens</h3>' + linksTable(D.links.slice(0, 4)) + "</div>";
+}
+function chart(arr) {
+  var W = 560, H = 190, pl = 30, pb = 24, pt = 10, max = Math.max(3, Math.max.apply(null, arr.map(function (a) { return a.n; }))), n = arr.length;
+  var x = function (i) { return pl + i * (W - pl - 10) / (n - 1); }, y = function (v) { return pt + (H - pt - pb) * (1 - v / max); };
+  var pts = arr.map(function (a, i) { return x(i) + "," + y(a.n); }).join(" "), area = pl + "," + y(0) + " " + pts + " " + x(n - 1) + "," + y(0);
+  var grid = [0, 1, 2, 3].map(function (k) { var v = Math.round(max * k / 3); return '<line x1="' + pl + '" x2="' + (W - 10) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceef2"/><text x="4" y="' + (y(v) + 4) + '" font-size="11" fill="#9aa1ad">' + v + "</text>"; }).join("");
+  var lab = [0, 7, 14, 21, 29].map(function (i) { return '<text x="' + (i === 29 ? x(i) + 6 : x(i)) + '" y="' + (H - 5) + '" font-size="11" fill="#9aa1ad" text-anchor="' + (i === 29 ? "end" : "middle") + '">' + arr[i].d.slice(8) + "/" + arr[i].d.slice(5, 7) + "</text>"; }).join("");
+  var tot = arr.reduce(function (s, a) { return s + a.n; }, 0);
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Nouveaux parrainages sur 30 jours">' + grid + lab + '<polygon points="' + area + '" fill="rgba(232,185,79,.18)"/><polyline points="' + pts + '" fill="none" stroke="#E8B94F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + arr.map(function (a, i) { return a.n ? '<circle cx="' + x(i) + '" cy="' + y(a.n) + '" r="4" fill="#fff" stroke="#E8B94F" stroke-width="2.5"/>' : ""; }).join("") + "</svg>" + (tot ? "" : '<div class="empty" style="padding:6px">Aucun parrainage sur cette période.</div>');
+}
+function donut(pct) {
+  var r = 54, c = 2 * Math.PI * r, off = c * (1 - Math.min(100, pct) / 100);
+  return '<svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Taux de conversion ' + pct + '%"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="#eceef2" stroke-width="16"/><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="#E8B94F" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" font-size="26" font-weight="900" fill="#151515">' + pct + '%</text></svg>';
+}
+function linksTable(ls) {
+  if (!ls.length) return '<div class="empty">Aucun lien généré pour le moment.</div>';
+  var chip = function (l) { var s = ST_LABEL[l.status] || [l.status, ""]; return '<span class="chip ' + s[1] + '">' + s[0] + "</span>"; };
+  var act = function (l) { return (l.status === "available" || l.status === "visited") && Date.parse(l.expires_at) > Date.now() ? '<button class="btn sm" data-copy="' + esc(l.token) + '">' + ic("copy") + 'Copier</button> <button class="btn sm wa" data-wa="' + esc(l.token) + '">' + ic("wa") + "</button>" : ""; };
+  var res = function (l) { return l.result === "Qualifié" ? '<span class="pos">Qualifié</span>' : l.result === "Expiré" ? '<span class="neg">Expiré</span>' : esc(l.result); };
+  return '<table class="tbl rs"><tr><th>Lien</th><th>Créé le</th><th>Expire le</th><th>Statut</th><th>Utilisé</th><th>Résultat</th><th></th></tr>' +
+    ls.map(function (l) { return "<tr><td><b>#" + String(l.n).padStart(3, "0") + "</b></td><td>" + fdate(l.created_at) + "</td><td>" + fdate(l.expires_at) + "</td><td>" + chip(l) + "</td><td>" + (l.claimed ? "Oui" : "Non") + "</td><td>" + res(l) + '</td><td style="text-align:right;white-space:nowrap">' + act(l) + "</td></tr>"; }).join("") + "</table>" +
+    '<div class="cards">' + ls.map(function (l) { return '<div class="mc"><div class="t"><b>Lien #' + String(l.n).padStart(3, "0") + "</b>" + chip(l) + '</div><div style="color:var(--mut);font-size:13px">Créé le ' + fdate(l.created_at) + " · expire le " + fdate(l.expires_at) + '</div><div style="font-size:13px">Utilisé : <b>' + (l.claimed ? "Oui" : "Non") + "</b> · Résultat : " + res(l) + "</div>" + (act(l) ? '<div style="display:flex;gap:8px">' + act(l) + "</div>" : "") + "</div>"; }).join("") + "</div>";
+}
+function vLinks() {
+  var s = D.stats;
+  return '<div class="note inf">' + ic("info").replace('class="i"', 'class="i" style="width:16px;height:16px;vertical-align:-3px"') + " Chaque lien est <b>à usage unique</b> : il ne peut être utilisé que par <b>un seul nouveau client</b>. Pour inviter un autre ami, générez un nouveau lien.</div>" +
+    '<div class="box"><h3>Mes liens <button class="btn g sm" data-gen style="margin-left:auto" ' + (canGen() ? "" : "disabled") + ">" + ic("plus") + " Générer un nouveau lien</button></h3>" + linksTable(D.links) + "</div>" +
+    '<div class="stats">' + stat("link", s.links, "Liens générés") + stat("users", s.referred, "Clients référés") + stat("check", s.qualified, "Qualifiés") + stat("clock", s.pending, "En attente") + "</div>" +
+    '<div class="box"><b>Expirés :</b> ' + s.expired + ' parrainage(s) · <b>Commissions obtenues :</b> ' + s.commissions + '<div style="color:var(--mut);font-size:13px;margin-top:6px">Pour protéger la confidentialité, l\'identité des salons parrainés n\'est jamais affichée.</div></div>';
+}
+function walletCards() {
+  var w = D.wallet;
+  return '<div class="bal"><div class="big"><div class="st" style="box-shadow:none;padding:0"><div class="ic" style="width:60px;height:60px">' + ic("wallet") + '</div></div><div><b>' + dh(w.available) + '</b><span style="color:var(--mut)">Solde disponible</span></div><span class="chip ok" style="margin-left:auto">Disponible</span></div>' +
+    '<div style="display:grid;align-content:center"><button class="btn g" data-r="withdraw" style="padding:16px">Demande de retrait ' + ic("arrow") + "</button></div></div>" +
+    '<div class="stats" style="grid-template-columns:repeat(3,1fr)">' + stat("trophy", dh(w.earned), "Total gagné") + stat("out", dh(w.withdrawn), "Total retiré") + stat("clock", dh(w.pendingWd), "Retrait en attente") + "</div>" +
+    (w.pendingN ? '<div class="note">Commissions à venir : ' + w.pendingN + " parrainage(s) en cours, soit " + dh(w.pendingCom) + " si tout est finalisé à temps.</div>" : "") +
+    (w.negative ? '<div class="note b">Votre solde nécessite une régularisation. Contactez l\'administrateur.</div>' : w.adjusted ? '<div class="note inf">Votre solde a été ajusté par l\'administration. Contactez le support pour tout détail.</div>' : "");
+}
+function txTable(rows) {
+  if (!rows.length) return '<div class="empty">Aucune transaction.</div>';
+  var chip = function (s) { return '<span class="chip ' + (s === "Validé" || s === "Payé" ? "ok" : s === "Rejeté" ? "bad" : "warn") + '">' + s + "</span>"; };
+  return '<table class="tbl rs"><tr><th>Date</th><th>Type</th><th>Montant</th><th>Statut</th><th>Référence</th></tr>' + rows.map(function (r) { return "<tr><td>" + fdate(r.at) + "</td><td>" + esc(r.type) + '</td><td class="' + (r.amount >= 0 ? "pos" : "neg") + '">' + (r.amount >= 0 ? "+" : "") + dh(r.amount) + "</td><td>" + chip(r.status) + "</td><td>" + esc(r.ref) + "</td></tr>"; }).join("") + "</table>" +
+    '<div class="cards">' + rows.map(function (r) { return '<div class="mc"><div class="t"><b>' + esc(r.type) + '</b><span class="' + (r.amount >= 0 ? "pos" : "neg") + '">' + (r.amount >= 0 ? "+" : "") + dh(r.amount) + '</span></div><div class="t" style="color:var(--mut);font-size:13px"><span>' + fdate(r.at) + " · " + esc(r.ref) + "</span>" + chip(r.status) + "</div></div>"; }).join("") + "</div>";
+}
+function vWallet() { return walletCards() + '<div class="box"><h3>Historique de mes transactions</h3>' + txTable(D.history.slice(0, 8)) + "</div>"; }
+function vTx() {
+  var F = [["all", "Tous"], ["earn", "Gains"], ["wd", "Retraits"], ["pending", "En attente"], ["done", "Terminés"]];
+  var rows = D.history.filter(function (r) { return filt === "all" || (filt === "earn" && r.kind === "earn") || (filt === "wd" && r.kind === "wd") || (filt === "pending" && !r.done) || (filt === "done" && r.done); });
+  return '<div class="filters">' + F.map(function (f) { return '<button data-f="' + f[0] + '" class="' + (filt === f[0] ? "on" : "") + '">' + f[1] + "</button>"; }).join("") + '</div><div class="box">' + txTable(rows) + "</div>";
+}
+function methodOf(id) { return D.program.methods.filter(function (m) { return m.id === id; })[0]; }
+function methodLabel(id) { var m = methodOf(id); return m ? m.label : id; }
+function vWd() {
+  var w = D.wallet, p = D.program, ms = p.methods;
+  var form = '<div class="box"><h3>Nouvelle demande</h3><div class="note inf">Montant minimum : <b>' + p.minWd + " DH</b>. Le montant demandé est réservé immédiatement. Une demande en attente ne peut pas être annulée : contactez l'administrateur si besoin.</div>" +
+    '<label class="l" for="wa_a">Montant (DH)</label><input id="wa_a" type="number" inputmode="numeric" min="' + p.minWd + '" max="' + Math.max(0, w.available) + '" placeholder="' + p.minWd + '">' +
+    '<div style="color:var(--mut);font-size:13px;margin-top:4px">Disponible : ' + dh(w.available) + "</div>" +
+    '<label class="l" for="wa_m">Mode de retrait</label><select id="wa_m">' + ms.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.label) + "</option>"; }).join("") + '</select><div id="wa_f"></div><div class="err" id="wa_e" hidden></div>' +
+    '<button class="btn g" id="wa_go" style="width:100%;margin-top:16px" ' + (w.available >= p.minWd ? "" : "disabled") + ">Envoyer la demande</button>" + (w.available < p.minWd ? '<div style="color:var(--mut);font-size:13px;margin-top:8px">Il vous faut au moins ' + p.minWd + " DH disponibles.</div>" : "") + "</div>";
+  var list = '<div class="box"><h3>Mes demandes</h3>' + (D.wds.length ? D.wds.map(function (x) {
+    var cl = x.status === "paid" ? "ok" : x.status === "rejected" ? "bad" : "warn";
+    return '<div class="wdc"><div class="t"><b>' + dh(x.amount) + '</b><span class="chip ' + cl + '">' + x.label + '</span></div><div style="color:var(--mut);font-size:13px">' + fdate(x.requested_at) + " · " + esc(methodLabel(x.method)) + " · #" + esc(x.id) + "</div>" +
+      (x.reason ? '<div class="neg" style="font-size:13px">Motif : ' + esc(x.reason) + "</div>" : "") + (x.status === "paid" ? '<div style="font-size:13px">Payé le ' + fdate(x.paid_at) + (x.reference ? " · Réf. " + esc(x.reference) : "") + "</div>" : "") +
+      (x.editable ? '<div><button class="btn sm" data-edit="' + esc(x.id) + '">Modifier les infos de paiement</button></div>' : x.status === "processing" ? '<div style="font-size:12px;color:var(--mut)">En cours de traitement : les informations ne sont plus modifiables.</div>' : "") + "</div>";
+  }).join("") : '<div class="empty">Aucune demande pour le moment.</div>') + "</div>";
+  return '<div class="grid2 eq">' + form + list + "</div>";
+}
+function methodFields(mid, vals) { var m = methodOf(mid); if (!m) return ""; return m.fields.map(function (f) { return '<label class="l">' + esc(f.label) + '</label><input data-k="' + esc(f.k) + '" value="' + esc(vals && vals[f.k] || "") + '" maxlength="120">'; }).join(""); }
+function collect(root) { var o = {}; $$("[data-k]", root).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o; }
+function vHelp() {
+  var p = D.program;
+  return '<div class="box faq"><h3>Comment ça marche ?</h3>' +
+    "<details open><summary>Qui peut participer ?</summary><p>Les salons BARBER JUNIOR dont l'abonnement est actif. Un salon non actif ne peut pas générer de nouveaux liens, mais ses parrainages déjà enregistrés et son solde restent valides.</p></details>" +
+    "<details><summary>Combien puis-je gagner ?</summary><p>" + p.commission + " DH par nouveau salon qualifié, une seule fois par salon. Le salon parrainé ne reçoit aucune remise.</p></details>" +
+    "<details><summary>Quand la commission est-elle créditée ?</summary><p>Quand le salon parrainé a payé la totalité du montant requis (y compris en plusieurs fois) <b>et</b> que son site est réellement activé, dans les " + p.days + " jours suivant la première visite de votre lien. Pas de commission pour les renouvellements.</p></details>" +
+    "<details><summary>Pourquoi un lien par ami ?</summary><p>Chaque lien est à usage unique : il est réservé au premier nouveau salon qui s'inscrit avec. Ouvrir un lien ne le consomme pas ; seul un nouveau salon qui s'inscrit le réclame. Un lien non utilisé expire après " + p.days + " jours.</p></details>" +
+    "<details><summary>Comment retirer mes gains ?</summary><p>Dès " + p.minWd + " DH, depuis « Demande de retrait ». Vous pouvez modifier vos informations tant que la demande est « En attente ».</p></details>" +
+    "<details><summary>Que se passe-t-il en cas de remboursement ?</summary><p>Si un client parrainé est remboursé après le crédit de la commission, celle-ci peut être annulée par l'administration.</p></details></div>" +
+    (p.text ? '<div class="note inf">' + esc(p.text) + "</div>" : "") + '<div class="box"><h3>Besoin d\'aide ?</h3><p style="margin:0;color:var(--mut)">Contactez l\'équipe BARBER JUNIOR via WhatsApp pour toute question sur vos gains ou vos retraits.</p></div>';
+}
+
+/* ============ interactions ============ */
+function refresh(then) { return api("p_data").then(function (j) { if (j && j.ok) { D = j; PROG = j.program; } else if (j && (j.error === "auth" || j.error === "locked")) { logout(); return; } render(); if (then) then(j); }).catch(function () {}); }
+function bindApp() {
+  $$("[data-r]").forEach(function (b) { b.onclick = function () { go(b.dataset.r); }; });
+  $$("[data-f]").forEach(function (b) { b.onclick = function () { filt = b.dataset.f; $("#view").innerHTML = view(); bindView(); $$("[data-f]").forEach(function (x) { x.classList.toggle("on", x.dataset.f === filt); }); }; });
+  $("#usr").onclick = function () { var d = $("#dd"); if (d.innerHTML) { d.innerHTML = ""; return; } d.innerHTML = '<div class="dlist" style="right:0"><div class="it"><b>' + esc(D.me.salon) + '</b>Partenaire depuis le ' + fdate(D.me.since) + '</div><div class="it" style="cursor:pointer" id="lo"><b>' + ic("logout").replace('class="i"', 'class="i" style="width:16px;height:16px;vertical-align:-3px"') + " Se déconnecter</b></div></div>"; $("#lo").onclick = logout; };
+  $("#bell").onclick = function () { var d = $("#dd"); if (d.innerHTML) { d.innerHTML = ""; return; } d.innerHTML = '<div class="dlist">' + (D.notifs.length ? D.notifs.slice(0, 12).map(function (n) { return '<div class="it ' + (n.read ? "" : "un") + '"><b>' + esc(n.title) + "</b>" + esc(n.body) + '<div style="color:var(--mut);font-size:11px;margin-top:3px">' + fdate(n.at, true) + "</div></div>"; }).join("") : '<div class="it">Aucune notification.</div>') + "</div>"; if (D.notifs.some(function (n) { return !n.read; })) api("p_read").then(function () { D.notifs.forEach(function (n) { n.read = true; }); var b = $("#bell b"); if (b) b.remove(); }); };
+  bindView();
+}
+function bindView() {
+  $$("[data-gen]").forEach(function (b) { b.onclick = genModal; });
+  $$("[data-copy]").forEach(function (b) { b.onclick = function () { copyTxt(url(b.dataset.copy)); }; });
+  $$("[data-wa]").forEach(function (b) { b.onclick = function () { shareWa(b.dataset.wa); }; });
+  $$("[data-edit]").forEach(function (b) { b.onclick = function () { editModal(b.dataset.edit); }; });
+  $$("#view [data-r]").forEach(function (b) { b.onclick = function () { go(b.dataset.r); }; });
+  var wm = $("#wa_m"); if (wm) { var draw = function () { $("#wa_f").innerHTML = methodFields(wm.value); }; wm.onchange = draw; draw(); $("#wa_go").onclick = submitWd; }
+}
+function copyTxt(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Lien copié ✓"); }, fb); else fb();
+  function fb() { var i = document.createElement("textarea"); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand("copy"); toast("Lien copié ✓"); } catch (e) { toast("Copiez le lien manuellement"); } i.remove(); }
+}
+function shareWa(tok) {
+  var msg = "Salam 👋 Je te recommande BARBER JUNIOR pour créer le site de réservation de ton salon. Inscris-toi avec mon lien (valable pour une seule personne) : " + url(tok);
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+}
+function modal(html) { var m = document.createElement("div"); m.className = "modalbg"; m.innerHTML = '<div class="mod" role="dialog" aria-modal="true"><button class="x" aria-label="Fermer">' + ic("x") + "</button>" + html + "</div>"; document.body.appendChild(m); m.querySelector(".x").onclick = function () { m.remove(); }; m.onclick = function (e) { if (e.target === m) m.remove(); }; return m; }
+var genBusy = false;
+function genModal() {
+  var p = D.program;
+  if (!canGen()) { toast(D.program.status !== "active" ? "Programme en pause" : D.me.status !== "active" ? "Compte suspendu" : "Abonnement non actif"); return; }
+  var m = modal('<div style="text-align:center"><div style="width:70px;height:70px;border-radius:50%;background:#fbf0d3;color:#7a5a0b;display:grid;place-items:center;margin:0 auto 8px">' + ic("gift").replace('class="i"', 'class="i" style="width:36px;height:36px"') + '</div><h2>Générer un nouveau lien</h2></div>' +
+    '<p style="text-align:center;margin:6px 0 0;color:var(--mut)">Créez un lien unique pour inviter <b>un seul</b> ami.<br><b>Chaque lien est valable pour une seule personne.</b></p>' +
+    '<div class="note inf" style="margin-top:14px">' + ic("info").replace('class="i"', 'class="i" style="width:16px;height:16px;vertical-align:-3px"') + ' <b>Un lien = un seul nouveau client.</b> Valable ' + p.days + ' jours et réservé au premier nouveau salon qui s\'inscrit. Pour inviter quelqu\'un d\'autre, générez un nouveau lien.</div><div id="gres"></div><div class="err" id="gerr" hidden></div>' +
+    '<button class="btn g" id="ggo" style="width:100%;margin-top:14px">Générer le lien</button>');
+  var nonce = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 36);
+  $("#ggo").onclick = function () {
+    if (genBusy) return; genBusy = true; var b = $("#ggo"); b.disabled = true; b.textContent = "Génération…";
+    api("p_gen", { nonce: nonce }).then(function (j) {
+      genBusy = false;
+      if (j && j.ok) { D = j; PROG = j.program; var u = url(j.token); $("#gres").innerHTML = '<div class="lkrow" style="margin-top:14px"><div class="url" style="background:#f3f4f6;border-radius:12px;padding:12px;font-size:13px;word-break:break-all;white-space:normal;flex:1">' + esc(u) + '</div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" id="gc" style="flex:1">' + ic("copy") + ' Copier</button><button class="btn wa" id="gw" style="flex:1">' + ic("wa") + " WhatsApp</button></div>"; b.textContent = "Fermer"; b.disabled = false; b.className = "btn"; b.onclick = function () { m.remove(); render(); }; $("#gc").onclick = function () { copyTxt(u); }; $("#gw").onclick = function () { shareWa(j.token); }; }
+      else { var e = $("#gerr"); e.textContent = errMsg(j); e.hidden = false; b.disabled = false; b.textContent = "Générer le lien"; }
+    }).catch(function () { genBusy = false; var e = $("#gerr"); e.textContent = "Pas de connexion."; e.hidden = false; b.disabled = false; b.textContent = "Générer le lien"; });
+  };
+}
+function submitWd() {
+  var b = $("#wa_go"), e = $("#wa_e"); e.hidden = true;
+  var amount = Math.floor(Number($("#wa_a").value)), mid = $("#wa_m").value, det = collect($("#wa_f"));
+  if (!(amount >= D.program.minWd)) { e.textContent = "Le minimum de retrait est de " + D.program.minWd + " DH."; e.hidden = false; return; }
+  if (amount > D.wallet.available) { e.textContent = "Montant supérieur à votre solde disponible."; e.hidden = false; return; }
+  if (Object.keys(det).some(function (k) { return !det[k]; })) { e.textContent = "Remplissez tous les champs."; e.hidden = false; return; }
+  b.disabled = true; b.textContent = "Envoi…";
+  api("p_wd", { amount: amount, method: mid, details: det, nonce: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 36) }).then(function (j) {
+    if (j && j.ok) { D = j; PROG = j.program; toast("Demande envoyée ✓"); render(); } else { e.textContent = errMsg(j); e.hidden = false; b.disabled = false; b.textContent = "Envoyer la demande"; }
+  }).catch(function () { e.textContent = "Pas de connexion."; e.hidden = false; b.disabled = false; b.textContent = "Envoyer la demande"; });
+}
+function editModal(id) {
+  var x = D.wds.filter(function (w) { return w.id === id; })[0]; if (!x) return;
+  var m = modal('<h2>Modifier la demande</h2><p style="margin:0;color:var(--mut);font-size:14px">' + dh(x.amount) + ' · modifiable tant que la demande est « En attente ».</p><label class="l">Mode de retrait</label><select id="em">' + D.program.methods.map(function (mm) { return '<option value="' + esc(mm.id) + '"' + (mm.id === x.method ? " selected" : "") + ">" + esc(mm.label) + "</option>"; }).join("") + '</select><div id="ef"></div><div class="err" id="ee" hidden></div><button class="btn g" id="eg" style="width:100%;margin-top:14px">Enregistrer</button>');
+  var draw = function () { $("#ef").innerHTML = methodFields($("#em").value, $("#em").value === x.method ? x.details : {}); }; $("#em").onchange = draw; draw();
+  $("#eg").onclick = function () { var det = collect($("#ef")); api("p_wd_edit", { id: id, method: $("#em").value, details: det }).then(function (j) { if (j && j.ok) { D = j; PROG = j.program; m.remove(); toast("Informations mises à jour ✓"); render(); } else { var e = $("#ee"); e.textContent = errMsg(j); e.hidden = false; } }); };
+}
+
+/* ============ démarrage ============ */
+route = pathRoute();
+api("p_settings").then(function (j) { if (j && j.ok) PROG = j; if (SES) return api("p_login"); }).then(function (j) {
+  if (SES && j && j.ok) { D = j; PROG = j.program; if (!route) route = "dashboard"; } else if (SES) { SES = null; sessionStorage.removeItem("bjp"); }
+  render();
+}).catch(function () { render(); });
+setInterval(function () { if (SES && D && !document.hidden && !document.querySelector(".modalbg") && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")) refresh(); }, 60000);
+</script>
+</body>
+</html>

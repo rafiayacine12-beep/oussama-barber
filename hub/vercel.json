@@ -25,6 +25,18 @@
     {
       "source": "/inscription",
       "destination": "/inscription.html"
+    },
+    {
+      "source": "/partners",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/partners/:path*",
+      "destination": "/partners.html"
+    },
+    {
+      "source": "/admin/partners",
+      "destination": "/index.html"
     }
   ]
 }

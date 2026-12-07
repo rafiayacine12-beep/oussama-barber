@@ -95,6 +95,9 @@ input.bad{border-color:var(--err);background:#fff5f5}
 .err.show{display:block}
 .sec{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px;margin:14px 0 0}
 .sec svg{width:17px;height:17px}
+.refb{border-radius:18px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:flex-start;background:#fff3dc;color:#6b4e07;border:1px solid #f0d9a0}
+.refb.bad{background:#fdeceb;color:#8f1d1d;border-color:#f2c2be}
+.refb button{margin-top:8px;border:0;background:var(--o);color:#fff;font-weight:800;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #thanks{display:none;text-align:center;padding:34px 14px}
 #thanks.show{display:block}
@@ -123,6 +126,7 @@ input.bad{border-color:var(--err);background:#fff5f5}
 </header>
 
 <main class="wrap">
+<div id="refBox" hidden></div>
 <div id="formView">
   <div class="stepper" id="stepper">
     <div class="st on"><b id="nA">1</b><span id="tA">Le salon</span></div>
@@ -394,7 +398,7 @@ $("f").addEventListener("submit", function(ev){
   var hours = []; document.querySelectorAll(".day").forEach(function(r){ hours.push({on:r.querySelector(".d-on").checked, a:r.querySelector(".d-a").value, b:r.querySelector(".d-b").value}); });
   var body = JSON.stringify({op:"intake", website:val("website"), salon:val("salon"), owner:val("owner"), tel:val("tel"), ville:val("ville"), addr:val("addr"),
     services:services, team:team, repos:repos, hours:hours, instagram:val("ig"), facebook:val("fb"), tiktok:val("tk"), maps:val("maps"), avis:val("avis"), couleur:color, langue:$("lang").value, creneau:$("cren").value,
-    logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData});
+    logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData, ref:REF});
   if (body.length > 4000000){ showErr("Les photos sont trop lourdes. Retirez-en quelques-unes."); return; }
   clearErr();
   var btn = $("go"); btn.disabled = true; $("goT").textContent = "Envoi en cours…";
@@ -402,7 +406,10 @@ $("f").addEventListener("submit", function(ev){
   fetch("/api/hub", {method:"POST", headers:{"Content-Type":"application/json"}, body:body})
     .then(function(r){ return r.json(); })
     .then(function(j){
-      if (j && j.ok){ $("formView").style.display = "none"; $("thanks").classList.add("show"); window.scrollTo(0,0); return; }
+      if (j && j.ok){
+        var RM = {ok:"Parrainage enregistré ✓ Merci !", existing:"Le parrainage est réservé aux nouveaux salons : votre inscription est bien reçue, sans parrainage.", used:"Ce lien avait déjà été utilisé : votre inscription est bien reçue, sans parrainage.", expired:"Ce lien a expiré : votre inscription est bien reçue, sans parrainage.", paused:"Le parrainage est temporairement indisponible : votre inscription est bien reçue.", partner:"Ce lien n'est plus valide : votre inscription est bien reçue, sans parrainage.", self:"Ce lien ne peut pas être utilisé pour ce salon : votre inscription est bien reçue.", invalid:"Ce lien n'est pas valide : votre inscription est bien reçue, sans parrainage."};
+        if (REF && j.ref && RM[j.ref]) { var pn = document.createElement("p"); pn.style.cssText = "font-weight:700;color:var(--o2)"; pn.textContent = RM[j.ref]; $("thanks").insertBefore(pn, $("thanks").children[3] || null); }
+        $("formView").style.display = "none"; $("refBox").hidden = true; $("thanks").classList.add("show"); window.scrollTo(0,0); return; }
       var m = "Une erreur est survenue. Réessayez dans un instant.";
       if (j && j.error === "busy") m = "Trop de demandes en ce moment. Réessayez dans une heure.";
       else if (j && j.error === "invalid") m = "Certaines informations sont incomplètes ou invalides (" + (j.detail || "") + ").";
@@ -411,6 +418,18 @@ $("f").addEventListener("submit", function(ev){
     .catch(function(){ showErr("Pas de connexion. Vérifiez internet et réessayez."); reset(); });
 });
 render();
+
+/* ---- parrainage (lien à usage unique) : validé côté serveur, jamais de données du parrain affichées ---- */
+var REF = ""; try { REF = new URLSearchParams(location.search).get("ref") || ""; } catch (e) {}
+(function(){
+  if (!REF) return;
+  var box = $("refBox"), WHY = {invalid:"Ce lien de parrainage n'est pas valide.", expired:"Ce lien de parrainage a expiré.", used:"Ce lien de parrainage a déjà été utilisé.", paused:"Le parrainage est temporairement indisponible.", partner:"Ce lien de parrainage n'est plus actif.", busy:"Trop de demandes, réessayez plus tard."};
+  fetch("/api/hub", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({op:"p_check", token:REF})}).then(function(r){ return r.json(); }).then(function(j){
+    box.hidden = false;
+    if (j && j.valid){ box.innerHTML = '<div class="refb"><span>🎁</span><div><b>Vous êtes invité(e) par un partenaire BARBER JUNIOR.</b><br>Ce lien est valable pour un seul nouveau salon. Terminez votre inscription ci-dessous.</div></div>'; }
+    else { box.innerHTML = '<div class="refb bad"><span>⚠️</span><div><b>' + ((j && WHY[j.reason || j.error]) || "Ce lien ne peut pas être utilisé.") + '</b><br>Vous pouvez quand même vous inscrire, sans parrainage.<br><button type="button" id="noRef">Continuer sans parrainage</button></div></div>'; $("noRef").onclick = function(){ REF = ""; box.hidden = true; }; }
+  }).catch(function(){ REF = ""; });
+})();
 </script>
 </body>
 </html>

@@ -8,6 +8,7 @@ const PREFIX = 'hub/s-';
 const SRC = 'https://raw.githubusercontent.com/rafiayacine12-beep/oussama-barber/main/';
 const SITE_FILES = ['index.html', 'admin.html', 'sw.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'vendor/qrcode.js','intro3d.js', 'intro.mp4', 'intro-poster.jpg', 'affiche.html', 'affiche-bg.jpg', 'api/ics.js'];
 const TEXT = /\.(html|js|webmanifest)$/;
+let P = null; // BARBER JUNIOR PARTNERS (lib/partners.js), branché après la définition des helpers
 
 /* ---------- storage ---------- */
 const key = () => crypto.createHash('sha256').update('barber-hub:' + (process.env.BLOB_READ_WRITE_TOKEN || '')).digest();
@@ -18,15 +19,23 @@ const fresh = () => ({ pin: null, clients: [], pays: [], settings: {}, fails: { 
 async function load() {
   const r = await list({ prefix: PREFIX });
   const latest = r.blobs.slice().sort((x, y) => (x.pathname < y.pathname ? 1 : -1))[0];
-  let url = latest && latest.url;
-  if (!url) { const l = await list({ prefix: LEGACY }); const o = l.blobs.find(x => x.pathname === LEGACY); if (!o) return fresh(); url = o.url + '?v=' + Date.now(); }
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error('storage ' + res.status);
-  return dec(Buffer.from(await res.arrayBuffer()));
+  let url = latest && latest.url, seq = latest ? parseInt(latest.pathname.slice(PREFIX.length), 10) || 0 : 0;
+  let st;
+  if (!url) { const l = await list({ prefix: LEGACY }); const o = l.blobs.find(x => x.pathname === LEGACY); if (!o) st = fresh(); else url = o.url + '?v=' + Date.now(); }
+  if (!st) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('storage ' + res.status);
+    st = dec(Buffer.from(await res.arrayBuffer()));
+  }
+  Object.defineProperty(st, '_seq', { value: seq, writable: true, enumerable: false }); // non sérialisé
+  return st;
 }
 async function save(st) {
-  const name = PREFIX + String(Date.now()).padStart(15, '0') + '.bin';
-  await put(name, enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/octet-stream' });
+  // Verrou optimiste : le nom = séquence suivante. Deux écritures concurrentes sur le même état => la 2e échoue (conflict) et est rejouée.
+  const next = Math.max((st._seq || 0) + 1, 1), name = PREFIX + String(next).padStart(15, '0') + '.bin';
+  try { await put(name, enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: false, contentType: 'application/octet-stream' }); }
+  catch (e) { if (/exist/i.test(String((e && e.message) || e))) { const c = new Error('conflict'); c.conflict = true; throw c; } throw e; }
+  st._seq = next;
   try {
     const r = await list({ prefix: PREFIX });
     const old = r.blobs.slice().sort((x, y) => (x.pathname < y.pathname ? 1 : -1)).slice(5).map(x => x.url);
@@ -245,6 +254,7 @@ async function runCron() {
     if (c.statut === 'essai' && dl !== null && dl <= 1 && c.n_trial !== today()) { c.n_trial = today(); sent += await notify(st, '⏳ ' + c.nom, dl <= 0 ? "L-essai kaysali lyoum — kellmo" : "L-essai kaysali ghedda — kellmo", 'trial-' + c.id); }
     if ((c.statut === 'bloque' || c.statut === 'expire') && c.n_blk !== c.statut) { c.n_blk = c.statut; sent += await notify(st, '🔒 ' + c.nom, c.statut === 'expire' ? "L-essai tsala w s-site tbloka" : 'Tbloka', 'blk-' + c.id); }
   }
+  try { await P.sweep(st); } catch (e) {}
   await save(st); await dailyBackup(st);
   return { ok: true, checked: cs.length, sent };
 }
@@ -297,6 +307,7 @@ async function intake(st, b) {
   const creneau = [15, 20, 30, 45, 60].includes(Number(b.creneau)) ? Number(b.creneau) : 30;
 
   let c = (st.clients || []).find(x => x.source === 'form' && x.statut === 'nouveau' && waDigits(x.telephone) === pd), isNew = false;
+  const phoneTaken = !c && (st.clients || []).concat((st.archive || []).map(a => a.client)).some(x => waDigits(x.telephone) === pd);
   if (!c) { c = { id: id8(), master_key: newKey(), admin_pin: newPin(), prix_dh: 500, abo_dh: 0, statut: 'nouveau', cree_le: today(), source: 'form' }; isNew = true; }
   const prev = c.intake || {};
   let logo_url = prev.logo_url || '', photos = prev.photos || [];
@@ -307,16 +318,35 @@ async function intake(st, b) {
   c.intake = { owner, adresse, services, equipe, repos, horaires, reseaux, maps, avis, couleur, langue, creneau, logo_choice, logo_url, photos, at: now(), n: (prev.n || 0) + 1 };
   if (isNew) st.clients.push(c);
   st.intake_log.push({ t: Date.now(), ip });
+  let refRes = { status: '' };
+  if (b.ref) { try { refRes = P.claim(st, b.ref, c, { isNew, phoneTaken, ip }); } catch (e) { refRes = { status: 'invalid' }; } }
   await save(st);
-  try { await notify(st, '🆕 Formulaire jdid', nom + ' · ' + ville, 'new-' + c.id); } catch (e) {}
-  return { ok: true };
+  try { await notify(st, '🆕 Formulaire jdid', nom + ' · ' + ville + (refRes.status === 'ok' ? ' · parrainé' : ''), 'new-' + c.id); } catch (e) {}
+  if (refRes.status === 'ok' && refRes.flags && refRes.flags.length) { try { await notify(st, '⚠️ Parrainage à vérifier', nom + ' · ' + refRes.flags.join(', '), 'flag-' + c.id); } catch (e) {} }
+  return { ok: true, ref: refRes.status || '' };
 }
 
 /* ---------- ops ---------- */
+const SWEEP_OPS = ['list', 'save', 'remote', 'deploysite', 'addpay', 'delpay', 'checkall', 'check'];
+const NORETRY = ['remote', 'deploysite', 'checkall', 'savesettings'];
 async function handle(b) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return E('nostore');
+  const retry = !NORETRY.includes(b.op);
+  for (let i = 0; ; i++) {
+    try { return await handleOnce(b); }
+    catch (e) {
+      if (!(e && e.conflict)) throw e;
+      if (!retry || i >= 5) return E('busy', 'conflict');
+      await new Promise(r => setTimeout(r, 60 + Math.random() * 200));
+    }
+  }
+}
+async function handleOnce(b) {
   const st = await load();
   if (b.op === 'intake') return intake(st, b); // public : formulaire d'inscription (pas de code)
+  if (typeof b.op === 'string' && b.op.slice(0, 2) === 'p_') { // BARBER JUNIOR PARTNERS : public / partenaire (téléphone + code admin du salon)
+    const r = await P.handlePartner(st, b); if (r.dirty) await save(st); return r.out;
+  }
   if (b.op === 'status') return { ok: true, setup: !st.pin };
   if (b.op === 'setup') {
     if (st.pin) return E('exists');
@@ -332,7 +362,12 @@ async function handle(b) {
   }
   if (st.fails.n || st.fails.until) { st.fails = { n: 0, until: 0 }; await save(st); }
   if (role === 'team' && (!TEAM_OPS.includes(b.op) || (b.op === 'remote' && !['ping', 'settrial'].includes(b.rop)))) return E('forbidden');
+  if (typeof b.op === 'string' && b.op.slice(0, 3) === 'pa_') { // admin Partners : propriétaire uniquement
+    if (role !== 'owner') return E('forbidden');
+    const r = await P.handleAdmin(st, b, role); if (r.dirty) await save(st); if (r.out && r.out.ok) r.out.role = role; return r.out;
+  }
   const out = await run(st, b, role);
+  if (out && out.ok && SWEEP_OPS.includes(b.op)) { try { if (await P.sweep(st)) await save(st); } catch (e) { if (e && e.conflict) { /* sera rejoué au prochain appel */ } else throw e; } }
   if (out && out.ok) out.role = role;
   return role === 'team' ? strip(out) : out;
 }
@@ -501,6 +536,8 @@ async function run(st, b, role) {
     default: return E('op');
   }
 }
+
+P = require('../lib/partners')({ E, waDigits, notify });
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
