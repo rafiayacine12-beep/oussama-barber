@@ -62,6 +62,11 @@ h2{font-family:var(--display);font-weight:800;font-size:34px;margin:20px 0 6px;l
 .login h1{font-family:var(--display);font-weight:900;font-size:60px;line-height:.9;text-transform:uppercase}
 .login h1 small{display:block;color:var(--or);font-size:22px;letter-spacing:.22em;margin-top:8px}
 .login p{color:var(--mute);margin:18px 0}
+.parrpromo{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#111318,#2A2F3B);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(17,19,24,.18);font:inherit;position:relative;overflow:hidden}
+.parrpromo[hidden]{display:none}.parrpromo:before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--or);opacity:.22}
+.pp-ico{font-size:30px;flex:none}.pp-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pp-txt b{font-size:16px}.pp-txt small{color:#C9CFDA;font-size:12.5px;line-height:1.35}
+.pp-go{flex:none;background:var(--or);color:#fff;font-weight:800;font-size:13px;padding:9px 12px;border-radius:12px;position:relative}
+.parrpromo.has b{color:#FFD08A}
 #parrBody label.l{display:block;margin:12px 0 4px;font-weight:700;font-size:13px}#parrBody input,#parrBody select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:var(--s1)}#parrBody .btn{margin:0}
 .pin{width:100%;text-align:center;letter-spacing:.5em;font-size:28px;padding:16px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line)}
 .pin:focus{outline:none;border-color:var(--or);background:#fff}
@@ -1054,6 +1059,11 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
           <circle cx="100" cy="108" r="6" fill="#FF6B00"/><circle cx="78" cy="152" r="17" fill="none" stroke="#FF6B00" stroke-width="7"/><circle cx="122" cy="152" r="17" fill="none" stroke="#fff" stroke-width="7"/><path d="M92 120l-8 20M108 120l8 20" stroke="#9AA3B2" stroke-width="5" stroke-linecap="round"/></g>
           <g transform="translate(20 168) rotate(-8)"><rect width="96" height="16" rx="5" fill="#fff" opacity=".92"/><rect x="4.0" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="9.4" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="14.8" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="20.2" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="25.6" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="31.0" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="36.4" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="41.8" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="47.2" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="52.6" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="58.0" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="63.4" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="68.8" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="74.2" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="79.6" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="85.0" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/><rect x="90.4" y="14" width="2.2" height="9" rx="1" fill="#fff" opacity=".92"/></g></svg>
       </div>
+      <button type="button" class="parrpromo" id="parrPromo" hidden>
+        <span class="pp-ico">🤝</span>
+        <span class="pp-txt"><b id="ppT">Rb7 100 DH 3la kol sa7eb jdid</b><small id="ppS">Sayb lien dyalek w seft-o l sa7bek. Kol wa7ed kaytsjjel, kat-rb7 nta.</small></span>
+        <span class="pp-go">Lien dyalek ›</span>
+      </button>
       <div class="kpis4" id="daySum"></div>
       <div class="quick" id="quick">
         <button type="button" data-q="add"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><b>Rendez-vous</b></button>
@@ -2530,8 +2540,24 @@ function homeList(){
   const t = today(), d = new Date(); d.setDate(d.getDate() + 1); const tmr = iso(d);
   return call("list", { from: t, to: tmr }).then(j => { const h = { t, tmr, all: j.list || [] }; cSet("home", h); return h; });
 }
+
+/* carte promo Parrainage sur l'accueil (propriétaire seulement) : motive le coiffeur ; données du Hub, silencieux si indisponible */
+function promoParr(){
+  const b = $("#parrPromo"); if (!b) return;
+  if (!isOwner()){ b.hidden = true; return; }
+  b.hidden = false; b.onclick = () => setTab("parr");
+  hubCall("p_data").then(j => {
+    if (!j || !j.ok) return; PD = j;
+    const w = j.wallet, st = j.stats, c = j.program.commission;
+    if (w.available > 0 || st.qualified > 0){
+      b.classList.add("has"); $("#ppT").textContent = "Rb7ti " + (w.available + w.withdrawn + w.pendingWd) + " DH b l-parrainage 🎉";
+      $("#ppS").textContent = st.qualified + " sa7eb khllas" + (st.pending ? " · " + st.pending + " f l-intizar" : "") + " · tqder tsa7b " + w.available + " DH";
+    } else if (st.pending){ $("#ppT").textContent = st.pending + " sa7eb f l-intizar ⏳"; $("#ppS").textContent = "Mnin y-khllso w y-tfa3al site dyalhom, kat-rb7 " + c + " DH 3la kol wa7ed."; }
+    else { $("#ppT").textContent = "Rb7 " + c + " DH 3la kol sa7eb jdid"; }
+  }).catch(() => {});
+}
 function loadHome(){
-  setHello();
+  setHello(); promoParr();
   const p = homeList(); p.catch(() => {});        // l-awla: rendez-vous dyal lyoum
   // kanbiyno dghya akhir données li kaynin, 7ta yjiw l-jdad
   const h = cGet("home");
