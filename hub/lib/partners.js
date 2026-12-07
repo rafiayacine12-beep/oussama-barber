@@ -17,12 +17,12 @@ const DEFAULT_METHODS = () => ([
 const DEFAULT_SETTINGS = () => ({ status: 'active', commission: 100, minWd: 100, days: 30, eligible: ['paye'], methods: DEFAULT_METHODS(), text: '', updated_at: '', updated_by: '' });
 
 module.exports = function (h) {
-  const { E, waDigits, notify } = h;
+  const { E, waDigits, notify, salon, applyInfo } = h;
 
   function ensure(st) {
-    if (!st.pt) st.pt = { settings: DEFAULT_SETTINGS(), partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, vlog: [] };
+    if (!st.pt) st.pt = { settings: DEFAULT_SETTINGS(), partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, refunds: [] };
     const pt = st.pt;
-    ['partners', 'links', 'refs', 'ledger', 'wds', 'audit', 'notifs', 'vlog'].forEach(k => { if (!Array.isArray(pt[k])) pt[k] = []; });
+    ['partners', 'links', 'refs', 'ledger', 'wds', 'audit', 'notifs', 'refunds'].forEach(k => { if (!Array.isArray(pt[k])) pt[k] = []; });
     pt.lock = pt.lock || {};
     pt.settings = Object.assign(DEFAULT_SETTINGS(), pt.settings || {});
     return pt;
@@ -36,9 +36,18 @@ module.exports = function (h) {
     if (pt.notifs.length > 400) pt.notifs.length = 400; return true;
   }
   const adminPush = async (st, title, body, tag) => { try { await notify(st, title, body, tag, '/'); } catch (e) {} };
-  const eligible = (st, c) => !!c && pt0(st).settings.eligible.includes(c.statut);
+  // Actif = abonnement payé (statut 'paye' venu du Code.gs du salon) ET site réellement déployé ET non bloqué.
+  const eligible = (st, c) => !!c && pt0(st).settings.eligible.includes(c.statut) && !!c.site_url && !(c.info && c.info.blocked);
   const pt0 = st => ensure(st);
   const methodsOn = pt => pt.settings.methods.filter(m => m.on);
+
+  const refunded = (pt, payId) => pt.refunds.filter(x => x.pay_id === payId).reduce((n, x) => n + x.amount, 0);
+  const netPaid = (st, pt, clientId) => (st.pays || []).filter(x => x.client_id === clientId && x.type === 'setup').reduce((n, x) => n + (Number(x.montant) || 0) - refunded(pt, x.id), 0);
+  // Un paiement lié à une commission (ou remboursé) ne peut plus être supprimé du Hub : il faut passer par un remboursement.
+  function payLocked(st, payId) {
+    const pt = ensure(st), x = (st.pays || []).find(y => y.id === String(payId)); if (!x) return false;
+    return pt.refunds.some(r => r.pay_id === x.id) || (x.type === 'setup' && pt.refs.some(r => r.client_id === x.client_id && (r.status === 'qualified' || r.status === 'refunded')));
+  }
 
   /* ---------- wallet : tout est dérivé du ledger ---------- */
   function wallet(pt, pid) {
@@ -63,7 +72,8 @@ module.exports = function (h) {
   /* ---------- authentification partenaire = identité salon existante (téléphone + code admin du salon) ---------- */
   function authPartner(st, b) {
     const pt = ensure(st), ip = String(b._ip || ''), dg = waDigits(b.tel), pin = String(b.pin || '');
-    const keys = ['i' + ip, 't' + dg].filter(k => k.length > 1), t = Date.now();
+    const known = dg.length >= 9 && (st.clients || []).some(x => waDigits(x.telephone) === dg);
+    const keys = ['i' + ip, known ? 't' + dg : ''].filter(k => k.length > 1), t = Date.now();
     for (const k of keys) { const L = pt.lock[k]; if (L && L.until && t < L.until) return { err: E('locked') }; }
     const c = dg.length >= 9 && pin ? (st.clients || []).find(x => waDigits(x.telephone) === dg && x.admin_pin && x.admin_pin.length === pin.length && crypto.timingSafeEqual(Buffer.from(x.admin_pin), Buffer.from(pin))) : null;
     if (!c) {
@@ -79,7 +89,7 @@ module.exports = function (h) {
       audit(pt, { actor: 'Partenaire', role: 'partner', action: 'partner.join', entity: 'partner', entity_id: p.id });
       note(pt, p.id, 'welcome-' + p.id, 'Bienvenue 🎉', 'Vous faites maintenant partie de BARBER JUNIOR PARTNERS.');
     }
-    if (ip) p.ip = ip;
+    if (ip && !p.ip) p.ip = ip; // 1re IP seulement : évite une écriture d état à chaque lecture
     return { c, p, pt };
   }
 
@@ -113,15 +123,12 @@ module.exports = function (h) {
   }
   // Visite publique : valide le lien et mémorise la première visite valide. Une visite ne réserve jamais le lien.
   function check(st, b) {
-    const pt = ensure(st), t = Date.now(), ip = String(b._ip || '');
-    pt.vlog = pt.vlog.filter(x => t - x.t < 3600000);
-    if (ip && pt.vlog.filter(x => x.ip === ip).length >= 120) return { out: E('busy') };
-    pt.vlog.push({ t, ip });
+    const pt = ensure(st), t = Date.now();
     const tok = clip(b.token, 80), l = tok ? pt.links.find(x => x.token === tok) : null;
     const why = linkProblem(st, l, t);
-    if (why) return { out: { ok: true, valid: false, reason: why }, dirty: true };
-    let dirty = true;
-    if (!l.first_visit_at) { l.first_visit_at = iso(t); l.status = 'visited'; }
+    if (why) return { out: { ok: true, valid: false, reason: why }, dirty: false };
+    let dirty = false;
+    if (!l.first_visit_at) { l.first_visit_at = iso(t); l.status = 'visited'; dirty = true; } // seule la 1re visite valide est mémorisée
     return { out: { ok: true, valid: true, days: pt.settings.days }, dirty };
   }
   // Attribution au moment de l'inscription d'un client réellement nouveau. Retourne un statut ('ok' ou la raison du refus).
@@ -161,7 +168,7 @@ module.exports = function (h) {
       if (c) {
         const sp = (st.pays || []).filter(x => x.client_id === c.id && x.type === 'setup').sort((a, b) => (a.date < b.date ? -1 : 1));
         const need = Number(c.prix_dh) || 0; let acc = 0, on = null;
-        for (const x of sp) { acc += Number(x.montant) || 0; if (need > 0 && acc >= need) { on = x.date; break; } }
+        for (const x of sp) { acc += (Number(x.montant) || 0) - refunded(pt, x.id); if (need > 0 && acc >= need) { on = x.date; break; } }
         if (on !== r.paid_on) { r.paid_on = on; changed = true; }
         const act = !!(c.site_url && c.statut === 'paye');
         if (act && !r.activated_at) { r.activated_at = iso(t); changed = true; }
@@ -265,19 +272,24 @@ module.exports = function (h) {
     const pt = ensure(st);
     if (b.op === 'p_settings') return { out: Object.assign({ ok: true }, publicSettings(st)), dirty: false };
     if (b.op === 'p_check') return check(st, b);
+    const snap = JSON.stringify(pt);
     const a = authPartner(st, b); if (a.err) return { out: a.err, dirty: !!a.dirty };
-    const { c, p } = a; let dirty = true, out;
+    const { c, p } = a; let out;
     switch (b.op) {
       case 'p_login': case 'p_data': out = null; break;
-      case 'p_gen': out = genLink(st, b, c, p); if (out.ok) out = { ok: true, token: out.link.token, id: out.link.id }; break;
+      case 'p_gen': {
+        // Éligibilité vérifiée en direct auprès du salon (Apps Script) avant de créer un lien ; si le salon est injoignable on garde le dernier statut connu (rafraîchi chaque jour par le cron).
+        if (c.api_url && c.master_key && salon && applyInfo) { try { const r = await salon(c, { op: 'info' }); if (r && r.ok) applyInfo(c, r); } catch (e) {} }
+        out = genLink(st, b, c, p); if (out.ok) out = { ok: true, token: out.link.token, id: out.link.id }; break;
+      }
       case 'p_wd': out = await requestWd(st, b, p); break;
       case 'p_wd_edit': out = editWd(st, b, p); break;
       case 'p_read': pt.notifs.forEach(n => { if (n.partner_id === p.id) n.read = true; }); out = { ok: true }; break;
       default: return { out: E('op'), dirty: false };
     }
-    if (out && !out.ok) return { out, dirty: true };
+    if (out && !out.ok) return { out, dirty: JSON.stringify(pt) !== snap || b.op === 'p_gen' };
     await sweep(st);
-    return { out: Object.assign(partnerData(st, c, p), out && out.token ? { token: out.token, newId: out.id } : (out && out.id ? { wdId: out.id } : {})), dirty };
+    return { out: Object.assign(partnerData(st, c, p), out && out.token ? { token: out.token, newId: out.id } : (out && out.id ? { wdId: out.id } : {})), dirty: JSON.stringify(pt) !== snap || b.op === 'p_gen' };
   }
 
   /* ---------- administration (rôle owner uniquement : vérifié dans hub.js) ---------- */
@@ -287,7 +299,7 @@ module.exports = function (h) {
       const c = clientById(st, p.client_id) || {}, w = wallet(pt, p.id), refs = pt.refs.filter(r => r.partner_id === p.id);
       return { id: p.id, client_id: p.client_id, nom: c.nom || '—', ville: c.ville || '', tel: c.telephone || '', statut_salon: c.statut || '', eligible: eligible(st, c), status: p.status, since: p.created_at, wallet: w, links: pt.links.filter(l => l.partner_id === p.id).length, refs: refs.length, qualified: refs.filter(r => r.status === 'qualified').length, flags: refs.reduce((n, r) => n + (r.flags || []).length, 0) };
     });
-    const refs = pt.refs.slice().sort((a, b) => (a.attributed_at < b.attributed_at ? 1 : -1)).map(r => { const c = clientById(st, r.client_id) || {}; return { id: r.id, partner: nm(r.partner_id), partner_id: r.partner_id, link: r.link_id, client: c.nom || '—', client_id: r.client_id, attributed_at: r.attributed_at, deadline: r.deadline, paid_on: r.paid_on, activated_at: r.activated_at, status: r.status, qualified_at: r.qualified_at, commission: r.commission, flags: r.flags || [] }; });
+    const refs = pt.refs.slice().sort((a, b) => (a.attributed_at < b.attributed_at ? 1 : -1)).map(r => { const c = clientById(st, r.client_id) || {}; return { id: r.id, partner: nm(r.partner_id), partner_id: r.partner_id, link: r.link_id, client: c.nom || '—', client_id: r.client_id, attributed_at: r.attributed_at, deadline: r.deadline, paid_on: r.paid_on, activated_at: r.activated_at, status: r.status, qualified_at: r.qualified_at, commission: r.commission, flags: r.flags || [], pays: (st.pays || []).filter(x => x.client_id === r.client_id && x.type === 'setup').map(x => ({ id: x.id, date: x.date, montant: x.montant, refunded: refunded(pt, x.id) })), refunds: pt.refunds.filter(x => x.ref_id === r.id).map(x => ({ id: x.id, reference: x.reference, amount: x.amount, kind: x.kind, at: x.at, pay_id: x.pay_id, reversal: !!x.reversal })) }; });
     const wds = pt.wds.slice().sort((a, b) => (a.requested_at < b.requested_at ? 1 : -1)).map(x => Object.assign({}, x, { partner: nm(x.partner_id), nonce: undefined }));
     const neg = partners.filter(p => p.wallet.negative);
     const sum = (f) => pt.ledger.filter(f).reduce((s, l) => s + l.amount, 0);
@@ -338,18 +350,32 @@ module.exports = function (h) {
         audit(pt, Object.assign({ action: 'referral.review', entity: 'referral', entity_id: r.id, old: r.flags, new: [], reason }, A)); r.flags = []; break;
       }
       case 'refund': {
+        // Remboursement (total ou partiel) lié à un paiement d'origine, avec référence unique. Idempotent.
         const r = pt.refs.find(x => x.id === b.id); if (!r) return { out: E('notfound'), dirty: false };
+        const pay = (st.pays || []).find(x => x.id === String(b.pay_id) && x.client_id === r.client_id && x.type === 'setup'); if (!pay) return { out: E('nopay'), dirty: false };
         const ref = clip(b.reference, 60).toUpperCase(); if (!ref) return { out: E('reference'), dirty: false };
+        const amount = Math.round((Number(b.amount) || 0) * 100) / 100; if (!(amount > 0)) return { out: E('invalid', 'amount'), dirty: false };
+        const prev = pt.refunds.find(x => x.reference === ref);
+        if (prev) return prev.pay_id === pay.id && prev.amount === amount && prev.ref_id === r.id ? { out: Object.assign({ dup: true }, adminOverview(st)), dirty: false } : { out: E('refdup'), dirty: false };
+        const left = (Number(pay.montant) || 0) - refunded(pt, pay.id);
+        if (amount > left + 1e-9) return { out: E('toomuch', left), dirty: false };
+        const full = amount >= left - 1e-9 && left >= (Number(pay.montant) || 0) - 1e-9;
+        const rf = { id: rid('RF-'), ref_id: r.id, pay_id: pay.id, client_id: r.client_id, amount, reference: ref, reason, at: iso(), by: who, kind: full ? 'total' : 'partiel', reversal: null };
+        pt.refunds.push(rf);
+        const c = clientById(st, r.client_id), need = Number(c && c.prix_dh) || 0, net = netPaid(st, pt, r.client_id);
         const com = pt.ledger.find(l => l.type === 'commission' && l.ref_id === r.id);
-        if (!com) return { out: E('nocommission'), dirty: false };
-        if (pt.ledger.some(l => l.ext === 'REV-' + ref) || pt.ledger.some(l => l.type === 'reversal' && l.related === com.id)) return { out: { ok: true, dup: true, ...adminOverview(st) }, dirty: false };
-        const before = wallet(pt, r.partner_id);
-        addLedger(pt, { partner_id: r.partner_id, ref_id: r.id, type: 'reversal', amount: -com.amount, related: com.id, ext: 'REV-' + ref, desc: 'Remboursement client', reason, by: who });
-        r.status = 'refunded';
-        const after = wallet(pt, r.partner_id);
-        audit(pt, Object.assign({ action: 'commission.reverse', entity: 'referral', entity_id: r.id, old: before.available, new: after.available, reason: reason || ref }, A));
-        if (after.negative) { audit(pt, Object.assign({ action: 'wallet.negative', entity: 'partner', entity_id: r.partner_id, new: after.available, reason: 'Commission déjà retirée : régularisation à traiter' }, A)); await adminPush(st, '⚠️ Solde négatif partenaire', 'Une commission remboursée avait déjà été retirée', 'neg-' + r.partner_id); }
-        else await adminPush(st, '↩️ Commission annulée', 'Remboursement ' + ref, 'rev-' + ref);
+        let rev = null;
+        // Règle : la commission n'existe que si le salon a payé la totalité. Si, après remboursement, il n'a plus tout payé, la commission est annulée (une seule fois).
+        if (com && net < need && !pt.ledger.some(l => l.type === 'reversal' && l.related === com.id)) {
+          const before = wallet(pt, r.partner_id);
+          rev = addLedger(pt, { partner_id: r.partner_id, ref_id: r.id, type: 'reversal', amount: -com.amount, related: com.id, refund_id: rf.id, pay_id: pay.id, ext: 'REV-' + com.id, desc: 'Remboursement client', reason, by: who });
+          if (rev) { rf.reversal = rev.id; r.status = 'refunded'; }
+          const after = wallet(pt, r.partner_id);
+          audit(pt, Object.assign({ action: 'commission.reverse', entity: 'referral', entity_id: r.id, old: before.available, new: after.available, reason: (reason || '') + ' [' + ref + ']' }, A));
+          if (after.negative) { audit(pt, Object.assign({ action: 'wallet.negative', entity: 'partner', entity_id: r.partner_id, new: after.available, reason: 'Commission déjà retirée : régularisation à traiter' }, A)); await adminPush(st, '⚠️ Solde négatif partenaire', 'Une commission remboursée avait déjà été retirée', 'neg-' + r.partner_id); }
+          else await adminPush(st, '↩️ Commission annulée', 'Remboursement ' + ref, 'rev-' + ref);
+        }
+        audit(pt, Object.assign({ action: 'refund.' + rf.kind, entity: 'payment', entity_id: pay.id, old: left, new: left - amount, reason: (reason || '') + ' [' + ref + ']' + (rev ? ' → reversal' : ' (commission inchangée)') }, A));
         break;
       }
       case 'wd': {
@@ -381,5 +407,5 @@ module.exports = function (h) {
     return { out: adminOverview(st), dirty: true };
   }
 
-  return { ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings };
+  return { ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked };
 };

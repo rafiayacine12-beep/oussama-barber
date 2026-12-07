@@ -22,3 +22,11 @@
 - Le « remboursement » n'existe pas dans le Hub : l'admin le déclare dans Partners > Références > « Remboursement client… » (référence unique).
 - Le moment du paiement complet vient de la date du paiement saisie (jour) ; l'activation est constatée au prochain passage du Hub (chaque ouverture/action admin + cron quotidien).
 - Aucune variable d'environnement nouvelle.
+
+## Final review (branche `partners`, avant merge)
+- **Éligibilité** : `statut==='paye'` ET `site_url` ET non bloqué (Code.gs peut renvoyer paid+blocked : le statut reste `paye`, d'où le test `info.blocked`). Vérifiée EN DIRECT auprès du Code.gs du salon avant chaque génération de lien (repli sur le dernier statut connu si injoignable). Les parrainages déjà enregistrés restent valides.
+- **Auth** : tel + code admin du salon ; comparaison timing-safe ; verrou 10 échecs / 15 min par IP et par téléphone existant ; le code partenaire n'ouvre ni le Hub ni `pa_*`. Limite connue : `admin_pin` est stocké en clair dans l'état chiffré AES-256-GCM (comme avant le module) ; pas de hash.
+- **Remboursement** : `pa_act refund {id, pay_id, amount, reference, reason}` ; total ou partiel ; lié au paiement `setup` d'origine ; référence unique (idempotent si mêmes valeurs, `refdup` sinon) ; plafond = reste remboursable ; un seul reversal par commission ; `delpay` refusé si le paiement est lié (`payref`).
+- **Délais** : lien non utilisé = 30 j depuis création ; qualification = 30 j depuis la 1re visite valide ; indépendants.
+- **Écritures** : `p_check` invalide et `p_data`/`p_login` en lecture n'écrivent plus l'état.
+- **Tests** : `node hub/tests/partners.test.js` (mocks, 91 contrôles) et `node hub/tests/partners.real-codegs.test.js` (vrai `backend/Code.gs` exécuté dans `vm`, 24 contrôles).

@@ -328,10 +328,9 @@ async function intake(st, b) {
 
 /* ---------- ops ---------- */
 const SWEEP_OPS = ['list', 'save', 'remote', 'deploysite', 'addpay', 'delpay', 'checkall', 'check'];
-const NORETRY = ['remote', 'deploysite', 'checkall', 'savesettings'];
 async function handle(b) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return E('nostore');
-  const retry = !NORETRY.includes(b.op);
+  const retry = true; // toutes les ops sont idempotentes ou protégées (pid, nonce) : on rejoue sur l'état le plus récent
   for (let i = 0; ; i++) {
     try { return await handleOnce(b); }
     catch (e) {
@@ -486,7 +485,7 @@ async function run(st, b, role) {
       st.pays.push({ id: id8(), client_id: c.id, date: isDate(b.date) ? b.date : today(), montant: m, type: String(b.ptype || 'setup'), note: String(b.note || '') });
       await save(st); return listOut(st);
     }
-    case 'delpay': { st.pays = st.pays.filter(p => p.id !== String(b.id)); await save(st); return listOut(st); }
+    case 'delpay': { if (P.payLocked(st, b.id)) return E('payref'); st.pays = st.pays.filter(p => p.id !== String(b.id)); await save(st); return listOut(st); }
 
     case 'addlog': {
       const c = find(st, b.client_id); if (!c) return E('notfound');
@@ -537,7 +536,7 @@ async function run(st, b, role) {
   }
 }
 
-P = require('../lib/partners')({ E, waDigits, notify });
+P = require('../lib/partners')({ E, waDigits, notify, salon, applyInfo });
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
