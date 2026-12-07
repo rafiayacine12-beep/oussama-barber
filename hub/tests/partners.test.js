@@ -292,6 +292,26 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   r = await refund(rfC, rfC.pays.find(p => p.montant === 300).id, 60, 'CUT-C2'); rfC = await refOf(cC);
   ok('CAS 3 : puis refund 60 sur la 1re → net 490 < 500 → commission annulée', r.ok && rfC.status === 'refunded' && (await wal()).available === w1.available - COM, rfC.status);
   r = await refund(rfC, 'inexistant', 10, 'X-9'); ok('refund sur un paiement qui n\'appartient pas au parrainage refusé', r.error === 'nopay', r);
+  console.log('— Fiche client du Hub : bloc Parrainage (owner seul)');
+  {
+    const cP = await referred('0600000491', [200]); // payé partiellement, parrainé
+    const LL = await O({ op: 'list' }), PP = LL.parrainage || {};
+    const pA = PP[cA.id], pB = PP[cB.id], pC = PP[cC.id], pP = PP[cP.id];
+    ok('fiche : parrain (nom) + id de lien + date d\'inscription', pA && pA.partner_nom === 'PartnerR' && /^L-/.test(pA.link_id) && !!pA.registered_at && !!pA.deadline, pA);
+    ok('fiche CAS 1 (annulée après refund) : cstat annulee, paiement/activation/dates', pA.cstat === 'annulee' && pA.status === 'refunded' && !!pA.last_pay_at && pA.site_active && !!pA.activated_at && pA.refunds.length >= 2, pA);
+    ok('fiche CAS 2 : annulée, reversal tracé dans les refunds', pB.cstat === 'annulee' && pB.refunds.some(x => x.reversal), pB);
+    ok('fiche CAS 3 : annulée après le 2e refund', pC.cstat === 'annulee', pC);
+    ok('fiche filleul payé partiellement : en attente, paiement partiel, net 200/500', pP.cstat === 'attente' && pP.pay_status === 'partiel' && pP.net === 200 && pP.prix_dh === 500 && !pP.qualified_at, pP);
+    await O({ op: 'remote', id: cP.id, rop: 'paid', montant: 300, ptype: 'setup', pid: 'rp-0600000491-9' }); await O({ op: 'pa_overview' });
+    const pQ = ((await O({ op: 'list' })).parrainage || {})[cP.id];
+    ok('fiche : après paiement complet + site actif → qualifié, date de qualification', pQ.cstat === 'qualifie' && pQ.pay_status === 'complet' && !!pQ.qualified_at && pQ.commission === COM, pQ);
+    const tl = await call({ op: 'list', pin: '5555' });
+    ok('équipe : AUCUN bloc parrainage dans list', tl.ok && tl.parrainage === undefined && !JSON.stringify(tl).includes('"partner_nom"'), Object.keys(tl));
+    const raw = JSON.stringify(PP);
+    const toks = (await O({ op: 'pa_overview' })).links.length; void toks;
+    ok('parrainage : jamais de token de lien, de PIN ni de hash scrypt', !/scrypt\$|"token"|"pin"|"h":/.test(raw) && !/"token"/.test(JSON.stringify(tl)), raw.slice(0, 80));
+    ok('un salon non parrainé n\'a pas de bloc', PP[(await O({ op: 'list' })).clients.find(x => x.telephone === '0600000401').id] === undefined);
+  }
   console.log('— Fuite du code Partner (API, notifications, appels sortants vers Apps Script, état chiffré)');
   const SEEN = []; const rawFetch = global.fetch; global.fetch = async (u, o) => { SEEN.push(String(u) + ' ' + (o && o.body || '')); return rawFetch(u, o); };
   const L = await O({ op: 'save', data: { nom: 'LeakTest', telephone: '0600000501', admin_pin: '505050', api_url: 'https://script.test/LeakTest', site_url: 'https://lk.vercel.app', prix_dh: 500 } });

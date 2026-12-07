@@ -60,7 +60,8 @@ function pub(c) {
 }
 function listOut(st) {
   const an = {}; (st.archive || []).forEach(a => { an[a.client.id] = a.client.nom; });
-  return { ok: true, clients: st.clients.map(pub), paiements: st.pays.slice().sort((a, b) => a.date < b.date ? 1 : -1), today: today(), anames: an, archived: (st.archive || []).length };
+  let pr = {}; try { pr = P.parrainage(st); } catch (e) { pr = {}; }
+  return { ok: true, parrainage: pr, clients: st.clients.map(pub), paiements: st.pays.slice().sort((a, b) => a.date < b.date ? 1 : -1), today: today(), anames: an, archived: (st.archive || []).length };
 }
 /* ---------- cycle de vie d'un barber : retrait / archive / restauration / suppression définitive ----------
    Retirer & Archiver = juste détacher du Hub (la fiche est gardée dans st.archive, site + Google Sheet jamais touchés).
@@ -213,6 +214,7 @@ const LOG_TYPES = ['appel', 'wa', 'visite', 'note', 'promesse'];
 function teamPin(st, pin) { return (st.team || []).find(t => { const a = Buffer.from(hashPin(pin, t.salt), 'hex'), b = Buffer.from(t.hash, 'hex'); return a.length === b.length && crypto.timingSafeEqual(a, b); }); }
 function strip(out) { // l-khddam (team) ma ychouf la code dyal salon la clé master
   const f = c => { if (!c) return c; const o = Object.assign({}, c); delete o.admin_pin; delete o.master_key; return o; };
+  if (out && out.parrainage) delete out.parrainage; // l'équipe ne voit pas le parrainage
   if (out && out.clients) out.clients = out.clients.map(f);
   if (out && out.client) out.client = f(out.client);
   return out;

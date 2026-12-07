@@ -546,7 +546,7 @@ async function doRefresh(){ const b = $("#refresh"); setBusy(b, true); try { con
 $("#refresh").onclick = doRefresh;
 
 async function load(){ apply(await api("list")); }
-function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; if (j.anames) S.anames = j.anames; if (j.role) setRole(j.role); }
+function apply(j){ S.clients = j.clients || S.clients; S.pays = j.paiements || S.pays; S.today = j.today || S.today; if (j.anames) S.anames = j.anames; if (j.role === "team") S.parr = {}; else if (j.parrainage) S.parr = j.parrainage; if (j.role) setRole(j.role); }
 function setRole(r){ S.role = r; document.documentElement.dataset.role = r; if (r === "team" && !["home","clients","stats"].includes(S.tab)) S.tab = "home"; }
 
 /* ---------- shell: icons, nav, theme ---------- */
@@ -858,6 +858,22 @@ function warnOf(c){
   if (st && st.pending > 0) return st.pending + " réservation(s) f l-intidar.";
   return "";
 }
+function parrHTML(c){
+  const r = (S.parr || {})[c.id]; if (!r) return "";
+  const D = d => d ? esc(fmtD(d)) : "—", dh = n => esc(String(n)) + " DH";
+  const cs = { attente: ["warn", "En attente"], qualifie: ["ok", "Qualifié"], annulee: ["bad", "Annulée"] }[r.cstat] || ["warn", "—"];
+  const ps = { aucun: ["warn", "Pas encore payé"], partiel: ["warn", "Paiement partiel"], complet: ["ok", "Payé en entier"] }[r.pay_status];
+  const row = (k, v, d) => `<div style="display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span class="muted">${k}</span><span style="text-align:right">${v}${d ? `<div class="muted" style="font-size:12px">${d}</div>` : ""}</span></div>`;
+  const rf = (r.refunds || []).map(x => `<div class="muted" style="font-size:13px">↩ ${esc(x.reference)} · ${dh(x.amount)} (${esc(x.kind)}) · ${D(x.at)}${x.reversal ? " · commission annulée" : ""}</div>`).join("");
+  return `<div class="card" id="parr" style="margin-top:14px"><h3 class="t" style="margin:0 0 8px">🤝 Parrainage</h3>
+    ${row("Apporté par", `<b>${esc(r.partner_nom)}</b>`, "Lien " + esc(r.link_id))}
+    ${row("Inscription", D(r.registered_at), r.first_visit_at ? "1re visite du lien : " + D(r.first_visit_at) : "")}
+    ${row("Paiement", `<span class="badge ${ps[0]}">${ps[1]}</span>`, dh(r.net) + " / " + dh(r.prix_dh) + (r.last_pay_at ? " · dernier : " + D(r.last_pay_at) : ""))}
+    ${row("Site activé", r.site_active ? `<span class="badge ok">Oui</span>` : `<span class="badge warn">Non</span>`, r.activated_at ? "le " + D(r.activated_at) : "")}
+    ${row("Commission", `<span class="badge ${cs[0]}">${cs[1]}</span> ${dh(r.commission)}`, r.qualified_at ? "qualifiée le " + D(r.qualified_at) : "avant le " + D(r.deadline))}
+    ${(r.flags || []).length ? row("Alertes", (r.flags || []).map(f => `<span class="badge warn">⚑ ${esc(f)}</span>`).join(" ")) : ""}
+    ${rf}</div>`;
+}
 function intakeHTML(c){
   const k = c.intake; if (!k) return "";
   const DK = [["lundi","Lun"],["mardi","Mar"],["mercredi","Mer"],["jeudi","Jeu"],["vendredi","Ven"],["samedi","Sam"],["dimanche","Dim"]];
@@ -888,6 +904,7 @@ function detailHTML(c){
     <div class="tiles"><div class="tile"><span>Inscription</span><b>${esc(fmtD(c.cree_le))}</b></div><div class="tile"><span>Réservations</span><b>${st ? st.total : "—"}</b></div><div class="tile"><span>7 jours</span><b>${st ? st.last7 : "—"}</b></div><div class="tile"><span>À encaisser</span><b>${num(due)} DH</b></div></div>
     <div class="muted">Akher réservation: ${esc(st && st.lastBooking ? st.lastBooking : "—")}${c.info_at ? " · check " + esc(c.info_at.slice(5)) : ""}</div>
     ${w ? `<div class="warn">${esc(w)}</div>` : ""}
+    ${parrHTML(c)}
     ${intakeHTML(c)}
     <h2 style="margin:16px 2px 10px">Actions rapides</h2>
     <div class="qgrid">

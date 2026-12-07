@@ -327,6 +327,28 @@ module.exports = function (h) {
   }
 
   /* ---------- administration (rôle owner uniquement : vérifié dans hub.js) ---------- */
+  /* ---------- résumé parrainage par salon (fiche client du Hub, owner only) : jamais de token, de PIN ni de hash ---------- */
+  function parrainage(st) {
+    const pt = ensure(st), out = {};
+    pt.refs.forEach(r => {
+      const p = pt.partners.find(x => x.id === r.partner_id), pc = p && clientById(st, p.client_id), l = pt.links.find(x => x.id === r.link_id) || {};
+      const sp = (st.pays || []).filter(x => x.client_id === r.client_id && x.type === 'setup').sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1));
+      const c = clientById(st, r.client_id) || {}, paid = sp.reduce((n, x) => n + (Number(x.montant) || 0), 0), net = netPaid(st, pt, r.client_id);
+      const rfs = pt.refunds.filter(x => x.ref_id === r.id);
+      const cstat = r.status === 'qualified' ? 'qualifie' : r.status === 'pending' ? 'attente' : 'annulee';
+      out[r.client_id] = {
+        ref_id: r.id, partner_nom: pc ? pc.nom : '—', partner_id: r.partner_id, link_id: r.link_id,
+        registered_at: r.registered_at, first_visit_at: l.first_visit_at || null, deadline: r.deadline,
+        prix_dh: Number(c.prix_dh) || 0, paid, net, last_pay_at: sp.length ? sp[sp.length - 1].date : null,
+        pay_status: net <= 0 ? 'aucun' : net >= (Number(c.prix_dh) || 0) && (Number(c.prix_dh) || 0) > 0 ? 'complet' : 'partiel',
+        site_active: !!(c.site_url && c.statut === 'paye'), site_url: c.site_url || '', activated_at: r.activated_at,
+        commission: r.commission, cstat, status: r.status, qualified_at: r.qualified_at || null,
+        refunds: rfs.map(x => ({ reference: x.reference, amount: x.amount, kind: x.kind, at: x.at, reversal: !!x.reversal })),
+        flags: r.flags || []
+      };
+    });
+    return out;
+  }
   function adminOverview(st) {
     const pt = ensure(st), nm = id => { const p = pt.partners.find(x => x.id === id), c = p && clientById(st, p.client_id); return c ? c.nom : '—'; };
     const partners = pt.partners.map(p => {
@@ -456,5 +478,5 @@ module.exports = function (h) {
     return { out: adminOverview(st), dirty: true };
   }
 
-  return { ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
+  return { parrainage, ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
 };
