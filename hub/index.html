@@ -457,11 +457,14 @@ textarea.tpltx{width:100%;min-height:150px;border:1px solid var(--line);border-r
 .ctf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-top:1px solid var(--line)}.ctf-i{font-size:13px;color:var(--mut);font-weight:700}
 .ctf-r{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.ctf-pp{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);margin:0}.ctf-pp select{width:auto;padding:6px 8px;margin:0}
 .pg{display:flex;gap:4px;align-items:center}.pgb{min-width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0 8px}.pgb svg{width:16px;height:16px}.pgb.on{background:var(--pri);border-color:var(--pri);color:#fff}.pgb[disabled]{opacity:.4;pointer-events:none}.pge{color:var(--mut);padding:0 4px}
-.cmenu{position:fixed;z-index:90;width:232px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,23,64,.25);padding:6px}.cmenu[hidden]{display:none}
-.cmenu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 10px;border-radius:9px;font-weight:700;font-size:13.5px;cursor:pointer}.cmenu button:hover{background:var(--soft)}.cmenu button.bad{color:var(--bad)}.cmenu svg{width:17px;height:17px;flex:none}
+.cmenu{max-height:calc(100vh - 16px);overflow:auto;position:fixed;z-index:90;width:232px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(10,23,64,.25);padding:6px}.cmenu[hidden]{display:none}
+.cmenu a,.cmenu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 10px;border-radius:9px;font-weight:700;font-size:13.5px;cursor:pointer}.cmenu a:hover,.cmenu button:hover{background:var(--soft)}.cmenu a{text-decoration:none}.cmenu button.bad{color:var(--bad)}.cmenu svg{width:17px;height:17px;flex:none}
 @media(max-width:1100px){.stats4{grid-template-columns:1fr 1fr}.ct-h{display:none}.ct-r{}}
 @media(max-width:1100px){.ct-r{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 16px}.ct-r .ct-c::before{content:attr(data-l);display:block;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:3px}.ct-r .ct-nm,.ct-r .ct-ac{grid-column:1/-1}.ct-r .ct-ac::before,.ct-r .ct-nm::before,.ct-r .ct-ref::before,.ct-r .ct-lg::before{display:none}.ct-r .ct-ref{order:-2}.ct-r .ct-lg{display:none}.ct-r .ct-ac{justify-content:space-between}.ct-r .ct-ac .btn{flex:1}}
 @media(max-width:560px){.stats4{gap:10px}.sc{padding:12px;gap:10px}.sc-i{width:38px;height:38px}.sc-t b{font-size:19px}.ctb-r{margin-left:0;width:100%;justify-content:space-between}.ctf{justify-content:center}}
+
+.ct-r:focus-visible,.pgb:focus-visible,.seg button:focus-visible,.chip:focus-visible,.cmenu a:focus-visible,.cmenu button:focus-visible,.ib:focus-visible,.btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.ctb .chip,.seg button,.pgb,.ct-dots,.cmenu button,.cmenu a,.ctf-pp select,.cadv select{cursor:pointer}.pgb:hover:not(.on):not([disabled]),.ct-dots:hover{background:var(--pri2);color:var(--pri)}.chip:hover:not(.on){border-color:var(--pri);color:var(--pri)}
 </style>
 
 </head>
@@ -660,7 +663,7 @@ document.addEventListener("click", e => {
   if (e.target.closest(".js-theme")) toggleTheme();
   if (e.target.closest(".js-logout")) doLogout("");
 });
-$("#gq").oninput = () => { S.q = $("#gq").value; if (S.tab !== "clients") setTab("clients"); else renderClients(); };
+$("#gq").oninput = () => { S.q = $("#gq").value; S.cpage = 1; if (S.tab !== "clients") setTab("clients"); else renderClients(); };
 $("#bell").onclick = () => openAlerts();
 $("#usr").onclick = () => { openModal(`<h2 style="margin-top:0">Admin</h2><p class="muted" style="margin-top:0">Super Administrateur</p><div style="display:grid;gap:8px"><button class="btn js-theme"></button><button class="btn bad js-logout"></button><button class="btn" id="d_close">Sd</button></div>`); applyTheme(); $$("#sheet .js-logout").forEach(b => b.innerHTML = I("logout") + " Khrej"); $("#d_close").onclick = closeModal; };
 
@@ -966,7 +969,7 @@ function detailHTML(c){
 function showDetail(c){ openModal(detailHTML(c) + `<button class="btn" id="d_close" style="width:100%;margin-top:14px">Sd</button>`); S.modalId = c.id; $("#d_close").onclick = closeModal; }
 function openDetail(id){
   const c = S.clients.find(x => x.id === id); if (!c) return;
-  if (S.tab === "clients" && wide()){ S.sel = id; renderClients(); } else showDetail(c);
+  showDetail(c);
 }
 /* ---------- CLIENTS : tableau paginé (données réelles du Hub, aucune donnée de démo) ---------- */
 S.cf = "all"; S.cadv = { stage: "all", pay: "all", site: "all", sort: "recent" }; S.cview = ls.get("hubCview") === "grid" ? "grid" : "table"; S.cpage = 1; S.cper = [10, 25, 50].includes(Number(ls.get("hubCper"))) ? Number(ls.get("hubCper")) : 10; S.cadvOpen = false;
@@ -1004,9 +1007,19 @@ function filteredClients(){
   return { list: list.sort(by[A.sort] || by.recent), refs };
 }
 function pageNums(p, n){ if (n <= 7) return Array.from({ length: n }, (_, i) => i + 1); const r = [1]; if (p > 3) r.push("…"); for (let i = Math.max(2, p - 1); i <= Math.min(n - 1, p + 1); i++) r.push(i); if (p < n - 2) r.push("…"); r.push(n); return r; }
+async function updSite(c){
+  S._busy = S._busy || new Set(); const k = c.id + ":upd"; if (S._busy.has(k)) return;
+  if (!c.site_slug) return toast("Had s-site ma tkhlqch mn Hub — ma ymknch yt-jedded mn hna");
+  if (!await ask({ title: "Mise à jour du site", q: "Jeddid site dyal " + c.nom + " ?", desc: "Kaydir dernière version. Les réservations w Google Sheet ma ytbeddlouch.", yes: "Jeddid", no: "Annuler" })) return;
+  S._busy.add(k); toast("Kayjeddid " + c.nom + "… (sber chwiya)");
+  try { const j = await api("deploysite", { id: c.id }); const i = S.clients.findIndex(x => x.id === c.id); if (i >= 0 && j.client) S.clients[i] = j.client; toast("Site tjedded ✓"); }
+  catch(e){ if (e.message !== "auth") toast("Ma tjeddedch: " + e.message); }
+  finally { S._busy.delete(k); }
+  refreshViews();
+}
 function clientRow(c, ref){
   const pay = payOf(c), sub = [c.ville ? esc(c.ville) : "", c.telephone ? esc(String(c.telephone).replace(/^'/, "")) : ""].filter(Boolean).join(" · ");
-  return `<div class="ct-r" data-id="${esc(c.id)}" data-open="${esc(c.id)}">
+  return `<div class="ct-r" data-id="${esc(c.id)}" data-open="${esc(c.id)}" tabindex="0" role="row">
     <div class="ct-c ct-ref" data-l="#">${ref}</div>
     <div class="ct-c ct-nm" data-l="Salon"><b>${esc(c.nom)}</b><span>${sub || "—"}</span></div>
     <div class="ct-c ct-lg" data-l="Logo">${avatar(c)}</div>
@@ -1017,15 +1030,21 @@ function clientRow(c, ref){
   </div>`;
 }
 function cMenuHTML(c){
-  const blocked = c.statut === "bloque" || c.statut === "expire", n = nextOf(c), it = (a, ic, l, cls) => `<button type="button" role="menuitem" class="${cls || ""}" data-a="${a}">${I(ic)}<span>${l}</span></button>`;
+  const blocked = c.statut === "bloque" || c.statut === "expire", base = (c.site_url || "").replace(/\/$/, ""), own = S.role !== "team";
+  const it = (a, ic, l, cls) => `<button type="button" role="menuitem" class="${cls || ""}" data-a="${a}">${I(ic)}<span>${l}</span></button>`;
+  const ln = (href, ic, l) => `<a role="menuitem" href="${esc(href)}" target="_blank" rel="noopener">${I(ic)}<span>${l}</span></a>`;
   return [
     `<button type="button" role="menuitem" data-open="${esc(c.id)}">${I("eye")}<span>Voir détails</span></button>`,
-    c.telephone ? it("call", "phone", "Appeler") : "", c.telephone ? it("wa", "msg", "WhatsApp") : "",
-    c.statut === "nouveau" ? it("kit", "box", "Kit installation", "own") : it("check", "refresh", "Vérifier / actualiser"),
-    it("edit", "edit", "Beddel (modifier)", "own"),
-    c.statut !== "paye" && c.statut !== "nouveau" ? it("paid", "check", "Khllss ✓ (marquer payé)", "own") : "",
-    c.statut !== "nouveau" ? (blocked ? it("unblock", "check", "Fta7 (débloquer)", "own") : it("block", "ban", "Bloquer", "own bad")) : "",
-    it("del", "trash", "Msse7 (supprimer)", "own bad")
+    own ? it("edit", "edit", "Modifier les informations") : "",
+    c.statut === "nouveau" ? it("kit", "box", "Kit installation", "own") : it("check", "refresh", "Actualiser (vérifier)"),
+    own && c.site_slug ? it("updsite", "refresh", "Actualiser le site") : "",
+    c.telephone ? it("wa", "msg", "WhatsApp") : "", c.telephone ? it("call", "phone", "Appeler") : "",
+    base ? ln(base, "globe", "Voir le site") : "", base ? ln(base + "/admin.html", "gear", "Admin") : "", base && own ? ln(base + "/affiche.html", "qr", "Afficher QR") : "",
+    own ? it("abo", "tag", "Modifier abonnement / prix") : "",
+    c.statut !== "nouveau" && c.statut !== "paye" ? it("plus3", "cal", "+3 jours d'essai") : "",
+    own && c.statut !== "paye" && c.statut !== "nouveau" ? it("paid", "check", "Marquer payé") : "",
+    own && c.statut !== "nouveau" ? (blocked ? it("unblock", "check", "Réactiver le client") : it("block", "ban", "Désactiver (bloquer)", "bad")) : "",
+    own ? it("del", "trash", "Supprimer le client", "bad") : ""
   ].join("");
 }
 function renderClients(){
@@ -1083,7 +1102,7 @@ function openCMenu(btn){
   m.style.top = (r.bottom + h + 8 > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + "px";
 }
 document.addEventListener("click", e => { if (!e.target.closest("[data-menu],#cmenu")) closeCMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeCMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeCMenu(); if (e.key === "Enter" && e.target.classList && e.target.classList.contains("ct-r")) openDetail(e.target.dataset.id); });
 let _cmT = 0; window.addEventListener("scroll", () => { if (Date.now() - _cmT > 400) closeCMenu(); }, { passive: true });
 
 $("#v-clients").onclick = e => { const mb = e.target.closest("[data-menu]"); if (mb){ e.stopPropagation(); openCMenu(mb); return; } if (e.target.closest("#cmenu")){ const m = $("#cmenu"), id = m.dataset.id, o = e.target.closest("[data-open]"); if (o && !e.target.closest("[data-a]")){ closeCMenu(); openDetail(id); return; } onAct(e); closeCMenu(); return; } const op = e.target.closest("[data-open]"); if (op && !e.target.closest("[data-a],[data-menu]")){ openDetail(op.dataset.open); return; } onAct(e); };
@@ -1114,6 +1133,10 @@ async function onAct(e){
     try { const j = await api("dellog", { client_id: id, id: b.dataset.lid }); const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; } catch(err){ if (err.message !== "auth") toast(err.message); }
     refreshViews(); return;
   }
+  if (a === "updsite") return updSite(c);
+  if (a === "abo"){ openEdit(c); setTimeout(() => { const f = $("#e_abo") || $("#e_prix"); if (f){ f.scrollIntoView({ block: "center" }); f.focus(); } }, 80); return; }
+  S._busy = S._busy || new Set(); const bk = id + ":" + a, guarded = ["check", "plus3", "block", "unblock", "paid"].includes(a);
+  if (guarded){ if (S._busy.has(bk)) return; S._busy.add(bk); }
   try {
     if (a === "call"){ location.href = "tel:" + String(c.telephone || "").replace(/[^\d+]/g, ""); return; }
     if (a === "cpin") return copy(c.admin_pin);
@@ -1125,7 +1148,7 @@ async function onAct(e){
     }
     setBusy(b, true);
     let j;
-    if (a === "check") j = await api("check", { id });
+    if (a === "check"){ toast("Kay-checki…"); j = await api("check", { id }); }
     else if (a === "plus3") j = await api("remote", { id, rop:"settrial", days:3, contact: ls.get("myContact") });
     else if (a === "block"){ if (!await ask({ title: "Blocage", q: "Blokih " + c.nom + " daba ?", desc: "L-clients dyalo ma ghaydkhlouch l-site.", yes: "Blokih", no: "Annuler" })) { setBusy(b, false); return; } j = await api("remote", { id, rop:"block" }); }
     else if (a === "unblock") j = await api("remote", { id, rop:"unblock" });
@@ -1136,6 +1159,7 @@ async function onAct(e){
     if (j && j.client){ const k = S.clients.findIndex(x => x.id === id); if (k >= 0) S.clients[k] = j.client; }
     if (j && j.remote === false) toast(j.error || "Salon ma jawbch"); else if (a !== "paid") toast("Tzad ✓");
   } catch(err){ if (err.message !== "auth") toast(err.message); }
+  finally { if (guarded) S._busy.delete(bk); }
   refreshViews();
 }
 
