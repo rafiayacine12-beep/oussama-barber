@@ -335,8 +335,8 @@ async function handle(b) {
     try { return await handleOnce(b); }
     catch (e) {
       if (!(e && e.conflict)) throw e;
-      if (!retry || i >= 5) return E('busy', 'conflict');
-      await new Promise(r => setTimeout(r, 60 + Math.random() * 200));
+      if (!retry || i >= 10) return E('busy', 'conflict');
+      await new Promise(r => setTimeout(r, 40 + Math.random() * 120 * (i + 1)));
     }
   }
 }

@@ -20,16 +20,21 @@ process.env.BLOB_READ_WRITE_TOKEN = 'tok';
 let OFF = 0; const rn = Date.now; Date.now = () => rn() + OFF;
 const h = require(require('path').join(__dirname, '../api/hub.js'));
 let ipn = 0;
-const call = async (b, ip) => { let out; const res = { setHeader() {}, end: x => out = JSON.parse(x), statusCode: 200 }; await h({ method: 'POST', body: b, headers: { 'x-forwarded-for': ip || ('9.9.9.' + (++ipn % 200)) }, query: {} }, res); return out; };
+const PINMAP = {};
+const call = async (b, ip) => { if (b && String(b.op).startsWith('p_') && PINMAP[b.pin] && b.op !== 'p_pin_change') b = Object.assign({}, b, { pin: PINMAP[b.pin] }); let out; const res = { setHeader() {}, end: x => out = JSON.parse(x), statusCode: 200 }; await h({ method: 'POST', body: b, headers: { 'x-forwarded-for': ip || ('9.9.9.' + (++ipn % 200)) }, query: {} }, res); return out; };
 const O = (b) => call(Object.assign({ pin: '1234' }, b), '7.7.7.7');
 let pass = 0, fail = 0; const ok = (name, c, extra) => { if (c) { pass++; console.log('  ✓', name); } else { fail++; console.log('  ✗ FAIL', name, extra !== undefined ? JSON.stringify(extra) : ''); } };
 const hours = [1,2,3,4,5,6,7].map(i => ({ on: i < 7, a: '09:00', b: '20:00' }));
 let phn = 0; const intakeB = (o) => Object.assign({ op: 'intake', salon: 'Salon ' + (++phn), owner: 'Owner', tel: '0611' + String(100000 + phn * 7).slice(-6), ville: 'Rabat', addr: 'Rue ' + phn, services: [{ n: 'Coupe', p: 50, d: 30 }], team: [], hours }, o);
 const pdata = (tel, pin) => call({ op: 'p_data', tel, pin });
 const pgen = (tel, pin, nonce) => call({ op: 'p_gen', tel, pin, nonce });
+const mapPin = a => '3' + [...a].map(d => (+d + 5) % 10).join('') + '81';
+async function givePin(id, tel, adminPin) { const r = await O({ op: 'pa_act', act: 'pin_issue', client_id: id }); const iss = r.issued.pin; const want = mapPin(adminPin);
+  const x = await call({ op: 'p_pin_change', tel, pin: iss, new_pin: want }); if (!x.ok) throw new Error('givePin ' + JSON.stringify(x)); PINMAP[adminPin] = want; return iss; }
 async function mkSalon(nom, tel, pin, opts) { // client existant payé + site
   const r = await O({ op: 'save', data: { nom, telephone: tel, admin_pin: pin, api_url: 'https://script.test/' + nom, site_url: opts && opts.nosite ? '' : 'https://' + nom + '.vercel.app', prix_dh: 500 } });
   const id = r.client.id; if (!(opts && opts.unpaid)) { await O({ op: 'remote', id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'init-' + id }); } else await O({ op: 'remote', id, rop: 'ping' });
+  if (opts && (opts.unpaid || opts.nosite)) PINMAP[pin] = (await O({ op: 'pa_act', act: 'pin_issue', client_id: id })).issued.pin; else await givePin(id, tel, pin);
   return id;
 }
 async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau client avec le token, le fait payer et activer
@@ -41,6 +46,7 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   console.log('— Éligibilité');
   const P1 = await mkSalon('PartnerA', '0600000001', '111111');
   const Q = await O({ op: 'save', data: { nom: 'Inactif', telephone: '0600000002', admin_pin: '222222' } });
+  PINMAP['222222'] = (await O({ op: 'pa_act', act: 'pin_issue', client_id: Q.client.id })).issued.pin;
   let r = await call({ op: 'p_login', tel: '0600000001', pin: '111111' });
   ok('1 partenaire actif se connecte', r.ok && r.me.eligible && r.program.commission === 100, r);
   r = await call({ op: 'p_login', tel: '0600000002', pin: '222222' }); ok('2 salon non actif refusé', r.error === 'noteligible', r);
@@ -206,5 +212,39 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   const ids = []; for (let i = 0; i < 6; i++) { const x = await O({ op: 'save', data: { nom: 'Conc' + i, telephone: '06990000' + (10 + i) } }); ids.push(x.client.id); }
   const rs = await Promise.all(ids.map((id, i) => O({ op: 'save', data: { id, ville: 'V' + i } })).concat(ids.map((id, i) => O({ op: 'addpay', client_id: id, montant: 10 + i, type: 'autre' }))));
   const L = await O({ op: 'list' }); ok('12 écritures simultanées : toutes appliquées', rs.every(x => x.ok) && ids.every((id, i) => L.clients.find(c => c.id === id).ville === 'V' + i), rs.map(x => x.error).filter(Boolean));
+  console.log('— Partner PIN indépendant (scrypt)');
+  const PL = require(require('path').join(__dirname, '../lib/partners.js'))({ E: x => ({ ok: false, error: x }), waDigits: x => x });
+  const h1 = await PL._pin.hashPin('48271936'), h2 = await PL._pin.hashPin('48271936');
+  ok('hash scrypt N=32768, sel aléatoire (2 hash du même code différents)', h1.startsWith('scrypt$32768$8$1$') && h1 !== h2 && !h1.includes('48271936'), h1.slice(0, 30));
+  ok('verify bon / mauvais code / sans enregistrement', (await PL._pin.verifyPin('48271936', h1)) && !(await PL._pin.verifyPin('48271937', h1)) && !(await PL._pin.verifyPin('48271936', undefined)));
+  const R = await O({ op: 'save', data: { nom: 'PinTest', telephone: '0600000301', admin_pin: '303030', api_url: 'https://script.test/PinTest', site_url: 'https://pt.vercel.app', prix_dh: 500 } });
+  await O({ op: 'remote', id: R.client.id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'pt-1' });
+  r = await call({ op: 'p_login', tel: '0600000301', pin: '303030' }); ok('code admin du salon refusé pour Partners (aucun code Partner)', r.error === 'auth', r);
+  const iss = await O({ op: 'pa_act', act: 'pin_issue', client_id: R.client.id }); const prov = iss.issued.pin;
+  ok('code provisoire 8 chiffres généré', /^\d{8}$/.test(prov) && prov !== '303030', prov.length);
+  r = await call({ op: 'p_login', tel: '0600000301', pin: '303030' }); ok('code admin toujours refusé après création du code Partner', r.error === 'auth', r);
+  r = await call({ op: 'p_login', tel: '0600000301', pin: prov }); ok('connexion avec le code provisoire : changement exigé', r.ok && r.must_change === true, r);
+  r = await call({ op: 'p_data', tel: '0600000301', pin: prov }); ok('code provisoire : aucune autre opération permise', r.error === 'mustchange', r);
+  r = await call({ op: 'p_gen', tel: '0600000301', pin: prov, nonce: 'z' }); ok('code provisoire : génération de lien bloquée', r.error === 'mustchange', r);
+  for (const [w, why] of [['12345678', 'suite'], ['11111111', 'répété'], ['0600000301', 'tel'], ['30303030', 'format'], ['1234', 'court'], ['abcdefgh', 'lettres'], ['99303030', 'contient code admin'], [prov, 'identique']]) {
+    r = await call({ op: 'p_pin_change', tel: '0600000301', pin: prov, new_pin: w }); ok('nouveau code refusé : ' + why, !r.ok, r);
+  }
+  r = await call({ op: 'p_pin_change', tel: '0600000301', pin: 'mauvais1', new_pin: '58203947' }); ok('changement sans ancien code valide refusé', r.error === 'auth', r);
+  r = await call({ op: 'p_pin_change', tel: '0600000301', pin: prov, new_pin: '58203947' }); ok('changement accepté', r.ok && r.changed, r);
+  r = await call({ op: 'p_login', tel: '0600000301', pin: prov }); ok('ancien code provisoire invalidé', r.error === 'auth', r);
+  r = await call({ op: 'p_login', tel: '0600000301', pin: '58203947' }); ok('nouveau code actif, plus de changement exigé', r.ok && !r.must_change, r);
+  const raw2 = JSON.stringify([r, await O({ op: 'list' }), await O({ op: 'pa_overview' })]);
+  ok('aucun code / hash visible dans list, overview, p_login', !raw2.includes('scrypt$') && !raw2.includes('58203947') && !raw2.includes(prov), 0);
+  r = await call({ op: 'list', pin: '58203947' }); ok('code Partner ≠ Hub', r.error === 'pin', r);
+  r = await call({ op: 'pa_overview', pin: '58203947' }); ok('code Partner ≠ admin', !r.ok, r);
+  const ov3 = await O({ op: 'pa_overview' }); ok('audit : création + changement, sans le code', ov3.audit.some(x => x.action === 'partner_pin.create') && ov3.audit.some(x => x.action === 'partner_pin.change') && !JSON.stringify(ov3.audit).includes('58203947') && !JSON.stringify(ov3.audit).includes(prov), ov3.audit.length);
+  ok('liste clients Hub inclut has_pin', ov3.clients.find(x => x.id === R.client.id).has_pin === true);
+  const iss2 = await O({ op: 'pa_act', act: 'pin_issue', client_id: R.client.id });
+  r = await call({ op: 'p_login', tel: '0600000301', pin: '58203947' }); ok('réinitialisation : ancien code invalidé', r.error === 'auth', r);
+  r = await call({ op: 'p_login', tel: '0600000301', pin: iss2.issued.pin }); ok('réinitialisation : nouveau provisoire valable, changement exigé', r.ok && r.must_change, r);
+  r = await O({ op: 'pa_act', act: 'pin_issue', client_id: R.client.id, new_pin: '00000000', partner_pin: '00000000' }); ok('le code ne peut pas être imposé par la requête', r.ok && r.issued.pin !== '00000000', 0);
+  r = await call({ op: 'pa_act', pin: '5555', act: 'pin_issue', client_id: R.client.id }); ok('équipe : création de code refusée', r.error === 'forbidden', r);
+  r = await O({ op: 'pa_act', act: 'pin_revoke', client_id: R.client.id }); r = await call({ op: 'p_login', tel: '0600000301', pin: iss2.issued.pin }); ok('révocation : accès coupé', r.error === 'auth', r);
+  let lkp = 0; for (let i = 0; i < 12; i++) { const x = await call({ op: 'p_login', tel: '0600000301', pin: '1111111' + i }, '6.6.6.6'); if (x.error === 'locked') lkp++; } ok('rate limit toujours actif sur le code Partner', lkp >= 1, lkp);
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

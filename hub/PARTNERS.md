@@ -30,3 +30,12 @@
 - **Délais** : lien non utilisé = 30 j depuis création ; qualification = 30 j depuis la 1re visite valide ; indépendants.
 - **Écritures** : `p_check` invalide et `p_data`/`p_login` en lecture n'écrivent plus l'état.
 - **Tests** : `node hub/tests/partners.test.js` (mocks, 91 contrôles) et `node hub/tests/partners.real-codegs.test.js` (vrai `backend/Code.gs` exécuté dans `vm`, 24 contrôles).
+
+## Code Partner indépendant (décision finale)
+- Connexion Partners = téléphone du salon + **code Partner** (`st.pt.pins[client_id]`), distinct de `admin_pin` (inchangé, toujours utilisé par le Hub / l'espace salon). Le code admin n'ouvre plus Partners ; le code Partner n'ouvre ni le Hub ni l'admin.
+- Stockage : scrypt (N=32768, r=8, p=1), sel aléatoire 16 o par code, empreinte 64 o, comparaison à temps constant ; vérification factice même si aucun code n'existe (pas de fuite par le temps). Format `scrypt$N$r$p$sel$hash` (paramètres relus à la vérification → durcissables sans migration). Jamais en clair, jamais renvoyé par une API, jamais dans l'audit.
+- **Création / réinitialisation** (Hub → onglet Partners → « Accès Partner ») : réservé au rôle owner ; le serveur génère un code provisoire à 8 chiffres (`crypto.randomInt`), l'affiche UNE fois à l'admin (réponse `no-store`), le hache et marque `must_change`. L'admin le transmet au salon (WhatsApp).
+- **Premier accès** : le partenaire doit choisir son code (8–12 chiffres, ni suite, ni chiffres répétés, ni lié au téléphone / au code admin, ≠ ancien) ; tant que ce n'est pas fait, toute autre opération renvoie `mustchange`.
+- **Changement** : `p_pin_change` (ancien code requis) depuis Aide & Support. **Réinitialisation** : l'admin régénère un provisoire (l'ancien est invalidé et le verrou levé). **Révocation** : `pin_revoke`.
+- Journal d'audit : `partner_pin.create|reset|change|revoke` (sans aucune valeur). Verrouillage 10 échecs / 15 min par IP et par téléphone existant : inchangé.
+- Migration : aucun partenaire existant n'a de code → aucun accès tant que l'admin n'en a pas créé un (comportement volontaire).

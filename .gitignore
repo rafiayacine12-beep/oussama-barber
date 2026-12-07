@@ -1,0 +1,4 @@
+
+# secrets locaux
+*.env
+.barber-staging.env

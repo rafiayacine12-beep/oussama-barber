@@ -183,7 +183,7 @@ function api(op, data) {
   var body = Object.assign({ op: op }, data || {}); if (SES && op.indexOf("p_") === 0 && op !== "p_settings" && op !== "p_check") { body.tel = SES.tel; body.pin = SES.pin; }
   return fetch("/api/hub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
 }
-var ERR = { auth: "Téléphone ou code incorrect.", locked: "Trop de tentatives. Réessayez dans 15 minutes.", noteligible: "Le programme est réservé aux salons BARBER JUNIOR dont l'abonnement est actif.", paused: "Le programme est temporairement en pause.", suspended: "Votre compte partenaire est suspendu.", wait: "Un instant… évitez de cliquer deux fois.", toomany: "Trop de demandes ouvertes.", min: "Montant inférieur au minimum de retrait.", balance: "Montant supérieur à votre solde disponible.", detail: "Merci de remplir tous les champs du mode de retrait.", method: "Mode de retrait indisponible.", locked_wd: "Cette demande ne peut plus être modifiée.", busy: "Serveur occupé, réessayez.", server: "Erreur du serveur." };
+var ERR = { mustchange: "Choisissez d'abord votre nouveau code.", invalid: "Code refusé : 8 à 12 chiffres, pas de suite (12345678), pas de chiffres répétés, différent de votre téléphone et de l'ancien code.", auth: "Téléphone ou code incorrect.", locked: "Trop de tentatives. Réessayez dans 15 minutes.", noteligible: "Le programme est réservé aux salons BARBER JUNIOR dont l'abonnement est actif.", paused: "Le programme est temporairement en pause.", suspended: "Votre compte partenaire est suspendu.", wait: "Un instant… évitez de cliquer deux fois.", toomany: "Trop de demandes ouvertes.", min: "Montant inférieur au minimum de retrait.", balance: "Montant supérieur à votre solde disponible.", detail: "Merci de remplir tous les champs du mode de retrait.", method: "Mode de retrait indisponible.", locked_wd: "Cette demande ne peut plus être modifiée.", busy: "Serveur occupé, réessayez.", server: "Erreur du serveur." };
 var D = null, PROG = null, route = "", filt = "all";
 function errMsg(j) { return ERR[j && j.error] || "Une erreur est survenue."; }
 
@@ -228,9 +228,9 @@ function bindLanding() {
 }
 function loginModal() {
   var m = document.createElement("div"); m.className = "modalbg";
-  m.innerHTML = '<div class="mod" role="dialog" aria-modal="true"><button class="x" aria-label="Fermer">' + ic("x") + '</button><h2>Espace partenaire</h2><p style="margin:0;color:var(--mut);font-size:14px">Connectez-vous avec le téléphone de votre salon et son code admin.</p>' +
+  m.innerHTML = '<div class="mod" role="dialog" aria-modal="true"><button class="x" aria-label="Fermer">' + ic("x") + '</button><h2>Espace partenaire</h2><p style="margin:0;color:var(--mut);font-size:14px">Connectez-vous avec le téléphone de votre salon et votre code Partner (remis par BARBER JUNIOR).</p>' +
     '<label class="l" for="lt">Téléphone du salon</label><input id="lt" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78">' +
-    '<label class="l" for="lp">Code admin du salon</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">' +
+    '<label class="l" for="lp">Code Partner</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••••">' +
     '<div class="err" id="le" hidden></div><button class="btn g" id="lgo" style="width:100%;margin-top:16px">Se connecter</button>' +
     '<div class="note" style="margin-top:14px">Pas encore client BARBER JUNIOR ? Le programme est réservé aux salons actifs. Contactez-nous pour créer votre site.</div></div>';
   document.body.appendChild(m);
@@ -241,12 +241,28 @@ function loginModal() {
     var b = $("#lgo"); b.disabled = true; b.textContent = "Connexion…";
     SES = { tel: t, pin: p };
     api("p_login").then(function (j) {
-      if (j && j.ok) { sessionStorage.setItem("bjp", JSON.stringify(SES)); D = j; PROG = j.program; m.remove(); route = pathRoute() || "dashboard"; go(route, true); }
+      if (j && j.ok) { sessionStorage.setItem("bjp", JSON.stringify(SES)); D = j; PROG = j.program; m.remove(); route = pathRoute() || "dashboard"; go(route, true); if (j.must_change) pinModal(true); }
       else { SES = null; e.textContent = errMsg(j); e.hidden = false; b.disabled = false; b.textContent = "Se connecter"; }
     }).catch(function () { SES = null; e.textContent = "Pas de connexion."; e.hidden = false; b.disabled = false; b.textContent = "Se connecter"; });
   };
   $("#lgo").onclick = go1; m.onkeydown = function (ev) { if (ev.key === "Enter") go1(); };
   setTimeout(function () { $("#lt").focus(); }, 50);
+}
+function pinModal(force) {
+  var m = modal('<h2>' + (force ? 'Choisissez votre code personnel' : 'Changer mon code') + '</h2><p style="margin:0;color:var(--mut);font-size:14px">' + (force ? 'Le code reçu est provisoire. ' : '') + '8 à 12 chiffres, sans suite (12345678) ni chiffres répétés. Ne le partagez avec personne : l\'équipe ne peut pas le relire.</p>' +
+    '<label class="l" for="np1">Nouveau code</label><input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12">' +
+    '<label class="l" for="np2">Confirmer le code</label><input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12">' +
+    '<div class="err" id="npe" hidden></div><button class="btn g" id="npgo" style="width:100%;margin-top:16px">Enregistrer</button>');
+  if (force) { m.onclick = null; m.querySelector(".x").onclick = function () { m.remove(); logout(); }; }
+  $("#npgo").onclick = function () {
+    var a = $("#np1").value.trim(), b = $("#np2").value.trim(), e = $("#npe"); e.hidden = true;
+    if (a !== b) { e.textContent = "Les deux codes sont différents."; e.hidden = false; return; }
+    var btn = this; btn.disabled = true;
+    api("p_pin_change", { new_pin: a }).then(function (j) {
+      if (j && j.ok) { SES.pin = a; sessionStorage.setItem("bjp", JSON.stringify(SES)); m.remove(); toast("Code enregistré ✓"); refresh(); }
+      else { e.textContent = errMsg(j); e.hidden = false; btn.disabled = false; }
+    }).catch(function () { e.textContent = "Pas de connexion."; e.hidden = false; btn.disabled = false; });
+  };
 }
 function logout() { SES = null; D = null; sessionStorage.removeItem("bjp"); try { history.pushState({}, "", "/partners"); } catch (e) {} route = ""; render(); }
 
@@ -357,7 +373,8 @@ function methodFields(mid, vals) { var m = methodOf(mid); if (!m) return ""; ret
 function collect(root) { var o = {}; $$("[data-k]", root).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o; }
 function vHelp() {
   var p = D.program;
-  return '<div class="box faq"><h3>Comment ça marche ?</h3>' +
+  return '<div class="box" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div><b>Sécurité</b><div style="color:var(--mut);font-size:13px">Votre code Partner est indépendant du code admin de votre salon.</div></div><button class="btn" id="chpin" style="margin-left:auto">Changer mon code</button></div>' +
+    '<div class="box faq"><h3>Comment ça marche ?</h3>' +
     "<details open><summary>Qui peut participer ?</summary><p>Les salons BARBER JUNIOR dont l'abonnement est actif. Un salon non actif ne peut pas générer de nouveaux liens, mais ses parrainages déjà enregistrés et son solde restent valides.</p></details>" +
     "<details><summary>Combien puis-je gagner ?</summary><p>" + p.commission + " DH par nouveau salon qualifié, une seule fois par salon. Le salon parrainé ne reçoit aucune remise.</p></details>" +
     "<details><summary>Quand la commission est-elle créditée ?</summary><p>Quand le salon parrainé a payé la totalité du montant requis (y compris en plusieurs fois) <b>et</b> que son site est réellement activé, dans les " + p.days + " jours suivant la première visite de votre lien. Pas de commission pour les renouvellements.</p></details>" +
@@ -378,6 +395,7 @@ function bindApp() {
 }
 function bindView() {
   $$("[data-gen]").forEach(function (b) { b.onclick = genModal; });
+  var cp = $("#chpin"); if (cp) cp.onclick = function () { pinModal(false); };
   $$("[data-copy]").forEach(function (b) { b.onclick = function () { copyTxt(url(b.dataset.copy)); }; });
   $$("[data-wa]").forEach(function (b) { b.onclick = function () { shareWa(b.dataset.wa); }; });
   $$("[data-edit]").forEach(function (b) { b.onclick = function () { editModal(b.dataset.edit); }; });

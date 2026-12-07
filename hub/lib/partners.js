@@ -10,6 +10,28 @@ const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]
 const casaDate = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Africa/Casablanca' });
 const MAX_OPEN_LINKS = 20;
 
+/* ---------- Code Partner : indépendant du code admin du salon, jamais stocké en clair ----------
+   scrypt (N=2^15, r=8, p=1) + sel aléatoire de 16 octets par code, empreinte de 64 octets, comparaison à temps constant.
+   Format : scrypt$N$r$p$sel_b64$hash_b64 (les paramètres sont relus à la vérification : on peut les durcir plus tard). */
+const SCRYPT = { N: 32768, r: 8, p: 1, len: 64 };
+const scrypt = (pw, salt, o) => new Promise((res, rej) => crypto.scrypt(String(pw), salt, o.len, { N: o.N, r: o.r, p: o.p, maxmem: 128 * 1024 * 1024 }, (e, k) => e ? rej(e) : res(k)));
+async function hashPin(pin) { const salt = crypto.randomBytes(16), k = await scrypt(pin, salt, SCRYPT); return ['scrypt', SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString('base64'), k.toString('base64')].join('$'); }
+const DUMMY = 'scrypt$32768$8$1$' + Buffer.alloc(16, 7).toString('base64') + '$' + Buffer.alloc(64, 9).toString('base64');
+async function verifyPin(pin, stored) { // même coût de calcul qu'il y ait ou non un code enregistré (pas de fuite par le temps de réponse)
+  const f = String(stored || DUMMY).split('$'); if (f[0] !== 'scrypt' || f.length !== 6) return false;
+  const o = { N: +f[1], r: +f[2], p: +f[3], len: 64 };
+  try { const want = Buffer.from(f[5], 'base64'), got = await scrypt(pin, Buffer.from(f[4], 'base64'), o); return !!stored && want.length === got.length && crypto.timingSafeEqual(want, got); } catch (e) { return false; }
+}
+const newPartnerPin = () => String(crypto.randomInt(0, 100000000)).padStart(8, '0');
+function pinProblem(pin, c) { // règles du code choisi par le partenaire
+  pin = String(pin || ''); if (!/^[0-9]{8,12}$/.test(pin)) return 'format';
+  if (/^(.)\1+$/.test(pin)) return 'weak';
+  const asc = '01234567890123456789', desc = '98765432109876543210'; if (asc.includes(pin) || desc.includes(pin)) return 'weak';
+  const dg = String(c && c.telephone || '').replace(/\D/g, ''); if (dg && (dg.endsWith(pin) || pin.endsWith(dg.slice(-8)))) return 'weak';
+  if (c && c.admin_pin && pin.includes(String(c.admin_pin))) return 'weak';
+  return '';
+}
+
 const DEFAULT_METHODS = () => ([
   { id: 'cash', label: 'Cash (remise en main propre)', on: true, fields: [{ k: 'beneficiaire', label: 'Nom du bénéficiaire' }, { k: 'ville', label: 'Ville de remise' }] },
   { id: 'virement', label: 'Virement bancaire', on: true, fields: [{ k: 'titulaire', label: 'Titulaire du compte' }, { k: 'banque', label: 'Banque' }, { k: 'rib', label: 'RIB' }] }
@@ -20,10 +42,10 @@ module.exports = function (h) {
   const { E, waDigits, notify, salon, applyInfo } = h;
 
   function ensure(st) {
-    if (!st.pt) st.pt = { settings: DEFAULT_SETTINGS(), partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, refunds: [] };
+    if (!st.pt) st.pt = { settings: DEFAULT_SETTINGS(), partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, refunds: [], pins: {} };
     const pt = st.pt;
     ['partners', 'links', 'refs', 'ledger', 'wds', 'audit', 'notifs', 'refunds'].forEach(k => { if (!Array.isArray(pt[k])) pt[k] = []; });
-    pt.lock = pt.lock || {};
+    pt.lock = pt.lock || {}; pt.pins = pt.pins || {};
     pt.settings = Object.assign(DEFAULT_SETTINGS(), pt.settings || {});
     return pt;
   }
@@ -70,12 +92,15 @@ module.exports = function (h) {
   };
 
   /* ---------- authentification partenaire = identité salon existante (téléphone + code admin du salon) ---------- */
-  function authPartner(st, b) {
+  async function authPartner(st, b) {
     const pt = ensure(st), ip = String(b._ip || ''), dg = waDigits(b.tel), pin = String(b.pin || '');
     const known = dg.length >= 9 && (st.clients || []).some(x => waDigits(x.telephone) === dg);
     const keys = ['i' + ip, known ? 't' + dg : ''].filter(k => k.length > 1), t = Date.now();
     for (const k of keys) { const L = pt.lock[k]; if (L && L.until && t < L.until) return { err: E('locked') }; }
-    const c = dg.length >= 9 && pin ? (st.clients || []).find(x => waDigits(x.telephone) === dg && x.admin_pin && x.admin_pin.length === pin.length && crypto.timingSafeEqual(Buffer.from(x.admin_pin), Buffer.from(pin))) : null;
+    const cand = dg.length >= 9 && pin && pin.length <= 64 ? (st.clients || []).find(x => waDigits(x.telephone) === dg) : null;
+    const rec = cand && pt.pins[cand.id];
+    const good = await verifyPin(pin, rec && rec.h);          // le code ADMIN du salon n'est jamais accepté ici
+    const c = good ? cand : null;
     if (!c) {
       keys.forEach(k => { const L = pt.lock[k] || { n: 0, until: 0 }; L.n++; if (L.n >= 10) { L.until = t + 15 * 60000; L.n = 0; } pt.lock[k] = L; });
       const ks = Object.keys(pt.lock); if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(k => delete pt.lock[k]);
@@ -90,7 +115,7 @@ module.exports = function (h) {
       note(pt, p.id, 'welcome-' + p.id, 'Bienvenue 🎉', 'Vous faites maintenant partie de BARBER JUNIOR PARTNERS.');
     }
     if (ip && !p.ip) p.ip = ip; // 1re IP seulement : évite une écriture d état à chaque lecture
-    return { c, p, pt };
+    return { c, p, pt, must: !!(rec && rec.must_change) };
   }
 
   /* ---------- liens à usage unique ---------- */
@@ -273,10 +298,19 @@ module.exports = function (h) {
     if (b.op === 'p_settings') return { out: Object.assign({ ok: true }, publicSettings(st)), dirty: false };
     if (b.op === 'p_check') return check(st, b);
     const snap = JSON.stringify(pt);
-    const a = authPartner(st, b); if (a.err) return { out: a.err, dirty: !!a.dirty };
+    const a = await authPartner(st, b); if (a.err) return { out: a.err, dirty: !!a.dirty };
     const { c, p } = a; let out;
+    if (a.must && b.op !== 'p_login' && b.op !== 'p_pin_change') return { out: E('mustchange'), dirty: JSON.stringify(pt) !== snap };
     switch (b.op) {
       case 'p_login': case 'p_data': out = null; break;
+      case 'p_pin_change': {
+        const why = pinProblem(b.new_pin, c); if (why) return { out: E('invalid', 'pin_' + why), dirty: JSON.stringify(pt) !== snap };
+        if (String(b.new_pin) === String(b.pin)) return { out: E('invalid', 'pin_same'), dirty: JSON.stringify(pt) !== snap };
+        pt.pins[c.id] = { h: await hashPin(b.new_pin), must_change: false, at: iso(), by: 'partner' };
+        audit(pt, { actor: 'Partenaire', role: 'partner', action: 'partner_pin.change', entity: 'partner', entity_id: p.id, reason: '' });
+        note(pt, p.id, 'pin-' + Date.now(), 'Code modifié', 'Votre code Partner a été modifié. Si ce n\'est pas vous, contactez l\'administrateur.');
+        return { out: { ok: true, changed: true }, dirty: true };
+      }
       case 'p_gen': {
         // Éligibilité vérifiée en direct auprès du salon (Apps Script) avant de créer un lien ; si le salon est injoignable on garde le dernier statut connu (rafraîchi chaque jour par le cron).
         if (c.api_url && c.master_key && salon && applyInfo) { try { const r = await salon(c, { op: 'info' }); if (r && r.ok) applyInfo(c, r); } catch (e) {} }
@@ -289,7 +323,7 @@ module.exports = function (h) {
     }
     if (out && !out.ok) return { out, dirty: JSON.stringify(pt) !== snap || b.op === 'p_gen' };
     await sweep(st);
-    return { out: Object.assign(partnerData(st, c, p), out && out.token ? { token: out.token, newId: out.id } : (out && out.id ? { wdId: out.id } : {})), dirty: JSON.stringify(pt) !== snap || b.op === 'p_gen' };
+    return { out: Object.assign(partnerData(st, c, p), a.must ? { must_change: true } : {}, out && out.token ? { token: out.token, newId: out.id } : (out && out.id ? { wdId: out.id } : {})), dirty: JSON.stringify(pt) !== snap || b.op === 'p_gen' };
   }
 
   /* ---------- administration (rôle owner uniquement : vérifié dans hub.js) ---------- */
@@ -305,6 +339,7 @@ module.exports = function (h) {
     const sum = (f) => pt.ledger.filter(f).reduce((s, l) => s + l.amount, 0);
     return {
       ok: true, settings: pt.settings,
+      clients: (st.clients || []).filter(c => waDigits(c.telephone).length >= 9).map(c => ({ id: c.id, nom: c.nom, ville: c.ville || '', statut: c.statut, eligible: eligible(st, c), has_pin: !!pt.pins[c.id] })),
       stats: { partners: partners.length, active: partners.filter(p => p.status === 'active').length, suspended: partners.filter(p => p.status === 'suspended').length, links: pt.links.length, claimed: pt.links.filter(l => l.claimed_at).length, qualified: pt.refs.filter(r => r.status === 'qualified').length, pending: pt.refs.filter(r => r.status === 'pending').length, commissions: sum(l => l.type === 'commission'), paid: pt.wds.filter(w => w.status === 'paid').reduce((s, w) => s + w.amount, 0), pendingWd: pt.wds.filter(w => w.status === 'pending' || w.status === 'processing').length, reversals: pt.ledger.filter(l => l.type === 'reversal').length, flagged: pt.refs.filter(r => (r.flags || []).length).length, negative: neg.length },
       partners, refs, wds, audit: pt.audit.slice(0, 200), links: pt.links.map(l => ({ id: l.id, partner: nm(l.partner_id), status: l.status, created_at: l.created_at, expires_at: l.expires_at, first_visit_at: l.first_visit_at, claimed_at: l.claimed_at }))
     };
@@ -315,6 +350,20 @@ module.exports = function (h) {
     if (b.op !== 'pa_act') return { out: E('op'), dirty: false };
     const A = { actor: who, role }, reason = clip(b.reason, 300);
     switch (b.act) {
+      case 'pin_issue': {
+        // Création / réinitialisation du code Partner. Le code est généré ici, affiché UNE seule fois à l'admin, jamais stocké en clair.
+        const c = (st.clients || []).find(x => x.id === String(b.client_id)); if (!c) return { out: E('notfound'), dirty: false };
+        if (waDigits(c.telephone).length < 9) return { out: E('invalid', 'tel'), dirty: false };
+        const pin = newPartnerPin(), had = !!pt.pins[c.id];
+        pt.pins[c.id] = { h: await hashPin(pin), must_change: true, at: iso(), by: who };
+        Object.keys(pt.lock).filter(k => k === 't' + waDigits(c.telephone)).forEach(k => delete pt.lock[k]);
+        audit(pt, Object.assign({ action: had ? 'partner_pin.reset' : 'partner_pin.create', entity: 'client', entity_id: c.id, reason }, A));
+        return { out: Object.assign(adminOverview(st), { issued: { client_id: c.id, nom: c.nom, tel: c.telephone, pin } }), dirty: true };
+      }
+      case 'pin_revoke': {
+        const c = (st.clients || []).find(x => x.id === String(b.client_id)); if (!c || !pt.pins[c.id]) return { out: E('notfound'), dirty: false };
+        delete pt.pins[c.id]; audit(pt, Object.assign({ action: 'partner_pin.revoke', entity: 'client', entity_id: c.id, reason }, A)); break;
+      }
       case 'pause': case 'resume': {
         const old = pt.settings.status; pt.settings.status = b.act === 'pause' ? 'paused' : 'active'; pt.settings.updated_at = iso(); pt.settings.updated_by = who;
         audit(pt, Object.assign({ action: 'program.' + b.act, entity: 'settings', entity_id: 'program', old, new: pt.settings.status, reason }, A)); break;
@@ -407,5 +456,5 @@ module.exports = function (h) {
     return { out: adminOverview(st), dirty: true };
   }
 
-  return { ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked };
+  return { ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
 };
