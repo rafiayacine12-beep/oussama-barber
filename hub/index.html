@@ -940,9 +940,20 @@ function renderClients(){
     <div class="cgrid">
       <div class="card"><h3 class="t">${I("users")} Liste des clients <span class="cnt">${list.length} / ${cs.length}</span></h3>
         <div class="chips" id="fch">${[["all", "Tous", cs.length]].concat(STAGES.map(([k, l]) => [k, l, sgN(k)])).map(([k, l, n]) => `<button class="chip ${f === k ? "on" : ""}" data-f="${k}">${l}<em>${n}</em></button>`).join("")}</div>
+        ${S.role !== "team" && cs.some(c => c.site_slug) ? `<div style="margin:8px 0"><button class="btn" id="updAll" type="button">🔄 Mettre à jour tous les sites (${cs.filter(c => c.site_slug).length})</button><div id="updLog" class="muted" style="font-size:13px;margin-top:6px"></div></div>` : ""}
         <div class="clist">${list.length ? list.map(c => clientCard(c, sel && c.id === sel.id)).join("") : `<div class="cempty">${cs.length ? "Ma kayn ta salon f had l-filtre." : "Mazal ma 3ndek ta salon.<br>Ib3at l-lien dyal l-formulaire mn \"Salon jdid\"."}</div>`}</div></div>
       ${sel ? `<div class="card" id="detail">${detailHTML(sel)}</div>` : ""}
     </div>`;
+  const ua = $("#updAll"); if (ua) ua.onclick = async () => {
+    const todo = S.clients.filter(c => c.site_slug); if (!todo.length || !confirm("Mettre à jour " + todo.length + " site(s) avec la dernière version ?\nLes réservations et le Google Sheet ne changent pas.")) return;
+    setBusy(ua, true); const lg = $("#updLog"), bad = []; let ok = 0;
+    for (let i = 0; i < todo.length; i++){
+      lg.textContent = "Kayjeddid " + (i + 1) + " / " + todo.length + " : " + todo[i].nom + "… (ma tsedd-ch had s-sf7a)";
+      try { const j = await api("deploysite", { id: todo[i].id }); ok++; const k = S.clients.findIndex(x => x.id === todo[i].id); if (k >= 0 && j.client) S.clients[k] = j.client; }
+      catch(e){ if (e.message === "auth") return; bad.push(todo[i].nom + " (" + e.message + ")"); }
+    }
+    lg.textContent = "✓ " + ok + " site(s) jeddo" + (bad.length ? " · ✗ " + bad.length + " ma tjeddedch: " + bad.join(", ") : "."); setBusy(ua, false); toast(bad.length ? "Fih chi sites ma tjeddedch" : "Kolchi tjedded ✓");
+  };
   $("#fch").onclick = e => { const b = e.target.closest("[data-f]"); if (b){ S.filter = b.dataset.f; renderClients(); } };
 }
 $("#v-clients").onclick = onAct;
