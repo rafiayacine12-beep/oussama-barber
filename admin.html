@@ -67,6 +67,24 @@ h2{font-family:var(--display);font-weight:800;font-size:34px;margin:20px 0 6px;l
 .pp-ico{font-size:30px;flex:none}.pp-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pp-txt b{font-size:16px}.pp-txt small{color:#C9CFDA;font-size:12.5px;line-height:1.35}
 .pp-go{flex:none;background:var(--or);color:#fff;font-weight:800;font-size:13px;padding:9px 12px;border-radius:12px;position:relative}
 .parrpromo.has b{color:#FFD08A}
+.ppop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,12,16,.62);backdrop-filter:blur(4px);animation:ppIn .25s ease}
+.ppop[hidden]{display:none}@keyframes ppIn{from{opacity:0}to{opacity:1}}
+.ppop-card{position:relative;width:100%;max-width:340px;text-align:center;padding:22px 20px 20px;border-radius:26px;color:#fff;background:linear-gradient(160deg,#1b1f29,#0d0f14);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px rgba(0,0,0,.45);transform:perspective(900px) rotateX(6deg) translateY(14px) scale(.94);opacity:0;animation:ppCard .45s .05s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes ppCard{to{transform:perspective(900px) rotateX(0) translateY(0) scale(1);opacity:1}}
+.ppop-x{position:absolute;z-index:3;right:12px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}
+.ppop-stage{height:150px;perspective:700px;display:flex;align-items:center;justify-content:center;position:relative}
+.coin{width:104px;height:104px;position:relative;transform-style:preserve-3d;animation:coinSpin 5s linear infinite}
+@keyframes coinSpin{from{transform:rotateX(14deg) rotateY(0)}to{transform:rotateX(14deg) rotateY(360deg)}}
+.coin-f{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;background:radial-gradient(circle at 32% 28%,#FFE3A3,#F5A524 55%,#C77700);border:5px solid #FFC95A;box-shadow:inset 0 0 0 3px rgba(139,84,0,.35),0 6px 22px rgba(245,165,36,.45);color:#5a3500}
+.coin-front{transform:translateZ(7px)}.coin-back{transform:rotateY(180deg) translateZ(7px);font-size:46px}
+.coin-front b{font-size:34px;line-height:1;font-weight:900}.coin-front small{font-weight:800;letter-spacing:.08em}
+.coin-edge{position:absolute;inset:0;border-radius:50%;background:#C77700;transform:translateZ(0);box-shadow:0 0 0 7px #E09A1E}
+.coin-shadow{position:absolute;bottom:8px;width:90px;height:14px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(7px);animation:coinSh 5s ease-in-out infinite}
+@keyframes coinSh{50%{transform:scaleX(.55);opacity:.6}}
+.ppop-card h3{margin:6px 0 6px;font-size:21px;line-height:1.2}.ppop-card h3 span{color:#FFD08A}
+.ppop-card p{margin:0 0 16px;color:#C9CFDA;font-size:14px;line-height:1.45}.ppop-card p b{color:#fff}
+.ppop-go{width:100%;border:0;border-radius:15px;padding:14px;background:var(--or);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 10px 24px rgba(255,107,0,.35)}
+@media (prefers-reduced-motion:reduce){.coin,.coin-shadow,.ppop-card{animation:none}.ppop-card{transform:none;opacity:1}}
 #parrBody label.l{display:block;margin:12px 0 4px;font-weight:700;font-size:13px}#parrBody input,#parrBody select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:var(--s1)}#parrBody .btn{margin:0}
 .pin{width:100%;text-align:center;letter-spacing:.5em;font-size:28px;padding:16px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line)}
 .pin:focus{outline:none;border-color:var(--or);background:#fff}
@@ -2542,6 +2560,17 @@ function homeList(){
 }
 
 /* carte promo Parrainage sur l'accueil (propriétaire seulement) : motive le coiffeur ; données du Hub, silencieux si indisponible */
+
+/* popup 3D Parrainage : une fois tous les 3 jours, propriétaire seulement, jamais bloquant */
+function parrPopup(amount){
+  const pop = $("#parrPop"); if (!pop || !isOwner()) return;
+  let last = 0; try { last = Number(localStorage.getItem("parrPopAt") || 0); } catch(e){}
+  if (Date.now() - last < 3 * 86400000) return;
+  $("#ppopAmt").textContent = amount; $("#ppopAmt2").textContent = amount;
+  const close = (go) => { pop.hidden = true; try { localStorage.setItem("parrPopAt", String(Date.now())); } catch(e){} if (go === true) setTab("parr"); };
+  $("#ppopX").onclick = () => close(); $("#ppopGo").onclick = () => close(true); pop.onclick = e => { if (e.target === pop) close(); };
+  setTimeout(() => { if (isOwner()) pop.hidden = false; }, 900);
+}
 function promoParr(){
   const b = $("#parrPromo"); if (!b) return;
   if (!isOwner()){ b.hidden = true; return; }
@@ -2549,6 +2578,7 @@ function promoParr(){
   hubCall("p_data").then(j => {
     if (!j || !j.ok) return; PD = j;
     const w = j.wallet, st = j.stats, c = j.program.commission;
+    if (j.me && j.me.eligible && !st.qualified) parrPopup(c);
     if (w.available > 0 || st.qualified > 0){
       b.classList.add("has"); $("#ppT").textContent = "Rb7ti " + (w.available + w.withdrawn + w.pendingWd) + " DH b l-parrainage 🎉";
       $("#ppS").textContent = st.qualified + " sa7eb khllas" + (st.pending ? " · " + st.pending + " f l-intizar" : "") + " · tqder tsa7b " + w.available + " DH";
@@ -3114,5 +3144,14 @@ async function start(){
 if (PIN) start();
 })();
 </script>
+<div id="parrPop" class="ppop" hidden role="dialog" aria-modal="true" aria-labelledby="ppopT">
+  <div class="ppop-card" id="ppopCard">
+    <button type="button" class="ppop-x" id="ppopX" aria-label="Sedd">✕</button>
+    <div class="ppop-stage" aria-hidden="true"><div class="coin"><div class="coin-f coin-front"><b id="ppopAmt">100</b><small>DH</small></div><div class="coin-f coin-back">🤝</div><div class="coin-edge"></div></div><div class="coin-shadow"></div></div>
+    <h3 id="ppopT">Rb7 <span id="ppopAmt2">100</span> DH 3la kol sa7eb</h3>
+    <p>Seft lien dyalek l sa7bek. Kol wa7ed kaytsjjel w y-khllas = <b>flous li-k</b>.</p>
+    <button type="button" class="ppop-go" id="ppopGo">Sayb lien dyalek ›</button>
+  </div>
+</div>
 </body>
 </html>
