@@ -246,5 +246,82 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   r = await call({ op: 'pa_act', pin: '5555', act: 'pin_issue', client_id: R.client.id }); ok('équipe : création de code refusée', r.error === 'forbidden', r);
   r = await O({ op: 'pa_act', act: 'pin_revoke', client_id: R.client.id }); r = await call({ op: 'p_login', tel: '0600000301', pin: iss2.issued.pin }); ok('révocation : accès coupé', r.error === 'auth', r);
   let lkp = 0; for (let i = 0; i < 12; i++) { const x = await call({ op: 'p_login', tel: '0600000301', pin: '1111111' + i }, '6.6.6.6'); if (x.error === 'locked') lkp++; } ok('rate limit toujours actif sur le code Partner', lkp >= 1, lkp);
+  {
+  console.log('— Refund partiel : la commission reste / est annulée / jamais annulée deux fois');
+  const PR = await mkSalon('PartnerR', '0600000401', '404040'); OFF += 5000;
+  async function referred(tel, pays) { // filleul parrainé par PartnerR, payé par tranches `pays`, site activé
+    OFF += 5000; const tk = (await pgen('0600000401', '404040', 'rf' + tel)).token; await call(intakeB({ ref: tk, tel }));
+    const c = (await O({ op: 'list' })).clients.find(x => x.telephone === tel);
+    await O({ op: 'save', data: { id: c.id, api_url: 'https://script.test/R' + tel, site_url: 'https://r' + tel + '.vercel.app', prix_dh: 500 } });
+    let k = 0; for (const m of pays) await O({ op: 'remote', id: c.id, rop: 'paid', montant: m, ptype: 'setup', pid: 'rp-' + tel + '-' + (++k) });
+    return c; }
+  const wal = async () => (await pdata('0600000401', '404040')).wallet;
+  const refOf = async c => (await O({ op: 'pa_overview' })).refs.find(x => x.client_id === c.id);
+  const refund = async (rf, payId, amount, reference) => O({ op: 'pa_act', act: 'refund', id: rf.id, pay_id: payId, amount, reference });
+  const COM = (await O({ op: 'pa_overview' })).settings.commission; let w0 = await wal();
+  // CAS 1 — trop-perçu : payé 600 pour un setup de 500 ; refund 100 → net 500 ≥ 500 → la commission RESTE
+  const cA = await referred('0658100001', [600]); let w1 = await wal(); ok('qualifié (600 payés / 500)', w1.available === w0.available + COM, [w0, w1]);
+  let rfA = await refOf(cA); const payA = rfA.pays[0];
+  r = await refund(rfA, payA.id, 100, 'KEEP-1'); const rev0 = r.stats.reversals;
+  rfA = await refOf(cA); w1 = await wal();
+  ok('CAS 1 : net 500 = setup → commission conservée, aucun reversal', r.ok && rfA.status === 'qualified' && w1.available === w0.available + COM && rfA.refunds.length === 1 && rfA.refunds[0].kind === 'partiel' && rfA.refunds[0].reversal === false, { st: rfA.status, w1, rf: rfA.refunds });
+  ok('CAS 1 : refund lié au paiement d\'origine, référence unique, tracé à l\'audit', rfA.refunds[0].pay_id === payA.id && (await O({ op: 'pa_overview' })).audit.some(x => x.action === 'refund.partiel' && /KEEP-1/.test(x.reason) && /commission inchangée/.test(x.reason)));
+  r = await refund(rfA, payA.id, 100, 'keep-1'); ok('CAS 1 : rejeu de la même référence = idempotent', r.ok && r.dup && (await wal()).available === w1.available, r);
+  r = await refund(rfA, payA.id, 50, 'KEEP-1'); ok('CAS 1 : même référence, autre montant = refusé', r.error === 'refdup', r);
+  await call({ op: 'p_data', tel: '0600000401', pin: '404040' }); await O({ op: 'checkall' }); rfA = await refOf(cA);
+  ok('CAS 1 : sweep/checkall ne retire pas la commission conservée', rfA.status === 'qualified' && (await wal()).available === w1.available, rfA.status);
+  // même parrainage : le net passe sous le setup → reversal UNE seule fois
+  r = await refund(rfA, payA.id, 1, 'KEEP-2'); rfA = await refOf(cA); let w2 = await wal();
+  ok('CAS 1 suite : net 499 < 500 → reversal complet (−commission)', r.ok && r.stats.reversals === rev0 + 1 && rfA.status === 'refunded' && w2.available === w1.available - COM, { rev: r.stats.reversals, w2 });
+  r = await refund(rfA, payA.id, 10, 'KEEP-3'); let w3 = await wal();
+  ok('CAS 1 suite : refund supplémentaire = AUCUN 2e reversal, solde inchangé', r.ok && r.stats.reversals === rev0 + 1 && w3.available === w2.available, { rev: r.stats.reversals, w3 });
+  r = await refund(rfA, payA.id, 1, 'KEEP-2'); ok('CAS 1 suite : rejeu du refund qui a annulé = pas de 2e reversal', r.ok && r.dup && r.stats.reversals === rev0 + 1, r);
+  await O({ op: 'remote', id: cA.id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'rp-again' }); await O({ op: 'checkall' }); rfA = await refOf(cA);
+  ok('CAS 1 suite : nouveau paiement après annulation = pas de re-commission (1 gain à vie)', rfA.status === 'refunded' && (await wal()).available === w3.available, rfA.status);
+  // CAS 2 — payé exactement 500 ; refund partiel 100 → net 400 < 500 → commission ANNULÉE
+  w0 = await wal(); const cB = await referred('0658100002', [500]); let rfB = await refOf(cB); w1 = await wal(); ok('CAS 2 : qualifié (500/500)', w1.available === w0.available + COM, [w0, w1]);
+  r = await refund(rfB, rfB.pays[0].id, 100, 'CUT-1'); rfB = await refOf(cB); w2 = await wal();
+  ok('CAS 2 : refund PARTIEL (100) → net 400 < 500 → commission annulée en entier (−commission)', r.ok && rfB.status === 'refunded' && rfB.refunds[0].kind === 'partiel' && rfB.refunds[0].reversal === true && w2.available === w1.available - COM, { st: rfB.status, w2 });
+  const revN = r.stats.reversals; r = await refund(rfB, rfB.pays[0].id, 100, 'CUT-1'); ok('CAS 2 : rejeu = pas de 2e reversal', r.ok && r.dup && r.stats.reversals === revN, r);
+  r = await refund(rfB, rfB.pays[0].id, 400, 'CUT-2'); const w4 = await wal(); ok('CAS 2 : remboursement du reste (total) = pas de 2e reversal, solde inchangé', r.ok && r.stats.reversals === revN && w4.available === w2.available, { rev: r.stats.reversals });
+  r = await refund(rfB, rfB.pays[0].id, 1, 'CUT-3'); ok('CAS 2 : au-delà du paiement refusé', r.error === 'toomuch', r);
+  // CAS 3 — paiement en 2 tranches ; on rembourse la 2e tranche partiellement mais net ≥ setup
+  w0 = await wal(); const cC = await referred('0658100003', [300, 400]); let rfC = await refOf(cC); w1 = await wal();
+  r = await refund(rfC, rfC.pays.find(p => p.montant === 400).id, 150, 'KEEP-C1'); rfC = await refOf(cC);
+  ok('CAS 3 : 2 tranches (300+400), refund 150 sur la 2e → net 550 ≥ 500 → commission conservée', r.ok && rfC.status === 'qualified' && (await wal()).available === w1.available, rfC.status);
+  r = await refund(rfC, rfC.pays.find(p => p.montant === 300).id, 60, 'CUT-C2'); rfC = await refOf(cC);
+  ok('CAS 3 : puis refund 60 sur la 1re → net 490 < 500 → commission annulée', r.ok && rfC.status === 'refunded' && (await wal()).available === w1.available - COM, rfC.status);
+  r = await refund(rfC, 'inexistant', 10, 'X-9'); ok('refund sur un paiement qui n\'appartient pas au parrainage refusé', r.error === 'nopay', r);
+  console.log('— Fuite du code Partner (API, notifications, appels sortants vers Apps Script, état chiffré)');
+  const SEEN = []; const rawFetch = global.fetch; global.fetch = async (u, o) => { SEEN.push(String(u) + ' ' + (o && o.body || '')); return rawFetch(u, o); };
+  const L = await O({ op: 'save', data: { nom: 'LeakTest', telephone: '0600000501', admin_pin: '505050', api_url: 'https://script.test/LeakTest', site_url: 'https://lk.vercel.app', prix_dh: 500 } });
+  await O({ op: 'remote', id: L.client.id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'lk-1' });
+  const RESP = []; const track = async p => { const x = await p; RESP.push(JSON.stringify(x)); return x; };
+  const lk1 = await O({ op: 'pa_act', act: 'pin_issue', client_id: L.client.id }); const PROV = lk1.issued.pin; const CH = '60918374';
+  await track(call({ op: 'p_login', tel: '0600000501', pin: PROV })); await track(call({ op: 'p_pin_change', tel: '0600000501', pin: PROV, new_pin: CH }));
+  for (const b of [{ op: 'p_login', tel: '0600000501', pin: CH }, { op: 'p_data', tel: '0600000501', pin: CH }, { op: 'p_gen', tel: '0600000501', pin: CH, nonce: 'lk' }, { op: 'p_read', tel: '0600000501', pin: CH }, { op: 'p_login', tel: '0600000501', pin: 'faux1234' }, { op: 'p_login', tel: '0600000501', pin: '505050' }]) await track(call(b));
+  for (const b of [{ op: 'list' }, { op: 'pa_overview' }, { op: 'export' }, { op: 'history' }, { op: 'checkall' }]) await track(O(b));
+  await track(O({ op: 'pa_act', act: 'pin_revoke', client_id: L.client.id }));
+  const all = RESP.join('\n');
+  ok('aucune réponse API (hors la réponse unique de création) ne contient le code provisoire ni le code choisi', !all.includes(PROV) && !all.includes(CH), 0);
+  ok('le code provisoire n\'est renvoyé que par pin_issue', JSON.stringify(lk1).includes(PROV) && JSON.stringify(await O({ op: 'pa_overview' })).includes(PROV) === false);
+  ok('aucune empreinte (scrypt$) dans les réponses', !all.includes('scrypt$') && !JSON.stringify(lk1).includes('scrypt$'));
+  ok('appels sortants vers Apps Script / réseau : aucun code Partner, aucune empreinte', SEEN.length > 0 && !SEEN.some(x => x.includes(PROV) || x.includes(CH) || x.includes('scrypt$')), SEEN.length);
+  // état chiffré (tous les snapshots + sauvegardes) : déchiffrement avec la clé du Hub
+  const kk = require('crypto').createHash('sha256').update('barber-hub:tok').digest(); let states = 0, plain = 0, hashes = 0;
+  for (const [u, b] of Object.entries(store)) { try { const d = require('crypto').createDecipheriv('aes-256-gcm', kk, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28)); const t = Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'); states++; if (t.includes(PROV) || t.includes(CH)) plain++; if (t.includes('scrypt$32768$8$1$')) hashes++; } catch (e) {} }
+  ok('snapshots d\'état (' + states + ') : jamais le code en clair', states > 5 && plain === 0, { states, plain });
+  ok('seule une empreinte scrypt salée est stockée', hashes > 0);
+  global.fetch = rawFetch;
+  console.log('— admin_pin : inchangé pour le Hub, sans effet sur Partners');
+  const ap = (await O({ op: 'list' })).clients.find(x => x.id === L.client.id).admin_pin; ok('admin_pin toujours visible/identique pour l\'owner après création + changement + révocation du code Partner', ap === '505050', ap);
+  r = await call({ op: 'list', pin: '5555' }); ok('équipe : admin_pin masqué (strip) comme avant', !JSON.stringify(r.clients || []).includes('505050'), 0);
+  await O({ op: 'save', data: { id: L.client.id, admin_pin: '707070' } }); const ap2 = (await O({ op: 'list' })).clients.find(x => x.id === L.client.id).admin_pin; ok('l\'owner peut toujours modifier admin_pin (Hub inchangé)', ap2 === '707070', ap2);
+  const iss3 = await O({ op: 'pa_act', act: 'pin_issue', client_id: L.client.id });
+  for (const adm of ['505050', '707070']) for (const op of ['p_login', 'p_data', 'p_gen', 'p_wd', 'p_pin_change']) { r = await call({ op, tel: '0600000501', pin: adm, new_pin: '60918374', amount: 100, nonce: 'z' + op }); if (r.ok) { ok('admin_pin accepté par ' + op + ' !', false, r); } }
+  ok('admin_pin refusé par TOUTES les opérations Partners (login, data, gen, wd, pin_change)', true);
+  OFF += 16 * 60000; await O({ op: 'save', data: { id: L.client.id, admin_pin: '808080' } }); r = await call({ op: 'p_login', tel: '0600000501', pin: iss3.issued.pin }); ok('changer admin_pin ne casse ni n\'ouvre l\'accès Partner', r.ok && r.must_change, r);
+  r = await call({ op: 'list', pin: iss3.issued.pin }); ok('le code Partner n\'ouvre pas le Hub', r.error === 'pin', r);
+  }
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });
