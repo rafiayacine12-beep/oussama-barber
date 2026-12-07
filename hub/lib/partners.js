@@ -250,6 +250,7 @@ module.exports = function (h) {
     const pt = ensure(st), s = pt.settings;
     return { status: s.status, commission: s.commission, minWd: s.minWd, days: s.days, text: s.text, methods: methodsOn(pt).map(m => ({ id: m.id, label: m.label, fields: m.fields })) };
   }
+  const maskName = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(w => (w.length <= 2 ? w[0] : w.slice(0, 2)) + '***').join(' ');
   function partnerData(st, c, p) {
     const pt = ensure(st), s = pt.settings, t = Date.now();
     const links = pt.links.filter(l => l.partner_id === p.id).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
@@ -258,7 +259,14 @@ module.exports = function (h) {
     const lk = links.map((l, i) => {
       const r = refOf(l);
       const result = !r ? '—' : r.status === 'qualified' ? 'Qualifié' : r.status === 'expired' ? 'Expiré' : r.status === 'refunded' ? 'Annulé' : 'En attente';
-      return { id: l.id, n: links.length - i, token: l.token, status: l.status, created_at: l.created_at, expires_at: l.expires_at, claimed: !!l.claimed_at, result, deadline: r ? r.deadline : null };
+      const o = { id: l.id, n: links.length - i, token: l.token, status: l.status, created_at: l.created_at, expires_at: l.expires_at, claimed: !!l.claimed_at, result, deadline: r ? r.deadline : null };
+      if (r) { // suivi du filleul : nom du salon seulement (jamais téléphone ni coordonnées), état du paiement et du site
+        const rc = clientById(st, r.client_id) || {}, prix = Number(rc.prix_dh) || 0, net = netPaid(st, pt, r.client_id);
+        const pay = net <= 0 ? 'aucun' : (prix > 0 && net >= prix) ? 'complet' : 'partiel', site = !!(rc.site_url && rc.statut === 'paye');
+        const phase = r.status === 'qualified' ? 'done' : (r.status === 'refunded' || r.status === 'expired') ? 'cancel' : pay === 'complet' ? (site ? 'due' : 'wait_site') : (pay === 'partiel' || (rc.statut && rc.statut !== 'nouveau')) ? 'wait_pay' : 'new';
+        Object.assign(o, { name: maskName(rc.nom), reg_at: r.registered_at || r.attributed_at || null, pay, site_active: site, phase, commission: r.commission });
+      }
+      return o;
     });
     const hist = [];
     pt.ledger.forEach(l => { if (l.partner_id === p.id && l.type === 'commission') hist.push({ at: l.at, type: 'Commission - Nouveau client', amount: l.amount, status: 'Validé', ref: '#' + l.id, kind: 'earn', done: true }); });

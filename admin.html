@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Noto+Kufi+Arabic:wght@600;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script>
 /* Nefs l-URL li f index.html */
@@ -1012,6 +1013,58 @@ html[data-theme=dark] .hello.banner h2,html[data-theme=dark] .an-h h3{color:#fff
 html[data-theme=dark] .bdot{box-shadow:0 0 0 2px var(--bg2)}
 html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Parrainage : page arabe RTL ===== */
+.pr{min-width:0;width:100%;max-width:1040px;margin-inline:auto}.pr-2{align-items:start}
+.pr{--navy:#0A1740;--royal:#1D4ED8;--or:#FF6B00;font-family:"Cairo",system-ui,sans-serif;font-size:15px;color:#0F1B3D;display:flex;flex-direction:column;gap:18px;padding-bottom:30px}
+.pr h1,.pr h2,.pr h3,.pr b{font-family:"Noto Kufi Arabic","Cairo",sans-serif}.pr h2{font-size:19px;margin:0 0 12px;display:flex;gap:9px;align-items:center;line-height:1.3;text-transform:none}.pr h3{margin:18px 0 8px;font-size:16px}
+.pi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pr-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(120deg,#0A1740,#1743C6);color:#fff;border-radius:24px;padding:26px;overflow:hidden;position:relative}
+.pr-hero h1{margin:0 0 8px;font-size:34px;font-weight:900;line-height:1.2}.pr-hero p{margin:0 0 16px;font-size:16px;line-height:1.8;opacity:.95}.pr-hero p b{color:#FFB066}
+.pr-reward{display:inline-flex;gap:14px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:12px 18px}
+.pr-gift{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#FF8A1F,#FF6B00);display:grid;place-items:center;box-shadow:0 8px 20px rgba(255,107,0,.4)}.pr-gift .pi{width:28px;height:28px;stroke:#fff}
+.pr-reward b{font-size:38px;font-weight:900;color:#FFB066;line-height:1}.pr-reward b small{font-size:18px;margin-inline-start:6px;color:#fff}.pr-reward span{display:block;font-size:13.5px;opacity:.9;margin-top:4px;max-width:260px}
+.pr-ill{width:100%;max-width:340px;justify-self:center}
+.pr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pr-st{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #E5EAF4;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(16,36,94,.07)}
+.pr-st-i{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}.pr-st-i .pi{width:24px;height:24px}
+.s1 .pr-st-i{background:#EEE8FF;color:#5B3FD6}.s2 .pr-st-i{background:#E3F6EC;color:#0F8A52}.s3 .pr-st-i{background:#FFF1E2;color:#E8760A}.s4 .pr-st-i{background:#E8EFFF;color:#1D4ED8}
+.pr-st>div:last-child{min-width:0}.pr-st small{display:block;color:#64708A;font-size:13px}.pr-st b{display:block;font-size:20px}.pr-st em{font-style:normal;font-size:12px;color:#E8760A}
+.pr-sec,.pr-card{background:#fff;border:1px solid #E5EAF4;border-radius:22px;padding:20px;box-shadow:0 6px 18px rgba(16,36,94,.06)}
+.pr-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.pr-steps li{min-width:0;text-align:center;position:relative;padding:0 6px}.pr-steps li:not(:last-child)::after{content:"";position:absolute;top:34px;inset-inline-end:-24%;width:48%;border-top:3px dotted #9DB5F2}
+.pr-step-i{position:relative;margin:0 auto 10px;width:70px;height:70px;border-radius:50%;background:#E8EFFF;color:#1D4ED8;display:grid;place-items:center}.pr-step-i .pi{width:32px;height:32px}
+.pr-steps li:last-child .pr-step-i{background:#FFF1E2;color:#E8760A}
+.pr-n{position:absolute;top:-4px;inset-inline-end:-4px;width:26px;height:26px;border-radius:50%;background:#1D4ED8;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:2px solid #fff}.pr-steps li:last-child .pr-n{background:#FF6B00}
+.pr-steps b{display:block;margin-bottom:4px;font-size:16px}.pr-steps p{margin:0;color:#64708A;font-size:13.5px;line-height:1.7}
+.pr-2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.pr-linkc{background:linear-gradient(160deg,#F4F7FF,#fff)}
+.pr-url{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid #C9D7F8;border-radius:14px;padding:12px 14px;color:#1D4ED8}.pr-url bdi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,monospace;font-size:13.5px;color:#0F1B3D;text-align:left}
+.pr-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.pr-b{display:flex;gap:8px;align-items:center;justify-content:center;border:0;border-radius:14px;padding:13px 14px;font:inherit;font-weight:800;font-size:14.5px;color:#fff;cursor:pointer;min-height:48px;transition:filter .15s,transform .1s}.pr-b:hover{filter:brightness(1.07)}.pr-b:active{transform:scale(.98)}.pr-b[disabled]{opacity:.5;cursor:not-allowed}
+.pr-b.b1{background:#1D4ED8}.pr-b.b2{background:#17A058}.pr-b.b3{background:#0A1740}.pr-b.b4{background:linear-gradient(180deg,#FF8A1F,#FF6B00);width:100%;margin-top:14px;box-shadow:0 8px 18px rgba(255,107,0,.3)}
+.pr-ok{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;background:#E3F6EC;color:#0F8A52;border-radius:12px;padding:10px;font-weight:800}.pr-ok[hidden]{display:none}
+.pr-hint{color:#64708A;font-size:13px;margin:12px 0 0;line-height:1.7}.pr-lnk{border:0;background:none;color:#1D4ED8;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline;padding:0}
+.pr-empty{background:#F5F8FE;border:1px dashed #C9D7F8;border-radius:14px;padding:18px;text-align:center;color:#64708A;line-height:1.8}.pr-empty.sm{padding:12px;font-size:13.5px}
+.pr-cond ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}.pr-cond li{display:flex;gap:10px;align-items:flex-start;line-height:1.7}.pr-cond li .pi{color:#17A058;width:20px;height:20px;margin-top:3px}
+.pr-refund{background:#FFF8EE;border:1px solid #FFE1BD;border-radius:14px;padding:12px 14px}.pr-refund b{color:#C25A06}.pr-refund p{margin:4px 0 0;font-size:13.5px;line-height:1.8;color:#5A4630}
+.pr-track-h{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.pr-track-h h2{margin:0}
+.pr-search{display:flex;gap:8px;align-items:center;border:1.5px solid #E5EAF4;border-radius:12px;padding:0 12px;min-width:240px;color:#64708A}.pr-search input{border:0;outline:0;background:none;padding:11px 0;font:inherit;width:100%;color:#0F1B3D}.pr-search:focus-within{border-color:#1D4ED8}
+.pr-th,.pr-r{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr 1.3fr .9fr;gap:10px;align-items:center;padding:12px 14px}
+.pr-th{background:#F5F8FE;border-radius:12px;font-weight:800;font-size:13px;color:#64708A}.pr-r{border-bottom:1px solid #EEF2F9;font-size:14px}.pr-r[hidden]{display:none}.pr-r:hover{background:#FAFCFF}
+.pr-c.nm b{font-size:14.5px}.pr-sub{display:block;color:#0F8A52;font-size:12px;margin-top:3px}.pr-c.am{font-weight:800}.pr-c.am.g{color:#0F8A52}
+.pr-chip{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.pr-chip.ok{background:#E3F6EC;color:#0F8A52}.pr-chip.ok2{background:#D5F1E2;color:#0B6B3F}.pr-chip.or{background:#FFF1E2;color:#C25A06}.pr-chip.pri{background:#E8EFFF;color:#1D4ED8}.pr-chip.pu{background:#EEE8FF;color:#5B3FD6}.pr-chip.bad{background:#FEECEA;color:#C2271B}.pr-chip.mut{background:#F1F3F8;color:#64708A}
+.pr-none{padding:20px;text-align:center;color:#64708A}.pr-none[hidden]{display:none}
+.pr-wdc{background:linear-gradient(160deg,#FFF8F0,#fff)}
+.pr-bal{background:linear-gradient(120deg,#0A1740,#1743C6);color:#fff;border-radius:18px;padding:16px;text-align:center}.pr-bal small{display:block;opacity:.8}.pr-bal b{display:block;font-size:34px;color:#FFB066;line-height:1.2}.pr-bal span{font-size:13px;opacity:.85}
+.pr-form{margin-top:14px}.pr-form label{display:block;margin:12px 0 5px;font-weight:700;font-size:13.5px}.pr-form input,.pr-form select{width:100%;padding:12px;border-radius:12px;border:1.5px solid #E5EAF4;font:inherit;background:#fff}.pr-form input:focus,.pr-form select:focus{outline:0;border-color:#1D4ED8}
+.pr-err{color:#C2271B;font-weight:700;min-height:20px;margin-top:8px;font-size:13.5px}
+.pr-wd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EEF2F9}.pr-wd small{display:block;color:#64708A;font-size:12.5px;margin-top:2px}.pr-wd small.bad{color:#C2271B}
+.pr-faq{display:flex;flex-direction:column;gap:8px}.pr-faq details{background:#F5F8FE;border:1px solid #E5EAF4;border-radius:14px;padding:0}.pr-faq summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:10px;font-family:"Noto Kufi Arabic","Cairo",sans-serif;font-size:14.5px}.pr-faq summary::-webkit-details-marker{display:none}.pr-faq summary::after{content:"+";font-size:22px;color:#1D4ED8;line-height:1}.pr-faq details[open] summary::after{content:"−"}.pr-faq p{margin:0;padding:0 16px 14px;color:#4A5672;line-height:1.9}
+.pr button:focus-visible,.pr summary:focus-visible,.pr input:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+@media(max-width:900px){.pr-hero{grid-template-columns:1fr;padding:20px}.pr-ill{max-width:260px}.pr-stats{grid-template-columns:1fr 1fr}.pr-2{grid-template-columns:1fr}.pr-steps{grid-template-columns:1fr 1fr;row-gap:22px}.pr-steps li::after{display:none}}
+@media(max-width:700px){.pr-th{display:none}.pr-r{grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px;border:1px solid #E5EAF4;border-radius:14px;margin-bottom:10px}.pr-r .pr-c::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:700;color:#64708A;margin-bottom:3px}.pr-r .pr-c.nm{grid-column:1/-1}.pr-r .pr-c.nm::before{display:none}.pr-hero h1{font-size:27px}.pr-reward b{font-size:32px}.pr-search{min-width:0;width:100%}}
+@media(max-width:480px){.pr-steps{grid-template-columns:1fr}.pr-stats{gap:10px}.pr-st{padding:11px;gap:9px}.pr-st-i{width:40px;height:40px}.pr-st b{font-size:17px}.pr-hero{padding:16px}.pr-sec,.pr-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -1150,7 +1203,7 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
       <div class="menu" id="moreMenu">
         <button type="button" data-go="team"><i>✂️</i><span><b>Salon</b><small>Services, l-équipe, codes dyal coiffeurs, paramètres</small></span></button>
         <button type="button" data-go="block"><i>⦸</i><span><b>Sedd l-wa9t</b><small>Pause, 3otla, numéros bloqués</small></span></button>
-        <button type="button" data-go="parr"><i>🤝</i><span><b>Parrainage</b><small>Lien dyal sa7bek, tab3 l-clients, rb7 w retrait</small></span></button>
+        <button type="button" data-go="parr" dir="rtl" style="font-family:Cairo,sans-serif"><i>🤝</i><span><b>برنامج الإحالة</b><small>رابطك، تتبع الإحالات، الأرباح والسحب</small></span></button>
         <button type="button" data-go="photos"><i>🖼️</i><span><b>Photos</b><small>Tsawer dyal l-khdma f l-site</small></span></button>
         <a href="./" target="_blank" rel="noopener"><i>↗</i><span><b>Chouf l-site</b><small>Kifach kayban l les clients</small></span></a>
       </div>
@@ -1158,9 +1211,8 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
 
     <!-- PARRAINAGE (Hub BARBER JUNIOR PARTNERS) -->
     <section id="t-parr" hidden>
-      <button class="back" type="button" data-back>‹ Rje3</button>
-      <h2>🤝 Parrainage</h2>
-      <div id="parrBody"><div class="empty"><span class="spin"></span>Kan7esbou…</div></div>
+      <button class="back" type="button" data-back dir="rtl" style="font-family:Cairo,sans-serif">رجوع ›</button>
+      <div id="parrBody"><div class="empty"><span class="spin"></span>…</div></div>
     </section>
 
     <!-- BLOCAGES -->
@@ -1391,6 +1443,7 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
 (() => {
 "use strict";
 const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const DAYKEYS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const DAYS = ["L-7ed","Tnin","Tlat","Larb3","Lkhmis","Jjem3a","Ssebt"];
 const D2 = ["7ed","Tni","Tla","Arb","Khm","Jem","Seb"];
@@ -1519,7 +1572,7 @@ function load(){ ({ home: loadHome, rdv: loadRdv, money: loadMoney, more: () => 
 
 /* ---------- PARRAINAGE : tout passe par le Hub (code admin vérifié chez l'Apps Script du salon, retrait protégé) ---------- */
 const HUB = ((window.SITE_CONFIG && window.SITE_CONFIG.hubUrl) || "https://barber-hub-nine.vercel.app").replace(/\/$/, "");
-const PERR = { auth: "Code admin ghalat.", unlinked: "Had s-salon mazal ma mrboutch m3a Hub (l-lien Apps Script khass ykon nafs l-lien li f Hub). Kellem l-admin.", locked: "Bzaf dyal l-mo7awalat. Tsenna 15 dqi9a.", noteligible: "Salon dyalek mazal ma tfa3al (khass ykon khllas + site mfa3al).", paused: "Programme f pause daba.", suspended: "Compte Partner mwa99af. Kellem l-admin.", min: "Montant sghir mn minimum.", balance: "Solde makaykfich.", partner_pin: "Code Partner ghalat.", toomany: "3ndek bzaf dyal demandes f l-intizar.", invalid: "Ma3lomat na9sin wla ghalta.", net: "Machkil f l-ittisal. 3awd men ba3d.", server: "Machkil f s-serveur. 3awd men ba3d." };
+const PERR = { auth: "رمز الدخول غير صحيح.", unlinked: "هاد الصالون مازال ما مربوطش مع Hub. تواصل مع الإدارة.", locked: "محاولات كثيرة. جرّب من بعد 15 دقيقة.", noteligible: "الصالون ديالك مازال ما تفعّلش. خاصو يكون الأداء كامل والموقع مفعّل باش تقدر تشارك الرابط.", paused: "البرنامج متوقف مؤقتا.", suspended: "حسابك موقوف. تواصل مع الإدارة.", min: "المبلغ أقل من الحد الأدنى للسحب.", balance: "الرصيد ما كافيش.", partner_pin: "رمز الشريك غير صحيح.", toomany: "عندك طلبات سحب كثيرة قيد الانتظار.", invalid: "معلومات ناقصة أو غير صحيحة.", detail: "عمّر جميع معلومات السحب.", net: "مشكل فالاتصال. عاود من بعد.", server: "مشكل فالسيرفر. عاود من بعد." };
 let PD = null, PBUSY = false, PFAIL = 0, PAT = 0;
 async function hubCall(op, extra){
   const r = await fetch(HUB + "/api/hub", { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ via:"admin", api_url: ADMIN.apiUrl, pin: PIN, op, ...(extra||{}) }) });
@@ -1529,38 +1582,103 @@ const dh = n => esc(String(n)) + " DH", pdate = d => d ? new Date(d).toLocaleDat
 const refUrl = tok => HUB + "/inscription?ref=" + encodeURIComponent(tok);
 async function loadParr(){
   const box = $("#parrBody"); if (!PD) box.innerHTML = `<div class="empty"><span class="spin"></span>Kan7esbou…</div>`;
-  try { const j = await hubCall("p_data"); if (!j.ok){ box.innerHTML = `<div class="empty">${esc(PERR[j.error] || "Machkil. 3awd men ba3d.")}</div>`; return; } PD = j; paintParr(); }
-  catch(e){ box.innerHTML = `<div class="empty">Ma9dernach nsolo b l-système. 3awd men ba3d.</div>`; }
+  try { const j = await hubCall("p_data"); if (!j.ok){ box.innerHTML = `<div class="empty" dir="rtl" lang="ar" style="font-family:Cairo,sans-serif">${esc(PERR[j.error] || PERR.server)}</div>`; return; } PD = j; paintParr(); }
+  catch(e){ box.innerHTML = `<div class="empty" dir="rtl" lang="ar" style="font-family:Cairo,sans-serif">${PERR.net}</div>`; }
 }
+const PH = { new: ["تسجيل جديد", "pri"], wait_pay: ["في انتظار الأداء", "or"], wait_site: ["في انتظار تفعيل الموقع", "pu"], due: ["مكافأة مستحقة", "ok"], done: ["مكتملة", "ok2"], cancel: ["ملغاة", "bad"] };
+const PPAY = { aucun: "لم يؤدِّ بعد", partiel: "أداء جزئي", complet: "أدّى كاملا" };
+const PWD = { pending: ["قيد المراجعة", "or"], processing: ["قيد المعالجة", "pri"], paid: ["تم الدفع", "ok"], rejected: ["مرفوض", "bad"] };
+const PMETH = { cash: "نقدًا (تسليم باليد)", virement: "تحويل بنكي" };
+const PFLD = { beneficiaire: "اسم المستفيد", ville: "مدينة التسليم", titulaire: "صاحب الحساب", banque: "البنك", rib: "رقم الحساب (RIB)" };
+const dhA = n => esc(String(n)) + " درهم", pdateA = d => d ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Africa/Casablanca" }) : "—";
+const PI = {
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/>',
+  userplus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r="1.2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M8 8a2.5 2.5 0 1 1 4-2 2.5 2.5 0 1 1 4 2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  wa: '<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/><path d="M9 8.5c0 3 3 6 6 6l1.2-1.6-2-1-1 .7a4 4 0 0 1-1.6-1.6l.7-1-1-2z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', shield: '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.5"/>'
+};
+const pi = n => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">${PI[n] || ""}</svg>`;
+const PFAQ = c => [
+  ["كيفاش نشارك رابط الإحالة؟", "غير ضغط على «نسخ الرابط» أو «مشاركة عبر واتساب» وصيفطو لحلاق آخر. خاصو يسجل من الرابط ديالك."],
+  ["واش كنربح غير بالتسجيل؟", "لا. التسجيل وحدو ما كيعطيش المكافأة. خاص الحلاق الجديد يخلص أول اشتراك كامل ويتفعل الموقع ديالو."],
+  ["فوقاش كتدخل ليا " + c + " درهم؟", "كيتزادو لرصيدك بمجرد ما الحلاق الجديد يخلص أول اشتراك كامل ويتفعل موقعو، داخل مدة الصلاحية."],
+  ["واش نقدر نسحب أقل من " + c + " درهم؟", "لا. الحد الأدنى للسحب هو " + c + " درهم، وكل طلب سحب كتراجعو الإدارة."],
+  ["شنو كيوقع إلا الحلاق طلب استرجاع المبلغ؟", "كيتسجل عكس العمولة وكيتخصم من رصيدك المتاح. وإلا كنتي سحبتي العمولة قبل، الإدارة هي اللي كتعالج الحالة."]
+];
+function prHero(c, d){
+  return `<section class="pr-hero"><div class="pr-hero-t"><h1>برنامج الإحالة</h1><p>رشّح حلاقاً جديداً إلى <bdi>BARBER HUB</bdi> واربح <b>${dhA(c)}</b> عندما يكمل اشتراكه ويتم تفعيل موقعه.</p>
+    <div class="pr-reward"><div class="pr-gift">${pi("gift")}</div><div><b>${esc(String(c))}<small>درهم</small></b><span>مكافأتك عن كل حلاق جديد يستوفي شروط الإحالة.</span></div></div></div>
+    <svg class="pr-ill" viewBox="0 0 300 200" aria-hidden="true"><defs><linearGradient id="prg" x1="0" x2="1"><stop offset="0" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FF6B00"/></linearGradient></defs>
+      <path d="M95 118 C 130 70, 170 70, 205 118" fill="none" stroke="#FFB066" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <g><circle cx="70" cy="120" r="34" fill="#1D4ED8"/><circle cx="70" cy="98" r="19" fill="#F4C9A0"/><path d="M51 94c0-14 8-22 19-22s19 8 19 22c-6-6-12-8-19-8s-13 2-19 8z" fill="#2B1B12"/><path d="M52 104c2 14 10 20 18 20s16-6 18-20c-5 4-10 5-18 5s-13-1-18-5z" fill="#2B1B12"/><circle cx="62" cy="99" r="2" fill="#2B1B12"/><circle cx="78" cy="99" r="2" fill="#2B1B12"/><path d="M36 154c4-18 18-26 34-26s30 8 34 26z" fill="#1D4ED8"/></g>
+      <g><circle cx="230" cy="120" r="34" fill="#0F2A7A"/><circle cx="230" cy="98" r="19" fill="#E9B98C"/><path d="M211 94c0-14 8-22 19-22s19 8 19 22c-6-6-12-8-19-8s-13 2-19 8z" fill="#17120D"/><path d="M212 104c2 14 10 20 18 20s16-6 18-20c-5 4-10 5-18 5s-13-1-18-5z" fill="#17120D"/><circle cx="222" cy="99" r="2" fill="#17120D"/><circle cx="238" cy="99" r="2" fill="#17120D"/><path d="M196 154c4-18 18-26 34-26s30 8 34 26z" fill="#0F2A7A"/></g>
+      <g><circle cx="150" cy="62" r="30" fill="url(#prg)"/><circle cx="150" cy="62" r="23" fill="none" stroke="#FFD9A8" stroke-width="2"/><text x="150" y="60" text-anchor="middle" font-family="Noto Kufi Arabic,Cairo,sans-serif" font-weight="800" font-size="19" fill="#fff">${esc(String(c))}</text><text x="150" y="76" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="700" font-size="10" fill="#fff">درهم</text></g></svg></section>`;
+}
+function prStats(w, done){
+  const s = (cl, ic, v, l, sub) => `<div class="pr-st ${cl}"><div class="pr-st-i">${pi(ic)}</div><div><small>${l}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ""}</div></div>`;
+  return `<section class="pr-stats">${s("s1", "gift", dhA(w.earned), "إجمالي الأرباح")}${s("s2", "wallet", dhA(w.available), "الرصيد المتاح للسحب")}${s("s3", "clock", dhA(w.pendingCom || 0), "الأرباح قيد الانتظار", w.pendingN ? w.pendingN + " في انتظار التأكيد" : "")}${s("s4", "users", String(done), "الإحالات الناجحة")}</section>`;
+}
+function prSteps(c){
+  const S = [["share", "شارك الرابط ديالك", "انسخ رابط الإحالة الخاص بك وأرسله إلى حلاق آخر عبر واتساب."], ["userplus", "الحلاق يسجل", "الحلاق الجديد يدخل من الرابط ديالك ويسجل معلومات صالونه."], ["card", "يكمل الاشتراك", "الحلاق الجديد يكمل أداء أول اشتراك مؤهل ويتم تفعيل موقعه."], ["trophy", "تربح " + c + " درهم", "بعد التأكد من جميع الشروط، تتم إضافة " + c + " درهم إلى رصيدك."]];
+  return `<section class="pr-sec"><h2>كيفاش كتربح ${esc(String(c))} درهم؟</h2><ol class="pr-steps">${S.map((x, i) => `<li><div class="pr-step-i"><span class="pr-n">${i + 1}</span>${pi(x[0])}</div><b>${x[1]}</b><p>${x[2]}</p></li>`).join("")}</ol></section>`;
+}
+function prLink(D){
+  const open = (D.links || []).find(l => !l.claimed && (l.status === "available" || l.status === "visited")), el = D.me.eligible;
+  const url = open ? refUrl(open.token) : "";
+  const body = open ? `<div class="pr-url"><span>${pi("link")}</span><bdi dir="ltr" id="prUrl">${esc(url)}</bdi></div>
+    <div class="pr-btns"><button type="button" class="pr-b b1" data-pcopy="${esc(open.token)}">${pi("copy")}<span>نسخ الرابط</span></button><button type="button" class="pr-b b2" data-pwa="${esc(open.token)}">${pi("wa")}<span>مشاركة عبر واتساب</span></button><button type="button" class="pr-b b3" data-pshare="${esc(open.token)}">${pi("share")}<span>مشاركة الرابط</span></button></div>
+    <div class="pr-ok" id="prOk" hidden>${pi("check")}<span>تم نسخ الرابط بنجاح!</span></div>
+    <p class="pr-hint">كل رابط كيخدم لحلاق جديد واحد، وصالح حتى ${pdateA(open.expires_at)}. ${el ? `<button type="button" class="pr-lnk" id="pGen">إنشاء رابط آخر</button>` : ""}</p>`
+    : `<div class="pr-empty">${el ? "ما عندك حتى رابط صالح دابا. أنشئ رابطك وبدا الشارك." : esc(PERR.noteligible)}</div><div class="pr-btns"><button type="button" class="pr-b b1" id="pGen"${el ? "" : " disabled"}>${pi("link")}<span>إنشاء رابطي</span></button></div>`;
+  return `<section class="pr-card pr-linkc"><h2>${pi("link")} رابط الإحالة ديالك</h2>${body}</section>`;
+}
+function prConds(c, days){
+  const L = ["التسجيل خاصو يكون من رابط الإحالة ديالك.", "الحلاق الجديد خاصو يكمل أول أداء مؤهل بالكامل.", "الموقع ديالو خاصو يتفعل بنجاح.", "العمولة كتتحسب مرة واحدة لكل حلاق جديد مؤهل.", "صلاحية الإحالة " + days + " يوم من أول زيارة للرابط."];
+  return `<section class="pr-card pr-cond"><h2>${pi("shield")} إمتى كتستحق ${esc(String(c))} درهم؟</h2><ul>${L.map(t => `<li>${pi("check")}<span>${t}</span></li>`).join("")}</ul><div class="pr-refund"><b>سياسة الاسترجاع</b><p>في حالة استرجاع المبلغ، يتم تسجيل عكس العمولة وخصمها من الرصيد المتاح. وإذا سبق سحب العمولة، تتولى الإدارة معالجة الحالة.</p></div></section>`;
+}
+function prTrack(refs){
+  const row = l => { const ph = PH[l.phase] || PH.new, amt = l.phase === "cancel" ? "—" : (l.phase === "done" || l.phase === "due" ? "+" : "") + dhA(l.commission);
+    return `<div class="pr-r" data-q="${esc((l.name || "").toLowerCase())}"><div class="pr-c nm" data-l="الحلاق"><b dir="ltr">${esc(l.name || "—")}</b></div><div class="pr-c" data-l="تاريخ التسجيل">${pdateA(l.reg_at)}</div><div class="pr-c" data-l="حالة التسجيل"><span class="pr-chip ${l.phase === "cancel" ? "bad" : "ok"}">${l.phase === "cancel" ? "ملغى" : "مسجّل"}</span></div><div class="pr-c" data-l="حالة الاشتراك"><span class="pr-chip ${l.pay === "complet" ? "ok" : l.pay === "partiel" ? "or" : "mut"}">${PPAY[l.pay] || "—"}</span>${l.site_active ? `<small class="pr-sub">الموقع مفعّل ✓</small>` : ""}</div><div class="pr-c" data-l="حالة المكافأة"><span class="pr-chip ${ph[1]}">${ph[0]}</span></div><div class="pr-c am ${l.phase === "done" || l.phase === "due" ? "g" : ""}" data-l="المبلغ">${amt}</div></div>`; };
+  return `<section class="pr-card pr-track"><div class="pr-track-h"><h2>${pi("users")} الإحالات ديالي</h2><label class="pr-search">${pi("search")}<input id="prQ" type="search" placeholder="ابحث باسم الحلاق…" aria-label="بحث"></label></div>
+    ${refs.length ? `<div class="pr-tb"><div class="pr-th"><div>الحلاق</div><div>تاريخ التسجيل</div><div>حالة التسجيل</div><div>حالة الاشتراك</div><div>حالة المكافأة</div><div>المبلغ</div></div><div id="prRows">${refs.map(row).join("")}</div><div class="pr-none" id="prNone" hidden>ما كاين حتى نتيجة.</div></div>` : `<div class="pr-empty">مازال ما عندك حتى إحالة. شارك رابطك وغادي تبان هنا كل إحالة وحالتها.</div>`}</section>`;
+}
+function prWd(D){
+  const w = D.wallet, pr = D.program, ms = pr.methods || [], can = w.available >= pr.minWd;
+  const mopt = ms.map(m => `<option value="${esc(m.id)}">${esc(PMETH[m.id] || m.label)}</option>`).join("");
+  const wds = (D.wds || []).slice(0, 10).map(x => { const s = PWD[x.status] || ["—", "mut"]; return `<div class="pr-wd"><div><b>${dhA(x.amount)}</b><small>${pdateA(x.requested_at)} · ${esc(PMETH[x.method] || x.method)}</small>${x.reference ? `<small>المرجع: <bdi dir="ltr">${esc(x.reference)}</bdi></small>` : ""}${x.reason ? `<small class="bad">${esc(x.reason)}</small>` : ""}</div><span class="pr-chip ${s[1]}">${s[0]}</span></div>`; }).join("");
+  return `<section class="pr-card pr-wdc"><h2>${pi("wallet")} سحب الأرباح</h2>
+    <div class="pr-bal"><small>الرصيد المتاح</small><b>${dhA(w.available)}</b><span>الحد الأدنى للسحب: ${dhA(pr.minWd)}</span></div>
+    ${ms.length ? `<div class="pr-form"><label>المبلغ (درهم)</label><input id="pwAm" inputmode="numeric" placeholder="${esc(String(pr.minWd))}" dir="ltr"><label>طريقة السحب</label><select id="pwM">${mopt}</select><div id="pwF"></div>
+      ${D.me.has_code ? `<label>رمز الشريك (إجباري)</label><input id="pwPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr">` : `<p class="pr-hint">كل طلب سحب كتراجعو الإدارة وتأكدو قبل ما يتخلص.</p>`}
+      <div id="pwErr" class="pr-err" role="alert"></div><button type="button" class="pr-b b4" id="pwGo">${pi("bank")}<span>طلب السحب</span></button>${can ? "" : `<p class="pr-hint">باش تقدر تسحب خاص الرصيد يوصل ${dhA(pr.minWd)} على الأقل.</p>`}</div>` : `<div class="pr-empty">السحب غير متاح دابا.</div>`}
+    <h3>سجل عمليات السحب</h3>${wds || `<div class="pr-empty sm">ما كاين حتى طلب سحب بعد.</div>`}</section>`;
+}
+function prFaq(c){ return `<section class="pr-sec"><h2>${pi("help")} أسئلة متكررة</h2><div class="pr-faq">${PFAQ(c).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>`; }
 function paintParr(){
-  const D = PD, w = D.wallet, st = D.stats, pr = D.program, ms = pr.methods || [];
-  const st_ = r => ({ "Qualifié":"✅ Qualifié", "En attente":"⏳ F l-intizar", "Expiré":"⌛ Tsala", "Annulé":"↩️ Mel8i", "—":"🔗 Mazal ma tsta3mel" })[r] || r;
-  const links = D.links.length ? D.links.slice(0, 20).map(l => `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Lien #${l.n}</b><span>${st_(l.result)}</span></div><div class="muted" style="font-size:13px">${l.claimed ? "Tsjjel" : "Sala7 hta " + pdate(l.expires_at)}${l.deadline ? " · lmohla l-akhira: " + pdate(l.deadline) : ""}</div>${l.claimed ? "" : `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="button" data-pcopy="${esc(l.token)}">Copier</button><button class="btn" type="button" data-pwa="${esc(l.token)}">WhatsApp</button></div>`}</div>`).join("") : `<div class="empty">Mazal ma 3ndek 7ta lien.</div>`;
-  const wds = (D.wds || []).slice(0, 10).map(x => `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between"><b>${dh(x.amount)}</b><span>${esc(x.label)}</span></div><div class="muted" style="font-size:13px">${pdate(x.requested_at)}</div></div>`).join("");
-  const mopt = ms.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
-  $("#parrBody").innerHTML = `
-    <div class="card" style="padding:14px"><div class="muted">Rb7 li tqder tsa7b</div><div style="font-size:30px;font-weight:800">${dh(w.available)}</div>
-      <div class="muted" style="font-size:13px">${st.qualified} client qualifié · ${st.pending} f l-intizar · ${dh(w.withdrawn)} t7awlo · ${dh(w.pendingWd)} f retrait</div></div>
-    <div class="card" style="padding:14px;margin-top:12px"><b>Kol client jdid kat-jibo = ${dh(pr.commission)}</b>
-      <p class="muted" style="font-size:13px;margin:6px 0 10px">Kol lien l client wa7ed jdid. Kay-tsjjel mnno, w kay-tla3 lina hna. Kat-khlass ila khllas site kamel w tfa3al f ${pr.days} yom.</p>
-      <button class="btn pri" type="button" id="pGen"${D.me.eligible ? "" : " disabled"}>+ Lien jdid</button>${D.me.eligible ? "" : `<div class="muted" style="font-size:13px;margin-top:6px">${esc(PERR.noteligible)}</div>`}</div>
-    <h3 style="margin:16px 2px 6px">Les liens w l-clients</h3>${links}
-    <h3 style="margin:16px 2px 6px">Retrait</h3>
-    <div class="card" style="padding:14px"><label class="l">Montant (min ${dh(pr.minWd)})</label><input id="pwAm" inputmode="numeric" placeholder="${esc(String(pr.minWd))}">
-      <label class="l">Mode</label><select id="pwM">${mopt}</select><div id="pwF"></div>
-      ${D.me.has_code ? `<label class="l">Code Partner (obligatoire)</label><input id="pwPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">` : `<div class="muted" style="font-size:13px;margin-top:6px">L-admin dyal l-système ghadi y-confirmer had retrait 9bel ma y-khlass.</div>`}
-      <div id="pwErr" class="muted" style="color:#c0392b;margin:6px 0"></div><button class="btn pri" type="button" id="pwGo">Tlob retrait</button></div>
-    ${wds ? `<h3 style="margin:16px 2px 6px">Dmandat dyali</h3>${wds}` : ""}`;
-  const fields = () => { const m = ms.find(x => x.id === $("#pwM").value); $("#pwF").innerHTML = m ? m.fields.map(f => `<label class="l">${esc(f.label)}</label><input data-k="${esc(f.k)}" maxlength="120">`).join("") : ""; };
-  $("#pwM").addEventListener("change", fields); fields();
-  $("#pGen").addEventListener("click", async () => { if (PBUSY) return; PBUSY = true; try { const j = await hubCall("p_gen", { nonce: "g" + Date.now() + Math.random().toString(36).slice(2, 8) }); if (!j.ok) toast(PERR[j.error] || "Machkil"); else { PD = j; paintParr(); toast("Lien jdid ✓"); } } catch(e){ toast("Machkil f l-ittisal"); } PBUSY = false; });
-  $("#parrBody").querySelectorAll("[data-pcopy]").forEach(b => b.addEventListener("click", () => { const u = refUrl(b.dataset.pcopy); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Tcopia ✓"), () => prompt("Copi l-lien:", u)); }));
-  $("#parrBody").querySelectorAll("[data-pwa]").forEach(b => b.addEventListener("click", () => { const u = refUrl(b.dataset.pwa); window.open("https://wa.me/?text=" + encodeURIComponent("Salam 👋 sjjel site l salon dyalek men had l-lien (khass ykon l client wa7ed jdid): " + u), "_blank", "noopener"); }));
-  $("#pwGo").addEventListener("click", async () => {
-    if (PBUSY) return; const err = $("#pwErr"); err.textContent = "";
+  const D = PD, w = D.wallet, pr = D.program, c = pr.commission, ms = pr.methods || [];
+  const refs = (D.links || []).filter(l => l.claimed && l.phase).sort((a, b) => String(b.reg_at || "").localeCompare(String(a.reg_at || ""))), done = refs.filter(l => l.phase === "done").length;
+  $("#parrBody").innerHTML = `<div class="pr" dir="rtl" lang="ar">${prHero(c)}${prStats(w, done)}${prSteps(c)}<div class="pr-2">${prLink(D)}${prConds(c, pr.days)}</div>${prTrack(refs)}${prWd(D)}${prFaq(c)}</div>`;
+  const fields = () => { const sel = $("#pwM"); if (!sel) return; const m = ms.find(x => x.id === sel.value); $("#pwF").innerHTML = m ? m.fields.map(f => `<label>${esc(PFLD[f.k] || f.label)}</label><input data-k="${esc(f.k)}" maxlength="120">`).join("") : ""; };
+  if ($("#pwM")) { $("#pwM").addEventListener("change", fields); fields(); }
+  const q = $("#prQ"); if (q) q.addEventListener("input", () => { const t = q.value.trim().toLowerCase(); let n = 0; $$("#prRows .pr-r").forEach(r => { const on = !t || r.dataset.q.includes(t); r.hidden = !on; if (on) n++; }); $("#prNone").hidden = n > 0; });
+  const gen = $("#pGen"); if (gen) gen.addEventListener("click", async () => { if (PBUSY) return; PBUSY = true; gen.disabled = true; try { const j = await hubCall("p_gen", { nonce: "g" + Date.now() + Math.random().toString(36).slice(2, 8) }); if (!j.ok) toast(PERR[j.error] || PERR.server); else { PD = j; paintParr(); toast("تم إنشاء رابط جديد ✓"); } } catch(e){ toast(PERR.net); } PBUSY = false; });
+  const flash = () => { const o = $("#prOk"); if (o){ o.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => { o.hidden = true; }, 3500); } toast("تم نسخ الرابط ✓"); };
+  $$("#parrBody [data-pcopy]").forEach(b => b.addEventListener("click", () => { const u = refUrl(b.dataset.pcopy); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(flash, () => prompt("انسخ الرابط:", u)); }));
+  const msg = u => "سلام 👋 سجّل الصالون ديالك فـ BARBER HUB من هاد الرابط (خاصو يكون حلاق جديد): " + u;
+  $$("#parrBody [data-pwa]").forEach(b => b.addEventListener("click", () => { window.open("https://wa.me/?text=" + encodeURIComponent(msg(refUrl(b.dataset.pwa))), "_blank", "noopener"); }));
+  $$("#parrBody [data-pshare]").forEach(b => b.addEventListener("click", async () => { const u = refUrl(b.dataset.pshare); if (navigator.share) { try { await navigator.share({ title: "BARBER HUB", text: msg(u), url: u }); } catch(e){} } else { (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(flash, () => prompt("انسخ الرابط:", u)); } }));
+  const go = $("#pwGo"); if (go) go.addEventListener("click", async () => {
+    if (PBUSY) return; const err = $("#pwErr"); err.textContent = ""; go.disabled = true;
     const details = {}; $("#pwF").querySelectorAll("input").forEach(i => { details[i.dataset.k] = i.value.trim(); });
     const body = { amount: Number($("#pwAm").value), method: $("#pwM").value, details, nonce: "w" + Date.now() + Math.random().toString(36).slice(2, 8) }; if (D.me.has_code) body.partner_pin = ($("#pwPin").value || "").trim();
-    PBUSY = true; try { const j = await hubCall("p_wd", body); if (!j.ok) err.textContent = PERR[j.error] || "Machkil. 3awd men ba3d."; else { PD = j; paintParr(); toast("Demande tsiftat ✓"); } } catch(e){ err.textContent = "Machkil f l-ittisal."; } PBUSY = false;
+    PBUSY = true; try { const j = await hubCall("p_wd", body); if (!j.ok){ err.textContent = PERR[j.error] || PERR.invalid; go.disabled = false; } else { PD = j; paintParr(); toast("تم إرسال طلب السحب ✓"); } } catch(e){ err.textContent = PERR.net; go.disabled = false; } PBUSY = false;
   });
 }
 

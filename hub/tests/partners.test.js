@@ -91,6 +91,7 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   d = await pdata('0600000001', '111111'); ok('21/22 un seul gain à vie (renouvellement/replays)', d.wallet.available === 100 && d.stats.commissions === 1, d.wallet);
   console.log('— Confidentialité');
   const js = JSON.stringify(d); ok('39 aucune donnée du client parrainé côté partenaire', !/Barber Elite Secret|0655000001|655000001|Owner/.test(js) && !/client_id|claimed_client/.test(js));
+  ok('39b suivi filleul : nom masqué, phase done, montant, aucun tél/propriétaire', d.links.some(l => l.phase === 'done' && /\*\*\*/.test(l.name) && l.commission === 100 && l.pay === 'complet' && l.site_active === true && l.reg_at), d.links);
   console.log('— Remboursement');
   const ov = await O({ op: 'pa_overview' }); const ref1 = ov.refs.find(x => x.status === 'qualified');
   const pay1 = ref1.pays[0]; ok('paiement d\'origine listé', !!pay1 && pay1.montant >= 1, ref1.pays);
