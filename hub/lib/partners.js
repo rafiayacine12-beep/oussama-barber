@@ -93,6 +93,7 @@ module.exports = function (h) {
 
   /* ---------- authentification partenaire = identité salon existante (téléphone + code admin du salon) ---------- */
   async function authPartner(st, b) {
+    if (b.via === 'admin') return authViaAdmin(st, b);
     const pt = ensure(st), ip = String(b._ip || ''), dg = waDigits(b.tel), pin = String(b.pin || '');
     const known = dg.length >= 9 && (st.clients || []).some(x => waDigits(x.telephone) === dg);
     const keys = ['i' + ip, known ? 't' + dg : ''].filter(k => k.length > 1), t = Date.now();
@@ -107,6 +108,9 @@ module.exports = function (h) {
       return { err: E('auth'), dirty: true };
     }
     keys.forEach(k => { if (pt.lock[k]) delete pt.lock[k]; });
+    return joinPartner(st, pt, c, ip, { must: !!(rec && rec.must_change) });
+  }
+  function joinPartner(st, pt, c, ip, extra) {
     let p = pt.partners.find(x => x.client_id === c.id);
     if (!p) {
       if (!eligible(st, c)) return { err: E('noteligible') };
@@ -115,7 +119,24 @@ module.exports = function (h) {
       note(pt, p.id, 'welcome-' + p.id, 'Bienvenue 🎉', 'Vous faites maintenant partie de BARBER JUNIOR PARTNERS.');
     }
     if (ip && !p.ip) p.ip = ip; // 1re IP seulement : évite une écriture d état à chaque lecture
-    return { c, p, pt, must: !!(rec && rec.must_change) };
+    return Object.assign({ c, p, pt, must: false }, extra);
+  }
+  const lockHit = (pt, keys, t) => keys.some(k => { const L = pt.lock[k]; return L && L.until && t < L.until; });
+  function lockFail(pt, keys, t, max) {
+    keys.forEach(k => { const L = pt.lock[k] || { n: 0, until: 0 }; L.n++; if (L.n >= (max || 10)) { L.until = t + 15 * 60000; L.n = 0; } pt.lock[k] = L; });
+    const ks = Object.keys(pt.lock); if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(k => delete pt.lock[k]);
+  }
+  /* Accès depuis l'admin du site du salon : le code admin est vérifié par l'Apps Script du salon lui-même (rôle owner),
+     jamais comparé ni stocké ici ; le salon est retrouvé par l'URL Apps Script déjà enregistrée dans le Hub (aucune URL fournie n'est appelée). */
+  async function authViaAdmin(st, b) {
+    const pt = ensure(st), ip = String(b._ip || ''), pin = String(b.pin || ''), url = String(b.api_url || ''), t = Date.now();
+    const cand = url && pin && pin.length <= 64 ? (st.clients || []).find(x => x.api_url && x.api_url === url) : null;
+    const keys = ['i' + ip, cand ? 'a' + cand.id : ''].filter(k => k.length > 1);
+    if (lockHit(pt, keys, t)) return { err: E('locked') };
+    const good = cand && h.adminVerify ? await h.adminVerify(cand, pin) : false;
+    if (!good) { lockFail(pt, keys, t); return { err: E('auth'), dirty: true }; }
+    keys.forEach(k => { if (pt.lock[k]) delete pt.lock[k]; });
+    return joinPartner(st, pt, cand, ip, { viaAdmin: true });
   }
 
   /* ---------- liens à usage unique ---------- */
@@ -248,7 +269,7 @@ module.exports = function (h) {
     const q = refs.filter(r => r.status === 'qualified' || r.status === 'refunded').length;
     return {
       ok: true,
-      me: { code: p.id, status: p.status, eligible: eligible(st, c), since: p.created_at, salon: c.nom },
+      me: { code: p.id, status: p.status, eligible: eligible(st, c), since: p.created_at, salon: c.nom, has_code: !!pt.pins[c.id] },
       program: publicSettings(st),
       wallet: wallet(pt, p.id),
       stats: { links: links.length, referred: refs.length, qualified: q, pending: refs.filter(r => r.status === 'pending').length, expired: refs.filter(r => r.status === 'expired').length, commissions: pt.ledger.filter(l => l.partner_id === p.id && l.type === 'commission').length, available: lk.filter(l => l.status === 'available' || l.status === 'visited').length },
@@ -301,6 +322,15 @@ module.exports = function (h) {
     const a = await authPartner(st, b); if (a.err) return { out: a.err, dirty: !!a.dirty };
     const { c, p } = a; let out;
     if (a.must && b.op !== 'p_login' && b.op !== 'p_pin_change') return { out: E('mustchange'), dirty: JSON.stringify(pt) !== snap };
+    if (a.viaAdmin && ['p_login', 'p_data', 'p_gen', 'p_read', 'p_wd', 'p_wd_edit'].indexOf(b.op) < 0) return { out: E('op'), dirty: JSON.stringify(pt) !== snap };
+    if (a.viaAdmin && b.op === 'p_wd') { // retrait depuis l'admin du salon : protégé par le Code Partner s'il existe
+      const rec = pt.pins[c.id], t0 = Date.now(), wk = ['w' + c.id];
+      if (rec) {
+        if (lockHit(pt, wk, t0)) return { out: E('locked'), dirty: false };
+        if (!(await verifyPin(String(b.partner_pin || '').slice(0, 64), rec.h))) { lockFail(pt, wk, t0, 5); return { out: E('partner_pin'), dirty: true }; }
+        delete pt.lock[wk[0]];
+      }
+    }
     switch (b.op) {
       case 'p_login': case 'p_data': out = null; break;
       case 'p_pin_change': {
@@ -316,7 +346,9 @@ module.exports = function (h) {
         if (c.api_url && c.master_key && salon && applyInfo) { try { const r = await salon(c, { op: 'info' }); if (r && r.ok) applyInfo(c, r); } catch (e) {} }
         out = genLink(st, b, c, p); if (out.ok) out = { ok: true, token: out.link.token, id: out.link.id }; break;
       }
-      case 'p_wd': out = await requestWd(st, b, p); break;
+      case 'p_wd': out = await requestWd(st, b, p);
+        if (out && out.ok && !out.dup && a.viaAdmin) { const w = pt.wds.find(x => x.id === out.id); if (w) { w.via = pt.pins[c.id] ? 'admin+code' : 'admin'; audit(pt, { actor: 'Partenaire', role: 'partner', action: 'withdrawal.via_admin', entity: 'withdrawal', entity_id: w.id, new: { via: w.via } }); } }
+        break;
       case 'p_wd_edit': out = editWd(st, b, p); break;
       case 'p_read': pt.notifs.forEach(n => { if (n.partner_id === p.id) n.read = true; }); out = { ok: true }; break;
       default: return { out: E('op'), dirty: false };

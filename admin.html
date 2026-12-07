@@ -62,6 +62,7 @@ h2{font-family:var(--display);font-weight:800;font-size:34px;margin:20px 0 6px;l
 .login h1{font-family:var(--display);font-weight:900;font-size:60px;line-height:.9;text-transform:uppercase}
 .login h1 small{display:block;color:var(--or);font-size:22px;letter-spacing:.22em;margin-top:8px}
 .login p{color:var(--mute);margin:18px 0}
+#parrBody label.l{display:block;margin:12px 0 4px;font-weight:700;font-size:13px}#parrBody input,#parrBody select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:var(--s1)}#parrBody .btn{margin:0}
 .pin{width:100%;text-align:center;letter-spacing:.5em;font-size:28px;padding:16px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line)}
 .pin:focus{outline:none;border-color:var(--or);background:#fff}
 
@@ -1121,9 +1122,17 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
       <div class="menu" id="moreMenu">
         <button type="button" data-go="team"><i>✂️</i><span><b>Salon</b><small>Services, l-équipe, codes dyal coiffeurs, paramètres</small></span></button>
         <button type="button" data-go="block"><i>⦸</i><span><b>Sedd l-wa9t</b><small>Pause, 3otla, numéros bloqués</small></span></button>
+        <button type="button" data-go="parr"><i>🤝</i><span><b>Parrainage</b><small>Lien dyal sa7bek, tab3 l-clients, rb7 w retrait</small></span></button>
         <button type="button" data-go="photos"><i>🖼️</i><span><b>Photos</b><small>Tsawer dyal l-khdma f l-site</small></span></button>
         <a href="./" target="_blank" rel="noopener"><i>↗</i><span><b>Chouf l-site</b><small>Kifach kayban l les clients</small></span></a>
       </div>
+    </section>
+
+    <!-- PARRAINAGE (Hub BARBER JUNIOR PARTNERS) -->
+    <section id="t-parr" hidden>
+      <button class="back" type="button" data-back>‹ Rje3</button>
+      <h2>🤝 Parrainage</h2>
+      <div id="parrBody"><div class="empty"><span class="spin"></span>Kan7esbou…</div></div>
     </section>
 
     <!-- BLOCAGES -->
@@ -1461,11 +1470,11 @@ $("#logout").addEventListener("click", () => logout());
 
 /* ---------- tabs ---------- */
 let tab = "home", backTo = "more";
-const SECTIONS = ["home","rdv","money","shop","more","block","team","photos"];
-const NAV_OF = { block: null, team: "more", photos: "more" };
+const SECTIONS = ["home","rdv","money","shop","more","block","team","photos","parr"];
+const NAV_OF = { block: null, team: "more", photos: "more", parr: "more" };
 function setTab(t, from){
-  if (!isOwner() && ["shop","more","team","photos"].includes(t)) t = "home";
-  if (["block","team","photos"].includes(t)) backTo = from || (isOwner() ? "more" : "home");
+  if (!isOwner() && ["shop","more","team","photos","parr"].includes(t)) t = "home";
+  if (["block","team","photos","parr"].includes(t)) backTo = from || (isOwner() ? "more" : "home");
   tab = t;
   const nav = t in NAV_OF ? (NAV_OF[t] || backTo) : t;
   document.querySelectorAll("nav.tabs button[data-tab]").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === nav));
@@ -1477,7 +1486,55 @@ document.querySelectorAll("nav.tabs button[data-tab]").forEach(b => b.addEventLi
 document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => setTab(backTo)));
 $("#moreMenu").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => setTab(b.dataset.go, "more")));
 $("#refresh").addEventListener("click", () => load());
-function load(){ ({ home: loadHome, rdv: loadRdv, money: loadMoney, more: () => {}, block: loadBlocks, team: loadTeam, photos: loadPhotos, shop: loadShop })[tab](); }
+function load(){ ({ home: loadHome, rdv: loadRdv, money: loadMoney, more: () => {}, block: loadBlocks, team: loadTeam, photos: loadPhotos, shop: loadShop, parr: loadParr })[tab](); }
+
+
+/* ---------- PARRAINAGE : tout passe par le Hub (code admin vérifié chez l'Apps Script du salon, retrait protégé) ---------- */
+const HUB = ((window.SITE_CONFIG && window.SITE_CONFIG.hubUrl) || "https://barber-hub-nine.vercel.app").replace(/\/$/, "");
+const PERR = { auth: "Code admin ghalat.", locked: "Bzaf dyal l-mo7awalat. Tsenna 15 dqi9a.", noteligible: "Salon dyalek mazal ma tfa3al (khass ykon khllas + site mfa3al).", paused: "Programme f pause daba.", suspended: "Compte Partner mwa99af. Kellem l-admin.", min: "Montant sghir mn minimum.", balance: "Solde makaykfich.", partner_pin: "Code Partner ghalat.", toomany: "3ndek bzaf dyal demandes f l-intizar.", invalid: "Ma3lomat na9sin wla ghalta.", net: "Machkil f l-ittisal. 3awd men ba3d.", server: "Machkil f s-serveur. 3awd men ba3d." };
+let PD = null, PBUSY = false;
+async function hubCall(op, extra){
+  const r = await fetch(HUB + "/api/hub", { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ via:"admin", api_url: ADMIN.apiUrl, pin: PIN, op, ...(extra||{}) }) });
+  return r.json();
+}
+const dh = n => esc(String(n)) + " DH", pdate = d => d ? new Date(d).toLocaleDateString("fr-FR", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"Africa/Casablanca" }) : "—";
+const refUrl = tok => HUB + "/inscription?ref=" + encodeURIComponent(tok);
+async function loadParr(){
+  const box = $("#parrBody"); if (!PD) box.innerHTML = `<div class="empty"><span class="spin"></span>Kan7esbou…</div>`;
+  try { const j = await hubCall("p_data"); if (!j.ok){ box.innerHTML = `<div class="empty">${esc(PERR[j.error] || "Machkil. 3awd men ba3d.")}</div>`; return; } PD = j; paintParr(); }
+  catch(e){ box.innerHTML = `<div class="empty">Ma9dernach nsolo b l-système. 3awd men ba3d.</div>`; }
+}
+function paintParr(){
+  const D = PD, w = D.wallet, st = D.stats, pr = D.program, ms = pr.methods || [];
+  const st_ = r => ({ "Qualifié":"✅ Qualifié", "En attente":"⏳ F l-intizar", "Expiré":"⌛ Tsala", "Annulé":"↩️ Mel8i", "—":"🔗 Mazal ma tsta3mel" })[r] || r;
+  const links = D.links.length ? D.links.slice(0, 20).map(l => `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Lien #${l.n}</b><span>${st_(l.result)}</span></div><div class="muted" style="font-size:13px">${l.claimed ? "Tsjjel" : "Sala7 hta " + pdate(l.expires_at)}${l.deadline ? " · lmohla l-akhira: " + pdate(l.deadline) : ""}</div>${l.claimed ? "" : `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="button" data-pcopy="${esc(l.token)}">Copier</button><button class="btn" type="button" data-pwa="${esc(l.token)}">WhatsApp</button></div>`}</div>`).join("") : `<div class="empty">Mazal ma 3ndek 7ta lien.</div>`;
+  const wds = (D.wds || []).slice(0, 10).map(x => `<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;justify-content:space-between"><b>${dh(x.amount)}</b><span>${esc(x.label)}</span></div><div class="muted" style="font-size:13px">${pdate(x.requested_at)}</div></div>`).join("");
+  const mopt = ms.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+  $("#parrBody").innerHTML = `
+    <div class="card" style="padding:14px"><div class="muted">Rb7 li tqder tsa7b</div><div style="font-size:30px;font-weight:800">${dh(w.available)}</div>
+      <div class="muted" style="font-size:13px">${st.qualified} client qualifié · ${st.pending} f l-intizar · ${dh(w.withdrawn)} t7awlo · ${dh(w.pendingWd)} f retrait</div></div>
+    <div class="card" style="padding:14px;margin-top:12px"><b>Kol client jdid kat-jibo = ${dh(pr.commission)}</b>
+      <p class="muted" style="font-size:13px;margin:6px 0 10px">Kol lien l client wa7ed jdid. Kay-tsjjel mnno, w kay-tla3 lina hna. Kat-khlass ila khllas site kamel w tfa3al f ${pr.days} yom.</p>
+      <button class="btn pri" type="button" id="pGen"${D.me.eligible ? "" : " disabled"}>+ Lien jdid</button>${D.me.eligible ? "" : `<div class="muted" style="font-size:13px;margin-top:6px">${esc(PERR.noteligible)}</div>`}</div>
+    <h3 style="margin:16px 2px 6px">Les liens w l-clients</h3>${links}
+    <h3 style="margin:16px 2px 6px">Retrait</h3>
+    <div class="card" style="padding:14px"><label class="l">Montant (min ${dh(pr.minWd)})</label><input id="pwAm" inputmode="numeric" placeholder="${esc(String(pr.minWd))}">
+      <label class="l">Mode</label><select id="pwM">${mopt}</select><div id="pwF"></div>
+      ${D.me.has_code ? `<label class="l">Code Partner (obligatoire)</label><input id="pwPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">` : `<div class="muted" style="font-size:13px;margin-top:6px">L-admin dyal l-système ghadi y-confirmer had retrait 9bel ma y-khlass.</div>`}
+      <div id="pwErr" class="muted" style="color:#c0392b;margin:6px 0"></div><button class="btn pri" type="button" id="pwGo">Tlob retrait</button></div>
+    ${wds ? `<h3 style="margin:16px 2px 6px">Dmandat dyali</h3>${wds}` : ""}`;
+  const fields = () => { const m = ms.find(x => x.id === $("#pwM").value); $("#pwF").innerHTML = m ? m.fields.map(f => `<label class="l">${esc(f.label)}</label><input data-k="${esc(f.k)}" maxlength="120">`).join("") : ""; };
+  $("#pwM").addEventListener("change", fields); fields();
+  $("#pGen").addEventListener("click", async () => { if (PBUSY) return; PBUSY = true; try { const j = await hubCall("p_gen", { nonce: "g" + Date.now() + Math.random().toString(36).slice(2, 8) }); if (!j.ok) toast(PERR[j.error] || "Machkil"); else { PD = j; paintParr(); toast("Lien jdid ✓"); } } catch(e){ toast("Machkil f l-ittisal"); } PBUSY = false; });
+  $("#parrBody").querySelectorAll("[data-pcopy]").forEach(b => b.addEventListener("click", () => { const u = refUrl(b.dataset.pcopy); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Tcopia ✓"), () => prompt("Copi l-lien:", u)); }));
+  $("#parrBody").querySelectorAll("[data-pwa]").forEach(b => b.addEventListener("click", () => { const u = refUrl(b.dataset.pwa); window.open("https://wa.me/?text=" + encodeURIComponent("Salam 👋 sjjel site l salon dyalek men had l-lien (khass ykon l client wa7ed jdid): " + u), "_blank", "noopener"); }));
+  $("#pwGo").addEventListener("click", async () => {
+    if (PBUSY) return; const err = $("#pwErr"); err.textContent = "";
+    const details = {}; $("#pwF").querySelectorAll("input").forEach(i => { details[i.dataset.k] = i.value.trim(); });
+    const body = { amount: Number($("#pwAm").value), method: $("#pwM").value, details, nonce: "w" + Date.now() + Math.random().toString(36).slice(2, 8) }; if (D.me.has_code) body.partner_pin = ($("#pwPin").value || "").trim();
+    PBUSY = true; try { const j = await hubCall("p_wd", body); if (!j.ok) err.textContent = PERR[j.error] || "Machkil. 3awd men ba3d."; else { PD = j; paintParr(); toast("Demande tsiftat ✓"); } } catch(e){ err.textContent = "Machkil f l-ittisal."; } PBUSY = false;
+  });
+}
 
 let _cfgP = null;
 function loadConfig(){

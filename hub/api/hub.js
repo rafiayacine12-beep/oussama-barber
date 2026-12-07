@@ -538,7 +538,15 @@ async function run(st, b, role) {
   }
 }
 
-P = require('../lib/partners')({ E, waDigits, notify, salon, applyInfo });
+/* Vérifie le code admin d'un salon auprès de SON Apps Script (rôle owner uniquement). L'URL vient du Hub, jamais de la requête. */
+async function adminVerify(c, pin) {
+  if (!c || !/^https:\/\//.test(c.api_url || '')) return false;
+  try {
+    const r = await fetch(c.api_url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin', pin: String(pin), op: 'login' }) });
+    const j = await r.json(); return !!(j && j.ok && j.role === 'owner');
+  } catch (e) { return false; }
+}
+P = require('../lib/partners')({ E, waDigits, notify, salon, applyInfo, adminVerify });
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -547,6 +555,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('{"ok":false,"error":"method"}'); }
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } } b = b || {};
   b._ip = crypto.createHash('sha256').update(String((req.headers['x-forwarded-for'] || '').split(',')[0].trim())).digest('hex').slice(0, 16);
+  if (b.via === 'admin' && typeof b.op === 'string' && b.op.slice(0, 2) === 'p_') res.setHeader('Access-Control-Allow-Origin', '*'); // admin du site du salon (autre domaine) ; authentifié par code admin, pas de cookie
   let out; try { out = await handle(b); } catch (e) { out = E('server', String((e && e.message) || e).slice(0, 200)); }
   res.end(JSON.stringify(out));
 };

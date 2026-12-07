@@ -13,6 +13,7 @@ global.fetch = async (url, o) => {
   if (store[url]) return { ok: true, arrayBuffer: async () => store[url] };
   if (String(url).startsWith('https://script.test/')) { const A = APPS[url] = APPS[url] || { paid: false, trial: { expired: false, days: 5, end: '2030-01-01' } }; const b = JSON.parse(o.body);
     if (b.op === 'paid') A.paid = true; if (b.op === 'info') return { ok: true, json: async () => ({ ok: true, salon: 'x', trial: A.paid ? null : A.trial, paid: A.paid, blocked: false, stats: {}, team: [], v: 15 }) };
+    if (b.action === 'admin' && b.op === 'login') { const w = global.ADM && global.ADM[url]; return { ok: true, json: async () => (w && String(b.pin) === w ? { ok: true, role: 'owner', barber: '' } : w && String(b.pin) === (global.ADMB || {})[url] ? { ok: true, role: 'barber', barber: 'x' } : { ok: false, error: 'pin' }) }; }
     return { ok: true, json: async () => ({ ok: true }) }; }
   return { ok: false };
 };
@@ -342,6 +343,40 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
   ok('admin_pin refusé par TOUTES les opérations Partners (login, data, gen, wd, pin_change)', true);
   OFF += 16 * 60000; await O({ op: 'save', data: { id: L.client.id, admin_pin: '808080' } }); r = await call({ op: 'p_login', tel: '0600000501', pin: iss3.issued.pin }); ok('changer admin_pin ne casse ni n\'ouvre l\'accès Partner', r.ok && r.must_change, r);
   r = await call({ op: 'list', pin: iss3.issued.pin }); ok('le code Partner n\'ouvre pas le Hub', r.error === 'pin', r);
+  }
+  console.log('— Accès depuis l\'admin du site du salon (via admin)');
+  {
+    const AU = 'https://script.test/AdmSalon'; global.ADM = { [AU]: '616161' }; global.ADMB = { [AU]: '999111' };
+    const AS = (await O({ op: 'save', data: { nom: 'AdmSalon', telephone: '0600000601', admin_pin: '616161', api_url: AU, site_url: 'https://adm.vercel.app', prix_dh: 500 } })).client;
+    await O({ op: 'remote', id: AS.id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'adm-init' }); OFF += 5000;
+    const V = (o, ip) => call(Object.assign({ via: 'admin', api_url: AU, pin: '616161' }, o), ip || '9.9.9.9');
+    let r = await V({ op: 'p_data', pin: '000000' }); ok('admin: mauvais code admin refusé', r.error === 'auth', r);
+    r = await V({ op: 'p_data', api_url: 'https://evil.test/x' }); ok('admin: URL inconnue refusée, jamais appelée', r.error === 'auth', r);
+    r = await V({ op: 'p_data', pin: '999111' }); ok('admin: code d\'un coiffeur (pas owner) refusé', r.error === 'auth', r);
+    r = await V({ op: 'p_data' }); ok('admin: code owner accepté, espace créé, a_code = false', r.ok && r.me.salon === 'AdmSalon' && r.me.has_code === false, r);
+    r = await V({ op: 'p_gen', nonce: 'adm1' }); ok('admin: génération d\'un lien depuis l\'admin', r.ok && !!r.token, r);
+    const tok = r.token;
+    r = await V({ op: 'p_pin_change', new_pin: '48201937' }); ok('admin: changement de Code Partner interdit par cette voie', r.error === 'op', r);
+    r = await call({ op: 'p_login', tel: '0600000601', pin: '616161' }); ok('/partners: le code admin reste refusé', !r.ok, r);
+    // filleul → qualification → apparaît dans l\'admin du parrain ET dans la fiche Hub
+    await call(intakeB({ ref: tok, tel: '0600000611' })); const nc = (await O({ op: 'list' })).clients.find(x => x.telephone === '0600000611');
+    await O({ op: 'save', data: { id: nc.id, api_url: 'https://script.test/AdmKid', site_url: 'https://admkid.vercel.app', prix_dh: 500 } });
+    await O({ op: 'remote', id: nc.id, rop: 'paid', montant: 500, ptype: 'setup', pid: 'admkid-1' }); await O({ op: 'pa_overview' });
+    r = await V({ op: 'p_data' }); ok('admin: le filleul qualifié apparaît (stats + solde)', r.ok && r.stats.qualified === 1 && r.wallet.available >= 100, r.wallet);
+    const pf = ((await O({ op: 'list' })).parrainage || {})[nc.id]; ok('Hub: la fiche du filleul montre le parrain AdmSalon', pf && pf.partner_nom === 'AdmSalon' && pf.cstat === 'qualifie', pf);
+    // retrait : sans Code Partner → autorisé, marqué ; avec Code Partner → exigé
+    r = await V({ op: 'p_wd', amount: 100, method: 'cash', details: { beneficiaire: 'Ali', ville: 'Salé' }, nonce: 'adw1' }); ok('admin: retrait sans Code Partner accepté et marqué via=admin', r.ok && r.wds[0].id && (await O({ op: 'pa_overview' })).wds.find(x => x.id === r.wdId).via === 'admin', r);
+    const iss = await O({ op: 'pa_act', act: 'pin_issue', client_id: AS.id }); const PC = iss.issued.pin;
+    r = await V({ op: 'p_data' }); ok('admin: a_code = true après création du Code Partner', r.me.has_code === true, r.me);
+    r = await V({ op: 'p_wd', amount: 100, method: 'cash', details: { beneficiaire: 'Ali', ville: 'Salé' }, nonce: 'adw2' }); ok('admin: retrait sans le Code Partner refusé (partner_pin)', r.error === 'partner_pin', r);
+    r = await V({ op: 'p_wd', amount: 100, method: 'cash', details: { beneficiaire: 'Ali', ville: 'Salé' }, nonce: 'adw3', partner_pin: '12345678' }); ok('admin: mauvais Code Partner refusé', r.error === 'partner_pin', r);
+    for (let i = 0; i < 6; i++) r = await V({ op: 'p_wd', amount: 100, method: 'cash', details: {}, partner_pin: '1111111' + i }); ok('admin: essais du Code Partner de retrait limités (locked)', r.error === 'locked', r);
+    // verrou global sur le code admin
+    let lk = 0; for (let i = 0; i < 12; i++) { const x = await V({ op: 'p_data', pin: '12121' + (i % 10) }, '5.5.5.' + i); if (x.error === 'locked') lk++; } ok('admin: 10 essais faux sur le code admin → verrou par salon', lk >= 1, lk);
+    r = await V({ op: 'p_data' }, '4.4.4.4'); ok('admin: même le bon code est bloqué pendant le verrou', r.error === 'locked', r);
+    OFF += 16 * 60000; r = await V({ op: 'p_data' }); ok('admin: le verrou expire (15 min)', r.ok, r);
+    const raw = JSON.stringify(r); ok('admin: réponse sans admin_pin ni hash ni master_key', !/scrypt\$|master_key|"admin_pin"|616161/.test(raw), 0);
+    const ow = await call({ op: 'list', pin: PC }); ok('Code Partner n\'ouvre toujours pas le Hub', ow.error === 'pin', ow);
   }
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });
