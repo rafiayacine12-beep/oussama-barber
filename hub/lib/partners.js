@@ -133,7 +133,7 @@ module.exports = function (h) {
     const cand = url && pin && pin.length <= 64 ? (st.clients || []).find(x => x.api_url && x.api_url === url) : null;
     const keys = ['i' + ip, cand ? 'a' + cand.id : ''].filter(k => k.length > 1);
     if (lockHit(pt, keys, t)) return { err: E('locked') };
-    if (!cand && url && pin) { lockFail(pt, keys, t); return { err: E('unlinked'), dirty: true }; } // salon absent du Hub (ou URL Apps Script différente)
+    if (!cand && url && pin) return { err: E('unlinked'), dirty: false }; // aucun code n'est deviné ici : pas de verrou // salon absent du Hub (ou URL Apps Script différente)
     const good = cand && h.adminVerify ? await h.adminVerify(cand, pin) : false;
     if (!good) { lockFail(pt, keys, t); return { err: E('auth'), dirty: true }; }
     keys.forEach(k => { if (pt.lock[k]) delete pt.lock[k]; });

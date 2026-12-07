@@ -1520,7 +1520,7 @@ function load(){ ({ home: loadHome, rdv: loadRdv, money: loadMoney, more: () => 
 /* ---------- PARRAINAGE : tout passe par le Hub (code admin vérifié chez l'Apps Script du salon, retrait protégé) ---------- */
 const HUB = ((window.SITE_CONFIG && window.SITE_CONFIG.hubUrl) || "https://barber-hub-nine.vercel.app").replace(/\/$/, "");
 const PERR = { auth: "Code admin ghalat.", unlinked: "Had s-salon mazal ma mrboutch m3a Hub (l-lien Apps Script khass ykon nafs l-lien li f Hub). Kellem l-admin.", locked: "Bzaf dyal l-mo7awalat. Tsenna 15 dqi9a.", noteligible: "Salon dyalek mazal ma tfa3al (khass ykon khllas + site mfa3al).", paused: "Programme f pause daba.", suspended: "Compte Partner mwa99af. Kellem l-admin.", min: "Montant sghir mn minimum.", balance: "Solde makaykfich.", partner_pin: "Code Partner ghalat.", toomany: "3ndek bzaf dyal demandes f l-intizar.", invalid: "Ma3lomat na9sin wla ghalta.", net: "Machkil f l-ittisal. 3awd men ba3d.", server: "Machkil f s-serveur. 3awd men ba3d." };
-let PD = null, PBUSY = false;
+let PD = null, PBUSY = false, PFAIL = 0, PAT = 0;
 async function hubCall(op, extra){
   const r = await fetch(HUB + "/api/hub", { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ via:"admin", api_url: ADMIN.apiUrl, pin: PIN, op, ...(extra||{}) }) });
   return r.json();
@@ -2575,8 +2575,10 @@ function promoParr(){
   const b = $("#parrPromo"); if (!b) return;
   if (!isOwner()){ b.hidden = true; return; }
   b.hidden = false; b.onclick = () => setTab("parr");
+  if (Date.now() - PFAIL < 15 * 60000) return; // échec récent : pas d'appels automatiques en boucle (évite de bloquer l'accès)
+  if (PD && Date.now() - PAT < 60000) return;
   hubCall("p_data").then(j => {
-    if (!j || !j.ok) return; PD = j;
+    if (!j || !j.ok){ if (j && ["auth", "unlinked", "locked"].includes(j.error)) PFAIL = Date.now(); return; } PD = j; PAT = Date.now();
     const w = j.wallet, st = j.stats, c = j.program.commission;
     if (j.me && j.me.eligible && !st.qualified) parrPopup(c);
     if (w.available > 0 || st.qualified > 0){

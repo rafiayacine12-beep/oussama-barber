@@ -352,6 +352,7 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
     const V = (o, ip) => call(Object.assign({ via: 'admin', api_url: AU, pin: '616161' }, o), ip || '9.9.9.9');
     let r = await V({ op: 'p_data', pin: '000000' }); ok('admin: mauvais code admin refusé', r.error === 'auth', r);
     r = await V({ op: 'p_data', api_url: 'https://evil.test/x' }); ok('admin: URL inconnue refusée (unlinked), jamais appelée', r.error === 'unlinked', r);
+    for (let i = 0; i < 15; i++) r = await V({ op: 'p_data', api_url: 'https://evil.test/x' }, '8.8.8.8'); ok('admin: URL inconnue ne verrouille pas l\'IP (aucun code deviné)', r.error === 'unlinked', r);
     r = await V({ op: 'p_data', pin: '999111' }); ok('admin: code d\'un coiffeur (pas owner) refusé', r.error === 'auth', r);
     r = await V({ op: 'p_data' }); ok('admin: code owner accepté, espace créé, a_code = false', r.ok && r.me.salon === 'AdmSalon' && r.me.has_code === false, r);
     r = await V({ op: 'p_gen', nonce: 'adm1' }); ok('admin: génération d\'un lien depuis l\'admin', r.ok && !!r.token, r);
