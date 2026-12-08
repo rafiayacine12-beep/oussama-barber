@@ -56,7 +56,7 @@ function okPin(st, pin) { if (!st.pin) return false; const a = Buffer.from(hashP
 
 function pub(c) {
   return { id: c.id, nom: c.nom, ville: c.ville || '', telephone: c.telephone || '', api_url: c.api_url || '', site_url: c.site_url || '', admin_pin: c.admin_pin || '', master_key: c.master_key,
-    prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', source: c.source || '', intake: c.intake || null, info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
+    seed: c.seed || null, prix_dh: c.prix_dh || 0, abo_dh: c.abo_dh || 0, statut: c.statut || 'nouveau', trial_end: c.trial_end || '', cree_le: c.cree_le, note: c.note || '', site_slug: c.site_slug || '', source: c.source || '', intake: c.intake || null, info: c.info || null, info_at: c.info_at || '', suivi: c.suivi || [] };
 }
 function listOut(st) {
   const an = {}; (st.archive || []).forEach(a => { an[a.client.id] = a.client.nom; });
