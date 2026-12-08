@@ -457,6 +457,25 @@ module.exports = function (h) {
         if (l.claimed_at) return { out: E('claimed'), dirty: false };
         const old = l.status; l.status = 'invalidated'; audit(pt, Object.assign({ action: 'link.invalidate', entity: 'link', entity_id: l.id, old, new: 'invalidated', reason }, A)); break;
       }
+      case 'attach': {
+        // Ratrapage admin : rattacher un client DÉJÀ inscrit à un partenaire (cas : inscrit avant d'utiliser le lien).
+        // Mêmes règles de qualification (paiement complet + site activé) ; raison obligatoire ; tracé dans l'audit.
+        if (reason.length < 8) return { out: E('reason'), dirty: false };
+        const p = pt.partners.find(x => x.id === b.partner_id); if (!p) return { out: E('notfound'), dirty: false };
+        if (p.status !== 'active') return { out: E('partner'), dirty: false };
+        const c = (st.clients || []).find(x => x.id === b.client_id); if (!c) return { out: E('notfound'), dirty: false };
+        const pc = clientById(st, p.client_id);
+        if (pc && (pc.id === c.id || waDigits(pc.telephone) === waDigits(c.telephone))) return { out: E('self'), dirty: false };
+        if (pt.refs.some(r => r.client_id === c.id)) return { out: E('existing'), dirty: false };
+        const t = Date.now(), deadline = t + pt.settings.days * DAY;
+        const l = { id: rid('L-'), partner_id: p.id, token: crypto.randomBytes(24).toString('base64url'), status: 'claimed', created_at: iso(t), expires_at: iso(deadline), days: pt.settings.days, first_visit_at: iso(t), claimed_client_id: c.id, claimed_at: iso(t), ref_id: null, nonce: '', manual: true };
+        const r = { id: rid('R-'), partner_id: p.id, link_id: l.id, client_id: c.id, registered_at: iso(t), attributed_at: iso(t), deadline: iso(deadline), commission: pt.settings.commission, paid_on: null, activated_at: null, status: 'pending', qualified_at: null, flags: [], manual: true, manual_by: who, manual_reason: reason };
+        l.ref_id = r.id; pt.links.push(l); pt.refs.push(r);
+        audit(pt, Object.assign({ action: 'referral.attach', entity: 'referral', entity_id: r.id, new: { partner: p.id, client: c.id, manual: true }, reason }, A));
+        note(pt, p.id, 'ref-' + r.id, 'Nouveau parrainage', 'Un salon a été rattaché à votre compte par l’administration. Il doit payer et activer son site avant le ' + casaDate(deadline) + '.');
+        await sweep(st);
+        break;
+      }
       case 'clearflags': {
         const r = pt.refs.find(x => x.id === b.id); if (!r) return { out: E('notfound'), dirty: false };
         audit(pt, Object.assign({ action: 'referral.review', entity: 'referral', entity_id: r.id, old: r.flags, new: [], reason }, A)); r.flags = []; break;

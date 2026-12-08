@@ -380,5 +380,46 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
     const raw = JSON.stringify(r); ok('admin: réponse sans admin_pin ni hash ni master_key', !/scrypt\$|master_key|"admin_pin"|616161/.test(raw), 0);
     const ow = await call({ op: 'list', pin: PC }); ok('Code Partner n\'ouvre toujours pas le Hub', ow.error === 'pin', ow);
   }
+  console.log('— Rattachement manuel (attach)');
+  {
+    const pcl = await mkSalon('PartnerAT', '0600000077', '777777');
+    let ov = await O({ op: 'pa_overview' }); const PAT = ov.partners.find(x => x.client_id === pcl);
+    ok('attach: partenaire de test présent', !!PAT, ov.partners.length);
+    // client déjà inscrit, SANS parrainage, non payé
+    const m = await O({ op: 'save', data: { nom: 'MostafaAT', telephone: '0611223344', api_url: 'https://script.test/mostafaAT', prix_dh: 500 } }); const mid = m.client.id;
+    await O({ op: 'remote', id: mid, rop: 'ping' });
+    let r = await O({ op: 'pa_act', act: 'attach', client_id: mid, partner_id: PAT.id, reason: 'x' });
+    ok('attach: raison trop courte refusée', !r.ok && r.error === 'reason', r);
+    r = await O({ op: 'pa_act', act: 'attach', client_id: 'nope', partner_id: PAT.id, reason: 'client a payé avant le lien' });
+    ok('attach: client inconnu refusé', !r.ok && r.error === 'notfound', r);
+    r = await O({ op: 'pa_act', act: 'attach', client_id: mid, partner_id: 'nope', reason: 'client a payé avant le lien' });
+    ok('attach: partenaire inconnu refusé', !r.ok && r.error === 'notfound', r);
+    r = await O({ op: 'pa_act', act: 'attach', client_id: pcl, partner_id: PAT.id, reason: 'auto-parrainage test' });
+    ok('attach: auto-parrainage refusé', !r.ok && r.error === 'self', r);
+    r = await O({ op: 'pa_act', act: 'attach', client_id: mid, partner_id: PAT.id, reason: 'client inscrit via son lien, preuve WhatsApp' });
+    ok('attach: succès', r.ok, r);
+    ov = await O({ op: 'pa_overview' });
+    const R = ov.refs.find(x => x.partner_id === PAT.id && x.client === 'MostafaAT');
+    ok('attach: parrainage créé en attente', !!R && R.status === 'pending', R);
+    let d = await pdata('0600000077', '777777');
+    ok('attach: avant paiement = 0 DH disponible', d.wallet.available === 0 && d.stats.pending >= 1, d.wallet);
+    r = await O({ op: 'pa_act', act: 'attach', client_id: mid, partner_id: PAT.id, reason: 'deuxième tentative doublon' });
+    ok('attach: doublon refusé (une attribution max)', !r.ok && r.error === 'existing', r);
+    // ensuite : paiement complet + site actif => commission
+    await O({ op: 'addpay', client_id: mid, montant: 500, ptype: 'setup' });
+    await O({ op: 'remote', id: mid, rop: 'paid', pid: 'mAT1' });
+    await O({ op: 'save', data: { id: mid, site_url: 'https://mostafaAT.vercel.app' } });
+    await O({ op: 'list' });
+    d = await pdata('0600000077', '777777');
+    ok('attach: payé + site actif => commission créditée (montant du programme)', d.wallet.available === ov.settings.commission && d.wallet.earned === ov.settings.commission && ov.settings.commission > 0, [d.wallet, ov.settings.commission]);
+    // audit
+    ok('attach: audit referral.attach avec raison', JSON.stringify(ov.audit || ov).includes('referral.attach'), Object.keys(ov));
+    // le client ne peut plus être rattaché ailleurs
+    r = await O({ op: 'pa_act', act: 'attach', client_id: mid, partner_id: PAT.id, reason: 'après qualification' });
+    ok('attach: déjà qualifié => refusé', !r.ok && r.error === 'existing', r);
+    // seul l'admin (pas le Code Partner) peut attacher
+    r = await call({ op: 'pa_act', act: 'attach', pin: PINMAP['777777'] || '000000', client_id: mid, partner_id: PAT.id, reason: 'tentative partenaire' });
+    ok('attach: refusé sans code admin', !r.ok, r);
+  }
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });
