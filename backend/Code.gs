@@ -343,7 +343,7 @@ function master_(b) {
   cache.remove('mkfails');
   const o = trialState_();
   switch (b.op) {
-    case 'ping': return { ok: true, v: 14 };
+    case 'ping': return { ok: true, v: 15 };
     case 'info': {
       const t = today_(), now = Date.now();
       const rows = rows_('Reservations').filter(r => r.date !== '' && !cancelled_(r.statut || 'confirmé'));
@@ -360,7 +360,7 @@ function master_(b) {
       });
       let orders = 0; try { orders = rows_('Commandes').filter(r => r.id).length; } catch (e) {}
       const c = config_();
-      return { ok: true, v: 14, salon: (c.salon && c.salon.nom) || SALON, trial: trial_(), paid: !!o.paid, blocked: !!o.blocked,
+      return { ok: true, v: 15, salon: (c.salon && c.salon.nom) || SALON, trial: trial_(), paid: !!o.paid, blocked: !!o.blocked,
         stats: { total: total, last7: last7, today: today, upcoming: upcoming, pending: pend, absent: absent, orders: orders,
                  lastBooking: lastTs ? Utilities.formatDate(new Date(lastTs), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : '' },
         team: (c.coiffeurs || []).length };
@@ -379,6 +379,36 @@ function master_(b) {
     case 'block':   o.blocked = true; saveTrial_(o); return { ok: true, trial: trial_() };
     case 'unblock': o.blocked = false; saveTrial_(o); return { ok: true, trial: trial_() };
     case 'paid':    o.paid = true; o.blocked = false; saveTrial_(o); return { ok: true, trial: trial_() };
+    case 'seed': {                             // l-hub: y7ett m3lomat l-formulaire d'inscription f Sheet (ghir ila l-salon mazal ma tbeddelch)
+      const props = PropertiesService.getScriptProperties(), cur = props.getProperty('config'), snap = props.getProperty('seed_snap');
+      if (cur && cur !== snap) return { ok: true, skipped: 'edited' };       // l-7alaq beddel chi 7aja mn l-admin → ma nms7och
+      const str = (v, n) => String(v || '').trim().slice(0, n), hm = v => /^\d{2}:\d{2}$/.test(String(v || '')), url = v => /^https:\/\/[^\s]{1,300}$/.test(String(v || '')) ? String(v) : '';
+      const lang = (o, n) => ({ fr: str(o && o.fr, n), da: str(o && o.da, n), ar: str(o && o.ar, n) });
+      const c = config_(), inS = b.salon || {};
+      if (Array.isArray(b.services) && b.services.length) {
+        const list = b.services.slice(0, 30).map((x, i) => ({ id: 's' + (i + 1), prix: Math.max(0, Math.min(5000, Math.round(Number(x.prix) || 0))),
+          duree: Math.max(5, Math.min(240, Math.round((Number(x.duree) || 30) / 5) * 5)), top: false, actif: true, photo: '', nom: lang(x.nom, 40), desc: lang(x.desc, 90) }))
+          .filter(x => x.nom.da || x.nom.fr || x.nom.ar);
+        if (list.length) c.services = list;
+      }
+      if (Array.isArray(b.coiffeurs) && b.coiffeurs.length) {
+        const team = b.coiffeurs.slice(0, 20).map((x, i) => ({ id: 'c' + (i + 1), nom: str(x.nom, 40), pin: '', actif: true, photo: '',
+          de: hm(x.de) ? x.de : DEFAULT_HOURS[0], a: hm(x.a) ? x.a : DEFAULT_HOURS[1], repos: (Array.isArray(x.repos) ? x.repos : []).filter(d => DAYKEYS.indexOf(d) >= 0) }))
+          .filter(x => x.nom && toMin_(x.a) > toMin_(x.de));
+        if (team.length) c.coiffeurs = team;
+      }
+      if (Array.isArray(b.galerie) && b.galerie.length) c.galerie = b.galerie.slice(0, 6).filter(u => url(u)).map((u, i) => ({ id: 'seed' + (i + 1), url: u }));
+      const old = c.salon || {}, ho = {};
+      DAYKEYS.forEach(d => { const v = inS.horaires && inS.horaires[d]; ho[d] = Array.isArray(v) && hm(v[0]) && hm(v[1]) && toMin_(v[1]) > toMin_(v[0]) ? [v[0], v[1]] : null; });
+      const ig = str(inS.instagram, 300).replace(/^@/, '');
+      c.salon = { nom: str(inS.nom, 40) || old.nom || SALON, adresse: str(inS.adresse, 80) || old.adresse || '', ville: str(inS.ville, 40) || old.ville || '',
+        whatsapp: old.whatsapp || '', tel: str(inS.tel, 20) || old.tel || '', horaires: DAYKEYS.some(d => ho[d]) ? ho : (old.horaires || null),
+        couleur: /^#[0-9a-fA-F]{6}$/.test(String(inS.couleur || '')) ? inS.couleur : (old.couleur || ''), maps: url(inS.maps) || old.maps || '',
+        instagram: /^https:\/\//.test(ig) ? ig : ig.replace(/[^A-Za-z0-9._]/g, ''), facebook: url(inS.facebook) || old.facebook || '' };
+      saveConfig_(c);
+      props.setProperty('seed_snap', props.getProperty('config'));
+      return { ok: true, seeded: true };
+    }
     case 'contact': o.contact = String(b.contact || '').replace(/\D/g, ''); saveTrial_(o); return { ok: true };
     default: return { ok: false, error: 'op' };
   }
