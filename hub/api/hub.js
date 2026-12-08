@@ -170,6 +170,21 @@ function brand(t, c, wa, host, slug) {
   return t.split('Barber Junior, Tabriquet Salé').join(nom + (ville ? ', ' + ville : '')).split('Tabriquet, Salé').join(ville || 'Adresse').split('Tabriquet Salé').join(ville)
     .split('Barber Junior').join(nom).split('212655778899').join(wa || '212600000000').split('barber-junior.vercel.app').join(host).split('@barber-junior').join('@' + slug);
 }
+// Hub -> Sheet du salon : services, équipe, horaires, photos du formulaire (le site lit le Sheet, pas config.js). Sans effet si le patron a déjà modifié.
+function seedPayload(c) {
+  const k = c.intake || {}, hr = k.horaires || {}, opens = Object.values(hr).filter(Boolean);
+  const de = opens.length ? opens.map(x => x[0]).sort()[0] : '11:00', a = opens.length ? opens.map(x => x[1]).sort().slice(-1)[0] : '21:00';
+  const ig = k.reseaux && k.reseaux.instagram, fb = k.reseaux && k.reseaux.facebook;
+  return { services: (k.services || []).map(x => { const n = safe(x.n); return { prix: Number(x.p) || 0, duree: Number(x.d) || 30, nom: { fr: n, da: n, ar: n }, desc: { fr: '', da: '', ar: '' } }; }),
+    coiffeurs: (k.equipe || []).map(n => ({ nom: safe(n), de, a, repos: (k.repos && k.repos[n]) || [] })),
+    galerie: (k.photos || []).filter(u => /^https:\/\//.test(u)),
+    salon: { nom: safe(c.nom), ville: safe(c.ville), adresse: safe(k.adresse), tel: c.telephone || '', horaires: hr, couleur: k.couleur || '', maps: k.maps || '', instagram: ig || '', facebook: fb || '' } };
+}
+async function seedSalon(c) {
+  if (!c.intake || !c.api_url || !c.master_key) return;
+  const r = await salon(c, Object.assign({ op: 'seed' }, seedPayload(c)));
+  c.seed = { at: now(), status: r && r.ok ? (r.skipped || 'ok') : ((r && r.error) === 'op' ? 'old_script' : 'error') };
+}
 async function deploySite(st, c) {
   if (!st.settings.vercel_token) return E('novercel');
   const slug = c.site_slug || slugOf(c), want = cleanName(c), wa = waDigits(c.telephone);
@@ -205,6 +220,7 @@ async function deploySite(st, c) {
     } catch (e) {}
   }
   c.site_slug = slug; c.site_url = 'https://' + final;
+  try { await seedSalon(c); } catch (e) {}
   return { ok: true };
 }
 
