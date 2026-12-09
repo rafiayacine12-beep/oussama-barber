@@ -210,6 +210,8 @@ input.bad{border-color:var(--err);background:#fff5f5}
     <label class="l" style="margin-top:18px">Photos du salon (jusqu'à 6)</label>
     <label class="pick"><span data-i="camera"></span> Ajouter des photos<input type="file" id="phIn" accept="image/*" multiple></label>
     <div class="thumbs" id="phTh"></div>
+    <label class="l" for="rec" style="margin-top:18px">Qui vous a recommandé BARBER JUNIOR ? (facultatif)</label>
+    <div class="f"><span class="ic" data-i="star"></span><input type="text" id="rec" maxlength="80" autocapitalize="characters" placeholder="Code ou nom du coiffeur, ex. IMAD-7K"></div>
   </section>
 
   <div class="err" id="err" role="alert"></div>
@@ -398,7 +400,7 @@ $("f").addEventListener("submit", function(ev){
   var hours = []; document.querySelectorAll(".day").forEach(function(r){ hours.push({on:r.querySelector(".d-on").checked, a:r.querySelector(".d-a").value, b:r.querySelector(".d-b").value}); });
   var body = JSON.stringify({op:"intake", website:val("website"), salon:val("salon"), owner:val("owner"), tel:val("tel"), ville:val("ville"), addr:val("addr"),
     services:services, team:team, repos:repos, hours:hours, instagram:val("ig"), facebook:val("fb"), tiktok:val("tk"), maps:val("maps"), avis:val("avis"), couleur:color, langue:$("lang").value, creneau:$("cren").value,
-    logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData, ref:REF});
+    logo:($("noLogo").checked || !logoData) ? "non" : "oui", logoImg:logoData, photos:photoData, ref:REF, rec:val("rec")});
   if (body.length > 4000000){ showErr("Les photos sont trop lourdes. Retirez-en quelques-unes."); return; }
   clearErr();
   var btn = $("go"); btn.disabled = true; $("goT").textContent = "Envoi en cours…";

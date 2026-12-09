@@ -44,7 +44,7 @@ module.exports = function (h) {
   function ensure(st) {
     if (!st.pt) st.pt = { settings: DEFAULT_SETTINGS(), partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, refunds: [], pins: {} };
     const pt = st.pt;
-    ['partners', 'links', 'refs', 'ledger', 'wds', 'audit', 'notifs', 'refunds'].forEach(k => { if (!Array.isArray(pt[k])) pt[k] = []; });
+    ['partners', 'links', 'refs', 'ledger', 'wds', 'audit', 'notifs', 'refunds', 'requests'].forEach(k => { if (!Array.isArray(pt[k])) pt[k] = []; });
     pt.lock = pt.lock || {}; pt.pins = pt.pins || {};
     pt.settings = Object.assign(DEFAULT_SETTINGS(), pt.settings || {});
     return pt;
@@ -213,6 +213,46 @@ module.exports = function (h) {
     return { partner_nom: pc ? pc.nom : '' };
   }
 
+  /* ---------- code partenaire personnel (ex. IMAD-7K) : alternative durable au lien à usage unique ---------- */
+  function partnerCode(st, p) {
+    const pt = ensure(st); if (p.code) return p.code;
+    const c = clientById(st, p.client_id) || {}, base = String(c.nom || 'PART').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
+    const al = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code;
+    do { code = base + '-' + al[crypto.randomInt(al.length)] + al[crypto.randomInt(al.length)]; } while (pt.partners.some(x => x.code === code));
+    p.code = code; return code;
+  }
+  function findPartnerByText(st, text) {
+    const pt = ensure(st), t = String(text || '').trim(); if (!t) return null;
+    const norm = t.toUpperCase().replace(/\s+/g, '');
+    let p = pt.partners.find(x => x.code && x.code.replace(/-/g, '') === norm.replace(/-/g, '') && p_active(x));
+    if (p) return p;
+    const d = waDigits(t); if (d.length >= 9) p = pt.partners.find(x => { const c = clientById(st, x.client_id); return c && waDigits(c.telephone).endsWith(d.slice(-9)) && p_active(x); });
+    return p || null;
+  }
+  const p_active = x => x.status === 'active';
+  /* Demande de rattachement (à valider par l'admin) : client qui dit avoir été recommandé, ou lien brûlé/expiré. Jamais d'attribution automatique. */
+  function addRequest(st, client, partner, text, source) {
+    const pt = ensure(st);
+    if (pt.refs.some(r => r.client_id === client.id) || pt.requests.some(q => q.client_id === client.id && q.status === 'open')) return null;
+    if (partner) { const pc = clientById(st, partner.client_id); if (pc && (pc.id === client.id || waDigits(pc.telephone) === waDigits(client.telephone))) return null; }
+    const q = { id: rid('Q-'), client_id: client.id, partner_id: partner ? partner.id : null, text: clip(text, 120), source, status: 'open', at: iso() };
+    pt.requests.push(q);
+    audit(pt, { actor: 'Système', role: 'system', action: 'referral.request', entity: 'client', entity_id: client.id, reason: 'Demande de rattachement (' + source + ') · client ' + (client.nom || '') + ' · ' + (partner ? 'partenaire ' + ((clientById(st, partner.client_id) || {}).nom || '?') : 'partenaire à identifier') + (q.text ? ' · « ' + q.text + ' »' : '') });
+    return q;
+  }
+  /* Appelé par l'inscription : lien fourni mais non attribué, et/ou champ « qui vous a recommandé ? ». */
+  function afterIntake(st, b, client, refRes, ctx) {
+    const pt = ensure(st); let partner_nom = '', kind = '', q = null;
+    if (b.ref && refRes.status && refRes.status !== 'ok') {
+      const l = pt.links.find(x => x.token === clip(b.ref, 80)), pp = l && pt.partners.find(x => x.id === l.partner_id);
+      missed(st, b.ref, client, refRes.status); kind = 'missed'; partner_nom = pp ? ((clientById(st, pp.client_id) || {}).nom || '') : '';
+      if (pp && ctx.isNew && !ctx.phoneTaken && ['used', 'expired'].indexOf(refRes.status) >= 0) q = addRequest(st, client, pp, '', 'lien ' + refRes.status);
+    }
+    const rec = clip(b.rec, 80);
+    if (refRes.status !== 'ok' && rec && ctx.isNew && !ctx.phoneTaken && !q) { const pp = findPartnerByText(st, rec); q = addRequest(st, client, pp, rec, 'formulaire'); if (q) { kind = kind || 'request'; partner_nom = partner_nom || (pp ? ((clientById(st, pp.client_id) || {}).nom || '') : ''); } }
+    return { kind, partner_nom, request: q };
+  }
+
   /* ---------- qualification : paiement complet + site activé avant l'échéance ---------- */
   async function sweep(st) {
     const pt = ensure(st); let changed = false; const t = Date.now(); const push = [];
@@ -260,7 +300,7 @@ module.exports = function (h) {
   }
   const maskName = n => String(n || '').trim().split(/\s+/).filter(Boolean).map(w => (w.length <= 2 ? w[0] : w.slice(0, 2)) + '***').join(' ');
   function partnerData(st, c, p) {
-    const pt = ensure(st), s = pt.settings, t = Date.now();
+    const pt = ensure(st), s = pt.settings, t = Date.now(); partnerCode(st, p);
     const links = pt.links.filter(l => l.partner_id === p.id).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     const refs = pt.refs.filter(r => r.partner_id === p.id);
     const refOf = l => refs.find(r => r.id === l.ref_id);
@@ -286,7 +326,7 @@ module.exports = function (h) {
     const q = refs.filter(r => r.status === 'qualified' || r.status === 'refunded').length;
     return {
       ok: true,
-      me: { code: p.id, status: p.status, eligible: eligible(st, c), since: p.created_at, salon: c.nom, has_code: !!pt.pins[c.id] },
+      me: { code: p.id, ref_code: p.code, status: p.status, eligible: eligible(st, c), since: p.created_at, salon: c.nom, has_code: !!pt.pins[c.id] },
       program: publicSettings(st),
       wallet: wallet(pt, p.id),
       stats: { links: links.length, referred: refs.length, qualified: q, pending: refs.filter(r => r.status === 'pending').length, expired: refs.filter(r => r.status === 'expired').length, commissions: pt.ledger.filter(l => l.partner_id === p.id && l.type === 'commission').length, available: lk.filter(l => l.status === 'available' || l.status === 'visited').length },
@@ -402,7 +442,7 @@ module.exports = function (h) {
     const pt = ensure(st), nm = id => { const p = pt.partners.find(x => x.id === id), c = p && clientById(st, p.client_id); return c ? c.nom : '—'; };
     const partners = pt.partners.map(p => {
       const c = clientById(st, p.client_id) || {}, w = wallet(pt, p.id), refs = pt.refs.filter(r => r.partner_id === p.id);
-      return { id: p.id, client_id: p.client_id, nom: c.nom || '—', ville: c.ville || '', tel: c.telephone || '', statut_salon: c.statut || '', eligible: eligible(st, c), status: p.status, since: p.created_at, wallet: w, links: pt.links.filter(l => l.partner_id === p.id).length, refs: refs.length, qualified: refs.filter(r => r.status === 'qualified').length, flags: refs.reduce((n, r) => n + (r.flags || []).length, 0) };
+      return { id: p.id, code: p.code || '', client_id: p.client_id, nom: c.nom || '—', ville: c.ville || '', tel: c.telephone || '', statut_salon: c.statut || '', eligible: eligible(st, c), status: p.status, since: p.created_at, wallet: w, links: pt.links.filter(l => l.partner_id === p.id).length, refs: refs.length, qualified: refs.filter(r => r.status === 'qualified').length, flags: refs.reduce((n, r) => n + (r.flags || []).length, 0) };
     });
     const refs = pt.refs.slice().sort((a, b) => (a.attributed_at < b.attributed_at ? 1 : -1)).map(r => { const c = clientById(st, r.client_id) || {}; return { id: r.id, partner: nm(r.partner_id), partner_id: r.partner_id, link: r.link_id, client: c.nom || '—', client_id: r.client_id, attributed_at: r.attributed_at, deadline: r.deadline, paid_on: r.paid_on, activated_at: r.activated_at, status: r.status, qualified_at: r.qualified_at, commission: r.commission, flags: r.flags || [], pays: (st.pays || []).filter(x => x.client_id === r.client_id && x.type === 'setup').map(x => ({ id: x.id, date: x.date, montant: x.montant, refunded: refunded(pt, x.id) })), refunds: pt.refunds.filter(x => x.ref_id === r.id).map(x => ({ id: x.id, reference: x.reference, amount: x.amount, kind: x.kind, at: x.at, pay_id: x.pay_id, reversal: !!x.reversal })) }; });
     const wds = pt.wds.slice().sort((a, b) => (a.requested_at < b.requested_at ? 1 : -1)).map(x => Object.assign({}, x, { partner: nm(x.partner_id), nonce: undefined }));
@@ -410,11 +450,30 @@ module.exports = function (h) {
     const sum = (f) => pt.ledger.filter(f).reduce((s, l) => s + l.amount, 0);
     return {
       ok: true, settings: pt.settings,
+      requests: pt.requests.filter(q => q.status === 'open').map(q => { const c = clientById(st, q.client_id) || {}; return { id: q.id, client_id: q.client_id, client: c.nom || '—', partner_id: q.partner_id, partner: q.partner_id ? nm(q.partner_id) : '', text: q.text, source: q.source, at: q.at }; }),
       clients: (st.clients || []).filter(c => waDigits(c.telephone).length >= 9).map(c => ({ id: c.id, nom: c.nom, ville: c.ville || '', statut: c.statut, eligible: eligible(st, c), has_pin: !!pt.pins[c.id] })),
       stats: { partners: partners.length, active: partners.filter(p => p.status === 'active').length, suspended: partners.filter(p => p.status === 'suspended').length, links: pt.links.length, claimed: pt.links.filter(l => l.claimed_at).length, qualified: pt.refs.filter(r => r.status === 'qualified').length, pending: pt.refs.filter(r => r.status === 'pending').length, commissions: sum(l => l.type === 'commission'), paid: pt.wds.filter(w => w.status === 'paid').reduce((s, w) => s + w.amount, 0), pendingWd: pt.wds.filter(w => w.status === 'pending' || w.status === 'processing').length, reversals: pt.ledger.filter(l => l.type === 'reversal').length, flagged: pt.refs.filter(r => (r.flags || []).length).length, negative: neg.length },
       partners, refs, wds, audit: pt.audit.slice(0, 200), links: pt.links.map(l => ({ id: l.id, partner: nm(l.partner_id), status: l.status, created_at: l.created_at, expires_at: l.expires_at, first_visit_at: l.first_visit_at, claimed_at: l.claimed_at }))
     };
   }
+  async function attachCore(st, partnerId, clientId, reason, A, who, extra) {
+    const pt = ensure(st);
+    const p = pt.partners.find(x => x.id === partnerId); if (!p) return { err: 'notfound' };
+      if (p.status !== 'active') return { err: 'partner' };
+      const c = (st.clients || []).find(x => x.id === clientId); if (!c) return { err: 'notfound' };
+      const pc = clientById(st, p.client_id);
+      if (pc && (pc.id === c.id || waDigits(pc.telephone) === waDigits(c.telephone))) return { err: 'self' };
+      if (pt.refs.some(r => r.client_id === c.id)) return { err: 'existing' };
+      const t = Date.now(), deadline = t + pt.settings.days * DAY;
+      const l = { id: rid('L-'), partner_id: p.id, token: crypto.randomBytes(24).toString('base64url'), status: 'claimed', created_at: iso(t), expires_at: iso(deadline), days: pt.settings.days, first_visit_at: iso(t), claimed_client_id: c.id, claimed_at: iso(t), ref_id: null, nonce: '', manual: true };
+      const r = { id: rid('R-'), partner_id: p.id, link_id: l.id, client_id: c.id, registered_at: iso(t), attributed_at: iso(t), deadline: iso(deadline), commission: pt.settings.commission, paid_on: null, activated_at: null, status: 'pending', qualified_at: null, flags: [], manual: true, manual_by: who, manual_reason: reason };
+      l.ref_id = r.id; pt.links.push(l); pt.refs.push(r);
+      audit(pt, Object.assign({ action: 'referral.attach', entity: 'referral', entity_id: r.id, new: { partner: p.id, client: c.id, manual: true }, reason }, A));
+      note(pt, p.id, 'ref-' + r.id, 'Nouveau parrainage', 'Un salon a été rattaché à votre compte par l’administration. Il doit payer et activer son site avant le ' + casaDate(deadline) + '.');
+      await sweep(st);
+    return { ok: true, ref: r };
+  }
+
   async function handleAdmin(st, b, role) {
     const pt = ensure(st), who = role === 'owner' ? 'Admin' : 'Équipe';
     if (b.op === 'pa_overview') { const ch = await sweep(st); return { out: adminOverview(st), dirty: ch }; }
@@ -466,23 +525,20 @@ module.exports = function (h) {
         const old = l.status; l.status = 'invalidated'; audit(pt, Object.assign({ action: 'link.invalidate', entity: 'link', entity_id: l.id, old, new: 'invalidated', reason }, A)); break;
       }
       case 'attach': {
-        // Ratrapage admin : rattacher un client DÉJÀ inscrit à un partenaire (cas : inscrit avant d'utiliser le lien).
-        // Mêmes règles de qualification (paiement complet + site activé) ; raison obligatoire ; tracé dans l'audit.
+        // Ratrapage admin : rattacher un client DÉJÀ inscrit à un partenaire (cas : inscrit avant d'utiliser le lien, ou lien brûlé).
         if (reason.length < 8) return { out: E('reason'), dirty: false };
-        const p = pt.partners.find(x => x.id === b.partner_id); if (!p) return { out: E('notfound'), dirty: false };
-        if (p.status !== 'active') return { out: E('partner'), dirty: false };
-        const c = (st.clients || []).find(x => x.id === b.client_id); if (!c) return { out: E('notfound'), dirty: false };
-        const pc = clientById(st, p.client_id);
-        if (pc && (pc.id === c.id || waDigits(pc.telephone) === waDigits(c.telephone))) return { out: E('self'), dirty: false };
-        if (pt.refs.some(r => r.client_id === c.id)) return { out: E('existing'), dirty: false };
-        const t = Date.now(), deadline = t + pt.settings.days * DAY;
-        const l = { id: rid('L-'), partner_id: p.id, token: crypto.randomBytes(24).toString('base64url'), status: 'claimed', created_at: iso(t), expires_at: iso(deadline), days: pt.settings.days, first_visit_at: iso(t), claimed_client_id: c.id, claimed_at: iso(t), ref_id: null, nonce: '', manual: true };
-        const r = { id: rid('R-'), partner_id: p.id, link_id: l.id, client_id: c.id, registered_at: iso(t), attributed_at: iso(t), deadline: iso(deadline), commission: pt.settings.commission, paid_on: null, activated_at: null, status: 'pending', qualified_at: null, flags: [], manual: true, manual_by: who, manual_reason: reason };
-        l.ref_id = r.id; pt.links.push(l); pt.refs.push(r);
-        audit(pt, Object.assign({ action: 'referral.attach', entity: 'referral', entity_id: r.id, new: { partner: p.id, client: c.id, manual: true }, reason }, A));
-        note(pt, p.id, 'ref-' + r.id, 'Nouveau parrainage', 'Un salon a été rattaché à votre compte par l’administration. Il doit payer et activer son site avant le ' + casaDate(deadline) + '.');
-        await sweep(st);
+        const x = await attachCore(st, b.partner_id, b.client_id, reason, A, who);
+        if (x.err) return { out: E(x.err), dirty: false };
         break;
+      }
+      case 'req_approve': case 'req_reject': {
+        const q = pt.requests.find(x => x.id === b.id && x.status === 'open'); if (!q) return { out: E('notfound'), dirty: false };
+        if (b.act === 'req_reject') { q.status = 'rejected'; q.done_at = iso(); audit(pt, Object.assign({ action: 'referral.request_reject', entity: 'client', entity_id: q.client_id, reason: reason || 'Refusée' }, A)); break; }
+        const pid = q.partner_id || b.partner_id; if (!pid) return { out: E('partner'), dirty: false };
+        const x = await attachCore(st, pid, q.client_id, 'Demande approuvée (' + q.source + ')' + (q.text ? ' « ' + q.text + ' »' : ''), A, who);
+        if (x.err === 'existing') { q.status = 'duplicate'; q.done_at = iso(); break; }
+        if (x.err) return { out: E(x.err), dirty: false };
+        q.status = 'approved'; q.partner_id = pid; q.done_at = iso(); break;
       }
       case 'clearflags': {
         const r = pt.refs.find(x => x.id === b.id); if (!r) return { out: E('notfound'), dirty: false };
@@ -546,5 +602,5 @@ module.exports = function (h) {
     return { out: adminOverview(st), dirty: true };
   }
 
-  return { parrainage, ensure, sweep, claim, missed, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
+  return { parrainage, ensure, sweep, claim, missed, afterIntake, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
 };

@@ -299,6 +299,7 @@ function vDash() {
       : '<div class="lkmeta" style="margin-top:14px">Aucun lien actif pour le moment. Générez-en un pour inviter un ami.</div>') + "</div>";
   var conv = s.links ? Math.round(s.qualified / s.links * 1000) / 10 : 0;
   return '<div class="stats">' + stat("wallet", dh(w.available), "Solde disponible") + stat("trophy", dh(w.earned), "Total gagné") + stat("users", s.referred, "Clients référés") + stat("check", s.qualified, "Conversions") + "</div>" + lc +
+    (D.me.ref_code ? '<div class="box" style="margin-bottom:14px"><h3>Votre code personnel</h3><p style="margin:0 0 10px;color:var(--mut)">Ce code ne s\'expire jamais : donnez-le à vos amis coiffeurs, ils le saisissent à l\'inscription (case « Qui vous a recommandé ? »).</p><div class="lkrow"><div class="url" style="font-weight:800;letter-spacing:1px"><span>' + esc(D.me.ref_code) + '</span></div><button class="btn g" data-copycode="' + esc(D.me.ref_code) + '">' + ic("copy") + ' Copier</button><button class="btn wa" data-wacode="' + esc(D.me.ref_code) + '">' + ic("wa") + ' Partager</button></div></div>' : "") +
     '<div class="grid2"><div class="box"><h3>Mes performances <span class="chip" style="margin-left:auto">30 derniers jours</span></h3><div class="chartw">' + chart(D.chart) + '</div></div>' +
     '<div class="box"><h3>Taux de conversion</h3><div class="donut">' + donut(conv) + '</div><div style="text-align:center;font-weight:800">' + s.qualified + " / " + s.links + ' <span style="color:var(--mut);font-weight:600">liens générés</span></div></div></div>' +
     '<div class="box"><h3>Derniers liens</h3>' + linksTable(D.links.slice(0, 4)) + "</div>";
@@ -397,6 +398,8 @@ function bindView() {
   $$("[data-gen]").forEach(function (b) { b.onclick = genModal; });
   var cp = $("#chpin"); if (cp) cp.onclick = function () { pinModal(false); };
   $$("[data-copy]").forEach(function (b) { b.onclick = function () { copyTxt(url(b.dataset.copy)); }; });
+  $$("[data-copycode]").forEach(function (b) { b.onclick = function () { copyTxt(b.dataset.copycode); }; });
+  $$("[data-wacode]").forEach(function (b) { b.onclick = function () { var msg = "Salam 👋 Je te recommande BARBER JUNIOR pour créer le site de réservation de ton salon. Inscris-toi sur " + location.origin + "/inscription et écris mon code dans la case « Qui vous a recommandé ? » : " + b.dataset.wacode; window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"); }; });
   $$("[data-wa]").forEach(function (b) { b.onclick = function () { shareWa(b.dataset.wa); }; });
   $$("[data-edit]").forEach(function (b) { b.onclick = function () { editModal(b.dataset.edit); }; });
   $$("#view [data-r]").forEach(function (b) { b.onclick = function () { go(b.dataset.r); }; });

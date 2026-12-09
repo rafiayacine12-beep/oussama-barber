@@ -430,5 +430,32 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
     const ov2 = await O({ op: 'pa_overview' });
     ok('brûlé: audit referral.missed avec raison et nom du partenaire', ov2.audit.some(a => a.action === 'referral.missed' && /used/.test(a.reason) && /PartnerBR/.test(a.reason) && /MostafaBR/.test(a.reason)), ov2.audit.slice(0, 3));
   }
+  console.log('— Code partenaire + demandes de rattachement');
+  {
+    await mkSalon('PartnerCD', '0600000099', '999999');
+    let d = await pdata('0600000099', '999999');
+    const code = d.me.ref_code; ok('code: partenaire a un code perso (PART-XX)', /^[A-Z]{4}-[A-Z2-9]{2}$/.test(code), code);
+    d = await pdata('0600000099', '999999'); ok('code: stable entre deux appels', d.me.ref_code === code);
+    // client qui saisit le code sans lien
+    let x = await call(intakeB({ tel: '0688000001', salon: 'ViaCode', rec: code.toLowerCase().replace('-', ' ') })); ok('code: inscription OK', x.ok, x);
+    let ov = await O({ op: 'pa_overview' }); let q = ov.requests.find(y => y.client === 'ViaCode');
+    ok('code: demande ouverte reliée au bon partenaire, pas d\'attribution auto', !!q && q.partner === 'PartnerCD' && !ov.refs.some(r => r.client === 'ViaCode'), q);
+    // texte libre inconnu : demande sans partenaire
+    x = await call(intakeB({ tel: '0688000002', salon: 'Inconnu', rec: 'un ami' })); ov = await O({ op: 'pa_overview' });
+    const q2 = ov.requests.find(y => y.client === 'Inconnu'); ok('code: texte inconnu => demande sans partenaire', !!q2 && !q2.partner_id, q2);
+    let r = await O({ op: 'pa_act', act: 'req_approve', id: q2.id }); ok('approuver sans partenaire refusé', !r.ok && r.error === 'partner', r);
+    r = await O({ op: 'pa_act', act: 'req_reject', id: q2.id, reason: 'inconnu' }); ok('rejeter une demande', r.ok && !r.requests.some(y => y.id === q2.id), r.error);
+    r = await O({ op: 'pa_act', act: 'req_approve', id: q.id }); ok('approuver => parrainage créé', r.ok && r.refs.some(z => z.client === 'ViaCode' && z.partner === 'PartnerCD'), r.error);
+    ok('approuvée => plus dans la boîte', !r.requests.some(y => y.id === q.id));
+    // client existant ne crée pas de demande
+    x = await call(intakeB({ tel: '0600000099', salon: 'Existant', rec: code })); ov = await O({ op: 'pa_overview' });
+    ok('code: client déjà existant => pas de demande', !ov.requests.some(y => y.client === 'Existant'));
+    // lien brûlé crée une demande vers le bon partenaire
+    OFF += 6000; const gk = await pgen('0600000099', '999999', 'cdb1'); const tk = gk.token; ok('lien généré pour le test', !!tk, gk);
+    await call(intakeB({ ref: tk, tel: '0688000003', salon: 'PremierCD' }));
+    await call(intakeB({ ref: tk, tel: '0688000004', salon: 'MostafaCD' })); ov = await O({ op: 'pa_overview' });
+    const q3 = ov.requests.find(y => y.client === 'MostafaCD'); ok('lien brûlé => demande vers le partenaire du lien', !!q3 && q3.partner === 'PartnerCD' && /lien/.test(q3.source), q3);
+    r = await call({ op: 'pa_act', act: 'req_approve', id: q3.id, pin: '000000' }); ok('approbation refusée sans code admin', !r.ok, r.error);
+  }
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });
