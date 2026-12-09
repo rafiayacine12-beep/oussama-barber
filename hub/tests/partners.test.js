@@ -421,5 +421,14 @@ async function qualify(clientId, newTok, tel, opts) { // inscrit un nouveau clie
     r = await call({ op: 'pa_act', act: 'attach', pin: PINMAP['777777'] || '000000', client_id: mid, partner_id: PAT.id, reason: 'tentative partenaire' });
     ok('attach: refusé sans code admin', !r.ok, r);
   }
+  console.log('— Lien brûlé : trace pour l\'admin');
+  {
+    const pc2 = await mkSalon('PartnerBR', '0600000088', '888888');
+    const tk = (await pgen('0600000088', '888888', 'br1')).token;
+    let x = await call(intakeB({ ref: tk, tel: '0677000001', salon: 'Premier' })); ok('brûlé: 1er client attribué', x.ref === 'ok', x);
+    x = await call(intakeB({ ref: tk, tel: '0677000002', salon: 'MostafaBR' })); ok('brûlé: 2e client reçoit used et reste inscrit', x.ok && x.ref === 'used', x);
+    const ov2 = await O({ op: 'pa_overview' });
+    ok('brûlé: audit referral.missed avec raison et nom du partenaire', ov2.audit.some(a => a.action === 'referral.missed' && /used/.test(a.reason) && /PartnerBR/.test(a.reason) && /MostafaBR/.test(a.reason)), ov2.audit.slice(0, 3));
+  }
   console.log(`\n${pass} OK, ${fail} FAIL`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

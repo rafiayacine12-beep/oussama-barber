@@ -338,9 +338,12 @@ async function intake(st, b) {
   st.intake_log.push({ t: Date.now(), ip });
   let refRes = { status: '' };
   if (b.ref) { try { refRes = P.claim(st, b.ref, c, { isNew, phoneTaken, ip }); } catch (e) { refRes = { status: 'invalid' }; } }
+  let missedInfo = null;
+  if (b.ref && refRes.status && refRes.status !== 'ok') { try { missedInfo = P.missed(st, b.ref, c, refRes.status); } catch (e) {} }
   await save(st);
   try { await notify(st, '🆕 Formulaire jdid', nom + ' · ' + ville + (refRes.status === 'ok' ? ' · parrainé' : ''), 'new-' + c.id); } catch (e) {}
   if (refRes.status === 'ok' && refRes.flags && refRes.flags.length) { try { await notify(st, '⚠️ Parrainage à vérifier', nom + ' · ' + refRes.flags.join(', '), 'flag-' + c.id); } catch (e) {} }
+  if (missedInfo) { try { await notify(st, '⚠️ Lien de parrainage non attribué', nom + ' · ' + refRes.status + (missedInfo.partner_nom ? ' · lien de ' + missedInfo.partner_nom : ''), 'miss-' + c.id); } catch (e) {} }
   return { ok: true, ref: refRes.status || '' };
 }
 

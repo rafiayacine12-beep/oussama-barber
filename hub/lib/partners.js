@@ -205,6 +205,14 @@ module.exports = function (h) {
     return { status: 'ok', ref: r, flags };
   }
 
+  /* Trace d'un lien fourni mais NON attribué (brûlé, expiré, client existant...) : visible dans l'Audit pour rattrapage. */
+  function missed(st, token, client, status) {
+    const pt = ensure(st), tok = clip(token, 80), l = pt.links.find(x => x.token === tok), p = l && pt.partners.find(x => x.id === l.partner_id);
+    const pc = p && clientById(st, p.client_id);
+    audit(pt, { actor: 'Système', role: 'system', action: 'referral.missed', entity: 'client', entity_id: client.id, reason: 'Lien non attribué (' + status + ') · client ' + (client.nom || '') + ' · lien de ' + (pc ? pc.nom : '?'), new: { reason: status, link: l ? l.id : null, partner: p ? p.id : null, partner_nom: pc ? pc.nom : null, client_nom: client.nom || '' } });
+    return { partner_nom: pc ? pc.nom : '' };
+  }
+
   /* ---------- qualification : paiement complet + site activé avant l'échéance ---------- */
   async function sweep(st) {
     const pt = ensure(st); let changed = false; const t = Date.now(); const push = [];
@@ -538,5 +546,5 @@ module.exports = function (h) {
     return { out: adminOverview(st), dirty: true };
   }
 
-  return { parrainage, ensure, sweep, claim, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
+  return { parrainage, ensure, sweep, claim, missed, handlePartner, handleAdmin, wallet, publicSettings, payLocked, _pin: { hashPin, verifyPin, pinProblem } };
 };
