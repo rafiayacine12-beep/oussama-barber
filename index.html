@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html class="bj" lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0B0B0D">
 <!-- SEO:START -->
 <meta name="description" content="Réservi f Barber Junior, Tabriquet Salé. 24h/24, f 30 seconde.">
 <title>Barber Junior · Réservation</title>
@@ -115,7 +115,7 @@ Object.assign(CONFIG, window.SITE_CONFIG || {});
     if (/^#[0-9a-f]{6}$/i.test(c)){
       var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
       var mix = function(k, t){ return "#" + [r, g, b].map(function(v){ return ("0" + Math.round(v + (t - v) * k).toString(16)).slice(-2); }).join(""); };
-      var R = document.documentElement.style;
+      var R = document.documentElement.style; document.documentElement.classList.remove("bj");
       R.setProperty("--or", c); R.setProperty("--or2", mix(.22, 0)); R.setProperty("--orsoft", mix(.92, 255)); R.setProperty("--orline", mix(.7, 255));
       R.setProperty("--grad", "linear-gradient(135deg,#0B1220 0%," + mix(.55, 0) + " 55%," + c + " 130%)");
       var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#FFFFFF");
@@ -1120,6 +1120,80 @@ html[lang=ar] .welcome h1{max-width:none}
 .bar .cta{min-height:56px;border-radius:18px;font-size:16.5px}
 @media(max-width:359px){.steps li span{display:none}}
 </style>
+<style id="bjx">
+/* ===== Barber Junior · noir & or ===== */
+html.bj{--or:#C8A24A;--or2:#8F6B17;--orsoft:#FBF5E4;--orline:#E8D49A;--ink:#0C0C0E;--ink2:#2B2B30;--mute:#6B675C;--s1:#F6F3EC;--s2:#ECE7DA;--line:#E9E4D8;
+  --grad:linear-gradient(135deg,#0B0B0D 0%,#17130A 58%,#B8902F 150%);--ring:0 0 0 3px #EAD9A6;--gold-g:linear-gradient(135deg,#EACB70,#C8A24A 55%,#A8821F)}
+html.bj .cta{background:var(--gold-g);color:#17120A;box-shadow:0 12px 24px -10px rgba(168,130,31,.6)}
+html.bj .cta:disabled{background:var(--s2);color:var(--mute)}
+html.bj .hero-bg{height:calc(350px + var(--safe-t));background:radial-gradient(90% 60% at 88% 0%,rgba(200,162,74,.38),transparent 62%),linear-gradient(180deg,#0B0B0D 0%,#15110A 100%)}
+html.bj .hero-bg::before{background-image:linear-gradient(rgba(200,162,74,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(200,162,74,.07) 1px,transparent 1px)}
+html.bj .hero-bg::after{background:linear-gradient(180deg,rgba(11,11,13,0) 0%,rgba(11,11,13,0) 80%,var(--bg) 100%)}
+html.bj .home .sign,html.bj .welcome h1{color:#fff}
+html.bj .welcome p{color:#CFC8B3}
+html.bj .home .pole{box-shadow:0 0 0 1.5px #C8A24A}
+html.bj .home .lang-btn{background:rgba(255,255,255,.08);border-color:rgba(200,162,74,.45);color:#F3EBD3}
+html.bj .home .lang-btn .chev{color:#C8A24A}
+html.bj .home .chip{background:rgba(255,255,255,.08);border-color:rgba(200,162,74,.35);color:#F3EBD3;box-shadow:none}
+html.bj .next .k{color:#EAD9A6}
+html.bj .next .cta{background:var(--gold-g);color:#17120A}
+html.bj .next .cta:hover{filter:brightness(1.06)}
+html.bj .next{box-shadow:0 24px 48px -16px rgba(0,0,0,.55);border:1px solid rgba(200,162,74,.35)}
+html.bj .next::after{background:radial-gradient(circle,rgba(234,203,112,.5),rgba(234,203,112,0) 68%)}
+html.bj .top{background:rgba(12,12,14,.94);border-bottom:1px solid rgba(200,162,74,.3)}
+html.bj .top .count{color:#BDB6A0}html.bj .top .count b{color:#fff}
+html.bj .top .back{background:#1B1B1F;border-color:#3A3320;color:#fff}
+html.bj .homefix{background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.92) 40%)}
+html.bj .svc .ph,html.bj .fullimg{background:linear-gradient(160deg,#FBF5E4,#F1E4BC)}
+html.bj .av{background:linear-gradient(160deg,#FBF5E4,#EAD9A6)}
+html.bj .seeall{background:#FBF5E4}
+html.bj .times button.best:not([aria-checked=true]){background:#FBF5E4;border-color:#E8D49A}
+html.bj .days button[aria-checked=true] .w,html.bj .days button[aria-checked=true] .m{color:#EAD9A6}
+html.bj .ticket .addr{color:#EAD9A6}
+html.bj .plus{position:relative;isolation:isolate}
+html.bj .plus::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:calc(190px + var(--safe-t));background:radial-gradient(90% 90% at 90% 0%,rgba(200,162,74,.38),transparent 62%),linear-gradient(180deg,#0B0B0D,#15110A 85%,rgba(21,17,10,0))}
+html.bj .plus h2{color:#fff}
+/* barre de navigation basse */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;gap:4px;
+  padding:10px 10px calc(10px + var(--safe-b));background:linear-gradient(180deg,#141416,#0A0A0B);border-radius:24px 24px 0 0;border-top:1px solid rgba(200,162,74,.55);box-shadow:0 -14px 34px -14px rgba(0,0,0,.6)}
+.bnav[hidden]{display:none}
+.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;border-radius:18px;color:#EDE7D6;font-size:12px;font-weight:700;letter-spacing:.01em;transition:background .2s,color .2s,transform .12s}
+.bnav button svg{width:24px;height:24px}
+.bnav button:active{transform:scale(.95)}
+.bnav button.on{background:linear-gradient(135deg,#EACB70,#C8A24A 60%,#A8821F);color:#17120A;box-shadow:0 8px 20px -8px rgba(200,162,74,.8)}
+@media(min-width:720px){.bnav{position:sticky;margin-top:auto;border-radius:0}}
+body.has-nav .cart-fab{bottom:calc(98px + var(--safe-b))}
+body.has-nav .homefix{bottom:calc(86px + var(--safe-b))}
+body.has-nav .screen{padding-bottom:150px}
+/* page Plus */
+.plus{padding-top:calc(22px + var(--safe-t))}
+.plus h2{font-size:44px;font-weight:900;letter-spacing:-.03em}
+.gline{display:block;width:56px;height:5px;border-radius:3px;background:var(--gold-g);margin:12px 0 22px}
+.plcs{display:flex;flex-direction:column;gap:14px}
+.plc{display:flex;align-items:center;gap:16px;width:100%;text-align:start;padding:18px 16px;border-radius:24px;background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--or);box-shadow:0 10px 28px -14px rgba(20,16,6,.28);transition:transform .15s,box-shadow .2s}
+.plc:active{transform:scale(.985)}
+.plc .pi{flex:0 0 64px;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#1A1A1D,#08080A);color:#E4C25E;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 16px -8px rgba(0,0,0,.6)}
+.plc .pi svg{width:30px;height:30px}
+.plc .pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.plc .pt b{font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.plc .pt small{font-size:14.5px;color:var(--mute);line-height:1.35}
+.plc .pc{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s1);color:var(--ink)}
+.plc .pc svg{width:18px;height:18px}
+html[dir=rtl] .plc .pc svg{transform:scaleX(-1)}
+.plc.gold{background:linear-gradient(135deg,#FFFBEF,#FBEFCB);border-color:#EAD9A6}
+.plc.gold.openp .pc svg{transform:rotate(90deg)}
+.loyp{margin:-6px 6px 0;padding:16px;border-radius:0 0 20px 20px;background:#FFFBEF;border:1px solid #EAD9A6;border-top:0}
+.loyp p{font-size:14.5px;font-weight:700;color:var(--ink2);margin-bottom:12px}
+.loyp .lrow{display:flex;gap:10px}
+.loyp input{flex:1;min-width:0;height:50px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:15px}
+.loyp input:focus{border-color:var(--or);outline:none}
+.loyp .cta{min-height:50px;padding:0 16px;font-size:14px}
+.lmsg{margin-top:12px;font-size:14.5px;color:var(--ink2)}.lmsg.err{color:var(--red);font-weight:700}
+.lmsg .dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lmsg .dots i{width:14px;height:14px;border-radius:50%;background:var(--s2)}.lmsg .dots i.on{background:var(--gold-g)}
+.plus .plc{animation:rise-s .5s var(--e) both}
+.plus .plc:nth-child(2){animation-delay:.05s}.plus .plc:nth-child(3){animation-delay:.1s}.plus .plc:nth-child(4){animation-delay:.15s}.plus .plc:nth-child(5){animation-delay:.2s}
+</style>
 </head>
 <body>
 <script>
@@ -1384,6 +1458,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
 }catch(e){end()}
 };if(!window.__cin3&&!window.__cinV)window.__cinRun();
 </script>
+<nav class="bnav" id="bnav" aria-label="Navigation"><button type="button" data-nav="home" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span data-t="navHome"></span></button><button type="button" data-nav="plan" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg><span data-t="navBook"></span></button><button type="button" data-nav="price" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><span data-t="navPrice"></span></button><button type="button" data-nav="shop" id="navShop" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8.5h13l-1 11h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span data-t="navShop"></span></button><button type="button" data-nav="more" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg><span data-t="navMore"></span></button></nav>
 <button type="button" class="cart-fab" id="cartFab" hidden><span class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span data-t="cart"></span><i id="cartN">0</i></span><b id="cartTot"></b></button>
 <div class="sh-ov" id="pSheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="pdT"><span class="sh-grab" aria-hidden="true"></span><button type="button" class="sh-x" data-shclose aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sh-body" id="pdBody"></div><div class="sh-foot" id="pdFoot"></div></div></div>
 <div class="sh-ov" id="cSheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="ctT"><span class="sh-grab" aria-hidden="true"></span><button type="button" class="sh-x" data-shclose aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sh-body" id="ctBody"></div><div class="sh-foot" id="ctFoot"></div></div></div>
@@ -1575,6 +1650,13 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div class="shop-trust" id="shopTrust"></div>
   </section>
 
+  <!-- ============ PLUS ============ -->
+  <section class="screen plus" id="s9" aria-labelledby="h9t">
+    <h2 id="h9t" data-t="moreT"></h2>
+    <span class="gline" aria-hidden="true"></span>
+    <div class="plcs" id="plusCards"></div>
+  </section>
+
   <!-- ============ ACTION BAR ============ -->
   <div class="bar" id="bar" hidden>
     <div class="in">
@@ -1634,7 +1716,7 @@ const I18N = {
     manageS:"Kteb réf li kayna f ticket w numéro li réservit bih.", refL:"Réf dyal ticket", cancelTicket:"Lghi had réservation",
     rebook:"Réservi wa9t akhor", reviewT:"Kifach kant l-coupe?", reviewB:"3tina rayek f Google",
     waitT:"Bghiti nkhbbrouk ila t7llat blassa had nhar?", waitB:"Khbbrouni", waitOk:"Tsjjelti f liste d'attente. Ghadi ntsslo bik ila t7llat blassa.",
-    galleryT:"L-khdma dyalna", teamT:"L-équipe",
+    galleryT:"L-khdma dyalna", navHome:"Accueil", navBook:"Planning", navPrice:"Prix", navShop:"Boutique", navMore:"Plus", moreT:"Plus", plSalonT:"Salon", plSalonS:"L-wa9t, l-3onwan w l-équipe", plResT:"Réservations dyali", plResS:"Chouf wla lghi réservation", plLoyT:"Carte fidélité", plLoyS:"Kter l-ziyarat w rbeh remise", plPhotoT:"Photos", plPhotoS:"L-khdma dyalna", plHelpT:"Chat / Mosa3ada", plHelpS:"Tsal 3lina b sohoula", plLoyRule:"{m} dyal l-ziyarat = {d} DH remise", plLoyPh:"Numéro dyalek (06…)", plLoyBtn:"Chouf ziyarat dyali", plLoyRes:"{v} ziyara · baqi {r} 3la remise dyal {d} DH", plLoyErr:"Numéro ma s7i7ch.", plLoyFail:"Ma9drnach nchoufo daba. 3awd mn ba3d.", teamT:"L-équipe",
     doneHPending:"Réservation dyalek wslat ⏳", pendingNote:"Salon ghadi yconfirmiha lik f a9rab wa9t. Ghadi tchouf l-confirmation hna f l-site w f WhatsApp.",
     stPending:"Kaytsenna l-confirmation", stConfirmed:"Mconfirmé ✅", stRefused:"Tlghat",
     errBlocked:"Ma ymkench tréservi b had n-numéro. Tsel b salon f WhatsApp.", errLimit:"3endek deja réservation jaya b had n-numéro. Lghiha 9bel ma tdir wa7da jdida.",
@@ -1691,7 +1773,7 @@ const I18N = {
     manageS:"Saisissez la réf du ticket et le numéro utilisé pour réserver.", refL:"Réf du ticket", cancelTicket:"Annuler cette réservation",
     rebook:"Réserver un autre créneau", reviewT:"Comment s'est passée votre coupe ?", reviewB:"Laisser un avis Google",
     waitT:"On vous prévient si une place se libère ce jour-là ?", waitB:"Me prévenir", waitOk:"Vous êtes sur la liste d'attente. On vous appelle si une place se libère.",
-    galleryT:"Nos réalisations", teamT:"L'équipe",
+    galleryT:"Nos réalisations", navHome:"Accueil", navBook:"Planning", navPrice:"Prix", navShop:"Boutique", navMore:"Plus", moreT:"Plus", plSalonT:"Salon", plSalonS:"Horaires, adresse et équipe", plResT:"Mes réservations", plResS:"Voir ou annuler une réservation", plLoyT:"Carte fidélité", plLoyS:"Cumulez des visites, gagnez une remise", plPhotoT:"Photos", plPhotoS:"Nos réalisations", plHelpT:"Chat / Aide", plHelpS:"Contactez-nous facilement", plLoyRule:"{m} visites = {d} DH de remise", plLoyPh:"Ton numéro (06…)", plLoyBtn:"Voir mes visites", plLoyRes:"{v} visite(s) · encore {r} pour ta remise de {d} DH", plLoyErr:"Numéro invalide.", plLoyFail:"Impossible de vérifier pour l\u2019instant. Réessaie plus tard.", teamT:"L'équipe",
     doneHPending:"Demande de réservation envoyée ⏳", pendingNote:"Le salon va la confirmer très vite. Vous verrez la confirmation ici et sur WhatsApp.",
     stPending:"En attente de confirmation", stConfirmed:"Confirmé ✅", stRefused:"Annulée",
     errBlocked:"Impossible de réserver avec ce numéro. Contactez le salon sur WhatsApp.", errLimit:"Vous avez déjà une réservation à venir avec ce numéro. Annulez-la avant d'en faire une autre.",
@@ -1748,7 +1830,7 @@ const I18N = {
     manageS:"أدخل الرقم المرجعي الموجود في التذكرة ورقم الهاتف المستعمل في الحجز.", refL:"الرقم المرجعي", cancelTicket:"إلغاء هذا الحجز",
     rebook:"احجز موعدًا آخر", reviewT:"كيف كانت الحلاقة؟", reviewB:"قيّمنا على Google",
     waitT:"هل نخبرك إذا أصبح موعد متاحًا في هذا اليوم؟", waitB:"أخبروني", waitOk:"تم تسجيلك في قائمة الانتظار. سنتصل بك إذا أصبح موعد متاحًا.",
-    galleryT:"أعمالنا", teamT:"الفريق",
+    galleryT:"أعمالنا", navHome:"الرئيسية", navBook:"الحجز", navPrice:"الأثمان", navShop:"المتجر", navMore:"المزيد", moreT:"المزيد", plSalonT:"الصالون", plSalonS:"الأوقات والعنوان والفريق", plResT:"حجوزاتي", plResS:"عرض أو إلغاء حجز", plLoyT:"بطاقة الولاء", plLoyS:"اجمع الزيارات واحصل على خصم", plPhotoT:"الصور", plPhotoS:"أعمالنا", plHelpT:"محادثة / مساعدة", plHelpS:"تواصل معنا بسهولة", plLoyRule:"{m} زيارات = خصم {d} درهم", plLoyPh:"رقمك (06…)", plLoyBtn:"عرض زياراتي", plLoyRes:"{v} زيارة · بقي {r} للحصول على خصم {d} درهم", plLoyErr:"رقم غير صحيح.", plLoyFail:"تعذر التحقق الآن. حاول لاحقاً.", teamT:"الفريق",
     doneHPending:"تم إرسال طلب الحجز ⏳", pendingNote:"سيؤكد الصالون حجزك قريبًا. ستجد التأكيد هنا في الموقع وعلى واتساب.",
     stPending:"في انتظار التأكيد", stConfirmed:"مؤكد ✅", stRefused:"ملغى",
     errBlocked:"لا يمكن الحجز بهذا الرقم. تواصل مع الصالون عبر واتساب.", errLimit:"لديك حجز قادم بهذا الرقم. ألغه قبل أن تحجز موعدًا جديدًا.",
@@ -1889,7 +1971,7 @@ function applySalon(){
   if (s.whatsapp){ CONFIG.whatsapp = s.whatsapp; CONFIG.telAffiche = s.tel || CONFIG.telAffiche; }
   if (s.horaires && Object.values(s.horaires).some(Boolean)) CONFIG.horaires = s.horaires;
   if (/^#[0-9a-fA-F]{6}$/.test(s.couleur || "")){
-    const st = document.documentElement.style, c = s.couleur;
+    const st = document.documentElement.style, c = s.couleur; document.documentElement.classList.remove("bj");
     st.setProperty("--or", c); st.setProperty("--or2", shade(c, -0.16)); st.setProperty("--orsoft", shade(c, 0.92)); st.setProperty("--orline", shade(c, 0.65));
   }
 }
@@ -1998,6 +2080,7 @@ function renderStatic(){
   renderSvcStrip();
   $("#demo").hidden = !DEMO;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  if (st.step === 9) renderPlus();
   $("#backBtn").setAttribute("aria-label", t("back"));
   $("#name").placeholder = t("namePh");
   $("#phoneHelp").className = "help"; $("#phoneHelp").textContent = t("phoneHelp");
@@ -2323,6 +2406,8 @@ function show(n, opts = {}){
   }
   if (n === 0){ st.fast = null; st.resched = null; renderHomeCards(); }
   if (n === 8) renderShop();
+  if (n === 9) renderPlus();
+  paintNav(n);
   paintFab();
   $("#note1").hidden = !(n === 1 && st.fast && st.fast.m != null);
   if (st.fast && st.fast.m != null) $("#note1").textContent = t("fastNote", { when: relDay(st.fast.date) + " " + hhmm(st.fast.m) });
@@ -2341,7 +2426,7 @@ function show(n, opts = {}){
   window.scrollTo(0, 0);
   if (!opts.noFocus){ const h = n === 0 ? $("#hello") : $("#s"+n+" h2"); if (h){ h.setAttribute("tabindex","-1"); h.focus({ preventScroll:true }); } }
 }
-const canReach = n => n === 0 || n === 6 || n === 7 || n === 8 || (n === 1) || (n === 2 && st.services.length) || (n === 3 && st.services.length && st.barber) ||
+const canReach = n => n === 0 || n === 6 || n === 7 || n === 8 || n === 9 || (n === 1) || (n === 2 && st.services.length) || (n === 3 && st.services.length && st.barber) ||
   (n === 4 && st.date) || (n === 5 && st.start !== null);
 function go(n){
   if (!canReach(n)) return;
@@ -2366,6 +2451,73 @@ function update(){
   btn.textContent = n === 5 ? t("confirm") : t("next");
   $("#holdRow").hidden = n !== 5;
 }
+
+
+/* ---------- Navigation basse + page « Plus » (style noir & or) ---------- */
+function paintNav(n){
+  if (n == null) n = st.step;
+  const nav = $("#bnav"); if (!nav) return;
+  const vis = n === 0 || n === 7 || n === 8 || n === 9;
+  nav.hidden = !vis; document.body.classList.toggle("has-nav", vis);
+  const shop = $("#navShop"); if (shop) shop.hidden = !prods().length;
+  const cur = n === 0 ? "home" : n === 8 ? "shop" : "more";
+  nav.querySelectorAll("button[data-nav]").forEach(b => { const on = b.dataset.nav === cur; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+function scrollHome(sel){ go(0); setTimeout(() => { const el = $(sel); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }, 80); }
+document.addEventListener("click", e => { const b = e.target.closest("button[data-nav]"); if (!b) return;
+  const k = b.dataset.nav;
+  if (k === "home") { go(0); }
+  else if (k === "plan") { go(1); }
+  else if (k === "price") { scrollHome("#svcStrip"); }
+  else if (k === "shop") { go(8); }
+  else if (k === "more") { go(9); }
+});
+const PL_ICO = {
+  salon:'<path d="M6 4l12 14M18 4 6 18"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/>',
+  res:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14.5l2.2 2.2 4.3-4.4"/>',
+  loy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5v1.5A2.5 2.5 0 0 0 8 10M16 6h2.5v1.5A2.5 2.5 0 0 1 16 10M12 13v4M8.5 20h7M10 17h4"/>',
+  photo:'<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3.5 3.5 2.5-2.5L19 17"/>',
+  help:'<path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 17.8z"/><path d="M9 11h6M9 14h3.5"/>'
+};
+function plCard(k, tk, onclick, extra){
+  return `<button type="button" class="plc${k === "loy" ? " gold" : ""}" data-pl="${k}"${extra || ""}>
+    <i class="pi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PL_ICO[k]}</svg></i>
+    <span class="pt"><b>${esc(t(tk + "T"))}</b><small>${esc(t(tk + "S"))}</small></span>
+    <em class="pc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></em></button>`;
+}
+function renderPlus(){
+  const box = $("#plusCards"); if (!box) return;
+  const f = CONFIG.fidelite, hasLoy = !!(f && f.visites), open = box.querySelector(".loyp:not([hidden])") ? true : false;
+  const keep = box.querySelector("#plPhone") ? box.querySelector("#plPhone").value : "";
+  let h = plCard("salon", "plSalon") + plCard("res", "plRes");
+  if (hasLoy) h += plCard("loy", "plLoy") + `<div class="loyp" id="loyP" hidden><p>${esc(t("plLoyRule", { m: f.visites, d: f.remise }))}</p>
+      <div class="lrow"><input id="plPhone" type="tel" inputmode="tel" dir="ltr" maxlength="17" placeholder="${esc(t("plLoyPh"))}" value="${esc(keep)}"><button type="button" class="cta" id="plGo">${esc(t("plLoyBtn"))}</button></div><div id="plOut" aria-live="polite"></div></div>`;
+  if ((GALLERY || []).length) h += plCard("photo", "plPhoto");
+  h += plCard("help", "plHelp");
+  box.innerHTML = h;
+  if (open && $("#loyP")) $("#loyP").hidden = false;
+}
+document.addEventListener("click", async e => {
+  const c = e.target.closest(".plc[data-pl]");
+  if (c){ const k = c.dataset.pl;
+    if (k === "salon") scrollHome(".infocard");
+    else if (k === "res") go(7);
+    else if (k === "photo") scrollHome("#galBlock");
+    else if (k === "help") window.open("https://wa.me/" + CONFIG.whatsapp, "_blank", "noopener");
+    else if (k === "loy"){ const p = $("#loyP"); if (p){ p.hidden = !p.hidden; c.classList.toggle("openp", !p.hidden); if (!p.hidden) setTimeout(() => { const i = $("#plPhone"); i && i.focus({ preventScroll:true }); }, 50); } }
+    return; }
+  if (e.target.closest("#plGo")){
+    const inp = $("#plPhone"), out = $("#plOut"), f = CONFIG.fidelite; if (!inp || !out || !f) return;
+    const ph = normPhone(inp.value);
+    if (!/^(?:\+212|212|0)[5-7]\d{8}$/.test(ph)){ out.innerHTML = `<div class="lmsg err">${esc(t("plLoyErr"))}</div>`; return; }
+    out.innerHTML = '<div class="lmsg">…</div>';
+    try {
+      const r = await loyalty(ph); if (!r || !r.ok) throw 0;
+      const m = f.visites, v = r.visits || 0, pos = v % m;
+      out.innerHTML = `<div class="lmsg"><b>${esc(t("plLoyRes", { v, r: m - pos, d: f.remise }))}</b><div class="dots" aria-hidden="true">${Array.from({ length: m }, (_, i) => `<i class="${i < pos ? "on" : ""}"></i>`).join("")}</div></div>`;
+    } catch(_){ out.innerHTML = `<div class="lmsg err">${esc(t("plLoyFail"))}</div>`; }
+  }
+});
 
 function quickBook(fast){ resetFlow(); st.fast = fast; go(1); }
 async function slotFree(date, m, fresh){
@@ -2524,7 +2676,7 @@ function pCard(p){
 }
 function renderShopHome(){
   const list = prods(), blk = $("#shopBlock"); if (!blk) return;
-  blk.hidden = !list.length; if (!list.length) return;
+  blk.hidden = !list.length; paintNav(); if (!list.length) return;
   const sorted = [...list].sort((a, b) => isOut(a) - isOut(b));
   $("#shopStrip").innerHTML = sorted.slice(0, 8).map(pCard).join("");
 }
