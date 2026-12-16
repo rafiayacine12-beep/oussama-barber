@@ -1068,7 +1068,40 @@ html[data-theme=dark] .kp.main{background:linear-gradient(135deg,#FF6B00,#FF8A3D
 main.wrap>#t-parr{max-width:1040px;margin-inline:auto;width:100%}
 @media(min-width:1500px){.pr-hero{padding:32px 40px}.pr-hero h1{font-size:38px}}
 </style>
-<style id="bjx">:root{--or:#A8821F;--or2:#7F6212;--orsoft:#FBF5E4;--orline:#E8D49A}</style>
+<style id="bjx">
+/* ===== Barber Junior · admin noir & or ===== */
+:root{--or:#A8821F;--or2:#7F6212;--orsoft:#FBF5E4;--orline:#E8D49A;--gold-g:linear-gradient(135deg,#EACB70,#C8A24A 55%,#A8821F)}
+html:not([data-theme=dark]) header{background:linear-gradient(180deg,#0B0B0D,#121012);border-bottom:1px solid rgba(200,162,74,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-theme=dark]) header .brand{color:#fff}
+html:not([data-theme=dark]) header .brand small{color:#C8A24A}
+html:not([data-theme=dark]) header .brand i{background:repeating-linear-gradient(-45deg,#C8A24A 0 5px,#fff 5px 10px,#0B0B0D 10px 15px,#fff 15px 20px);box-shadow:0 0 0 1.5px #C8A24A}
+html:not([data-theme=dark]) header .iconbtn{background:#1A1A1D;border-color:rgba(200,162,74,.45);color:#F3EBD3;box-shadow:none}
+html:not([data-theme=dark]) header .gsearch input{background:#1A1A1D;border-color:rgba(200,162,74,.35);color:#fff}
+html:not([data-theme=dark]) header .gsearch svg{color:#C8A24A}
+.btn:not(.ghost):not(.danger):not(.sm.ghost),button.cta{background-image:var(--gold-g);color:#17120A}
+/* page Plus */
+#t-more{position:relative;isolation:isolate}
+#t-more::before{content:"";position:absolute;z-index:-1;top:-14px;left:50%;width:100vw;transform:translateX(-50%);height:128px;background:radial-gradient(70% 100% at 92% 0%,rgba(200,162,74,.4),transparent 65%),linear-gradient(180deg,#121012,#17120A 90%,rgba(23,18,10,0))}
+#t-more h2{color:#fff;font-size:44px;font-weight:900;letter-spacing:-.03em;margin:6px 0 24px;position:relative}
+#t-more h2::after{content:"";position:absolute;left:0;bottom:-12px;width:56px;height:5px;border-radius:3px;background:var(--gold-g)}
+#moreMenu{gap:14px;margin-top:26px}
+#moreMenu>*{border-radius:24px;padding:16px;border:1px solid #E9E4D8;border-inline-start:5px solid #C8A24A;background:#fff;box-shadow:0 10px 28px -14px rgba(20,16,6,.3);transition:transform .15s}
+#moreMenu>*:active{transform:scale(.985)}
+#moreMenu i{width:58px;height:58px;flex-basis:58px;border-radius:19px;font-size:26px;background:linear-gradient(145deg,#1A1A1D,#08080A);color:#E4C25E;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 16px -8px rgba(0,0,0,.6)}
+#moreMenu b{font-size:19px;font-weight:800}
+#moreMenu small{font-size:14px;line-height:1.35}
+#moreMenu>[data-go=parr]{background:linear-gradient(135deg,#FFFBEF,#FBEFCB);border-color:#EAD9A6;border-inline-start-color:#C8A24A}
+#moreMenu>*::after{content:"›";margin-inline-start:auto;flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#F6F3EC;color:#0C0C0E;font-size:24px;font-weight:700;line-height:1}
+#moreMenu>[dir=rtl]::after{content:"‹"}
+/* barre du bas */
+@media(max-width:959px){
+nav.tabs{left:0;right:0;bottom:0;max-width:none;border-radius:24px 24px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#141416,#0A0A0B);border:0;border-top:1px solid rgba(200,162,74,.55);box-shadow:0 -14px 34px -14px rgba(0,0,0,.6)}
+nav.tabs button{color:#EDE7D6;border-radius:18px}
+nav.tabs button[aria-selected=true]{background:var(--gold-g);color:#17120A;box-shadow:0 8px 20px -8px rgba(200,162,74,.8)}
+}
+@media(min-width:960px){nav.tabs button[aria-selected=true]{background:var(--gold-g);color:#17120A}}
+html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-g);color:#17120A}
+</style>
 </head>
 <body>
 
