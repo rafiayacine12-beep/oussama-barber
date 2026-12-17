@@ -1827,12 +1827,21 @@ async function renderSettings(){
       <div class="lgadd" style="margin-top:10px"><input id="t_nom" maxlength="30" placeholder="Smiya"><input id="t_pin" inputmode="numeric" maxlength="8" placeholder="Code (4-8 irqam)" autocomplete="off"><button class="btn pri" id="t_add">Zid</button></div></div>
     <h2>Données</h2>
     <div class="card"><p class="muted" style="margin-top:0">Backup otomatik kol nhar (kankhdmo 14 nhar). Hna tqder t-telecharger nsakha.</p>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x_cl">Excel · Clients</button><button class="btn" id="x_pay">Excel · Paiements</button><button class="btn" id="x_bk">Backup JSON</button></div></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x_cl">Excel · Clients</button><button class="btn" id="x_pay">Excel · Paiements</button><button class="btn" id="x_bk">Backup JSON</button></div>
+      <p class="muted" style="margin:14px 0 8px">Remise à zéro : tmsse7 les clients, l'archive, les paiements, l'historique w Partners. Kaybqaw : l-code, l-khddama w l-réglages.</p>
+      <button class="btn bad" id="x_reset">Remettre le Hub à zéro</button></div>
     <h2>Code sirri</h2>
     <div class="card"><label>Code jdid</label><input id="s_pin" type="password" inputmode="numeric" placeholder="4 irqam 3la l-a9al"><button class="btn" id="s_pinsave" style="margin-top:10px">Beddel l-code</button></div>`;
   $("#s_save").onclick = async () => { const b = $("#s_save"); setBusy(b, true); try { const r = await api("savesettings", { token: $("#s_tok").value }); toast("Token s7i7 ✓"); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); setBusy(b, false); } };
   const c = $("#s_clear"); if (c) c.onclick = async () => { if (!await ask({ title: "Réglages", q: "Msse7 l-token ?", yes: "Msse7", no: "Annuler" })) return; try { await api("savesettings", { clear:true }); renderSettings(); } catch(e){ if (e.message !== "auth") toast(e.message); } };
   $("#x_cl").onclick = exportClients; $("#x_pay").onclick = exportPays; $("#x_bk").onclick = async () => { const b = $("#x_bk"); setBusy(b, true); try { await exportBackup(); toast("Backup tn9el ✓"); } catch(e){ if (e.message !== "auth") toast(e.message); } setBusy(b, false); };
+  $("#x_reset").onclick = async () => {
+    if (!await ask({ title: "Réglages", q: "Remettre le Hub à zéro ?", desc: "Tous les clients, l'archive, les paiements, l'historique et Partners vont être effacés. Le code, l'équipe et les réglages restent.", yes: "Oui, continuer", no: "Annuler" })) return;
+    if (!await ask({ title: "Dernière confirmation", q: "Effacer toutes les données ?", desc: "Une copie de sécurité cryptée est gardée côté serveur, mais l'opération ne s'annule pas depuis le Hub.", yes: "Effacer maintenant", no: "Non" })) return;
+    const b = $("#x_reset"); setBusy(b, true);
+    try { const j = await api("resetdata", { confirm: "ZERO" }); toast("Hub à zéro ✓ (" + j.reset.clients + " clients, " + j.reset.pays + " paiements)"); } catch(e){ if (e.message !== "auth") toast(e.message); }
+    setBusy(b, false);
+  };
   const drawTeam = async () => { try { const j = await api("teamlist"); $("#teamBox").innerHTML = j.team.length ? j.team.map(t => `<div class="lgitem"><div class="e">👤</div><div class="tx"><b>${esc(t.nom)}</b></div><button class="rm" data-tdel="${esc(t.id)}" aria-label="Msse7">✕</button></div>`).join("") : "Mazal ma 3ndek ta khddam."; } catch(e){ if (e.message !== "auth") $("#teamBox").textContent = e.message; } };
   drawTeam();
   $("#teamBox").onclick = async e => { const b = e.target.closest("[data-tdel]"); if (!b || !await ask({ title: "Équipe", q: "Msse7 had l-khddam ?", yes: "Msse7", no: "Annuler" })) return; try { await api("teamdel", { id: b.dataset.tdel }); drawTeam(); } catch(err){ if (err.message !== "auth") toast(err.message); } };

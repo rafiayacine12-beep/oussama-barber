@@ -470,6 +470,16 @@ async function run(st, b, role) {
       await save(st); return { ok: true, wiz: a.wiz, info: inf };
     }
     case 'lifecycle': if (role !== 'owner') return E('forbidden'); return lifeOut(st);
+    case 'resetdata': { // remise à zéro des DONNÉES (clients, archive, paiements, historique, Partners). Garde : code admin, équipe, réglages (Vercel, notifications, réglages Partners).
+      if (role !== 'owner') return E('forbidden');
+      if (String(b.confirm || '').trim() !== 'ZERO') return E('confirmname');
+      const was = { clients: st.clients.length, archive: (st.archive || []).length, pays: st.pays.length, partners: st.pt && st.pt.partners ? st.pt.partners.length : 0 };
+      // filet de sécurité : copie chiffrée de l'état juste avant (hub/pre-reset-*, jamais purgée automatiquement)
+      await put('hub/pre-reset-' + String((st._seq || 0) + 1).padStart(15, '0') + '.bin', enc(st), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/octet-stream' });
+      st.clients = []; st.pays = []; st.archive = []; st.history = []; st.intake_log = [];
+      if (st.pt) st.pt = { settings: st.pt.settings, partners: [], links: [], refs: [], ledger: [], wds: [], audit: [], notifs: [], lock: {}, refunds: [], pins: {}, requests: [] };
+      await save(st); return Object.assign(listOut(st), { reset: was });
+    }
 
 
     case 'check': {
