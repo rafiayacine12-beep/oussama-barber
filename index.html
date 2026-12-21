@@ -2734,7 +2734,7 @@ function startAgain(tk){
 /* ---------- zid l-site l téléphone ---------- */
 let instEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; renderInstall(); });
-window.addEventListener("appinstalled", () => { store.set("ob_inst", 1); renderInstall(); });
+window.addEventListener("appinstalled", () => { store.set("ob_inst", 1); store.set("ob_instd", 1); renderInstall(); });
 const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 function renderInstall(){
   paintInstIcon();
@@ -2753,7 +2753,7 @@ function renderInstall(){
 
 function paintInstIcon(){
   const w = $("#instIc"); if (!w) return;
-  const off = isStandalone() || store.get("ob_inst", 0);
+  const off = isStandalone() || store.get("ob_instd", 0);
   w.hidden = off; if (off) $("#instIcPop").hidden = true;
   $("#instIcT").textContent = t("instT", { salon: CONFIG.salon });
   $("#instIcP").className = ""; $("#instIcP").textContent = t("instS");
@@ -2762,9 +2762,9 @@ function paintInstIcon(){
 $("#instIcBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("#instIcPop"); p.hidden = !p.hidden; $("#instIcBtn").setAttribute("aria-expanded", !p.hidden); });
 $("#instIcPop").addEventListener("click", e => e.stopPropagation());
 document.addEventListener("click", () => { $("#instIcPop").hidden = true; $("#instIcBtn").setAttribute("aria-expanded", false); });
-$("#instIcNo").onclick = () => { store.set("ob_inst", 1); renderInstall(); };
+$("#instIcNo").onclick = () => { $("#instIcPop").hidden = true; $("#instIcBtn").setAttribute("aria-expanded", false); };
 $("#instIcYes").onclick = async () => {
-  if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("ob_inst", 1); renderInstall(); } } catch(e){} instEvt = null; return; }
+  if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("ob_inst", 1); store.set("ob_instd", 1); renderInstall(); } } catch(e){} instEvt = null; return; }
   const p = $("#instIcP"); p.className = "hint"; p.textContent = IS_IOS ? t("instIos") : t("instAnd");
 };
 window.addEventListener("load", () => setTimeout(renderInstall, 600));
