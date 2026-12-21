@@ -1105,11 +1105,20 @@ nav.tabs button[aria-selected=true]{background:var(--gold-g);color:#17120A;box-s
 html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-g);color:#17120A}
 </style>
 <style id="bigscreen">
-/* grand ecran (PC): tout plus grand, mobile inchange */
-@media(min-width:960px){body{zoom:1.03}}
-@media(min-width:1400px){body{zoom:1.08}}
-@media(min-width:1800px){body{zoom:1.12}}
+/* PC: kolshi ybane f page (compact) */
+@media(min-width:960px){
+ body{zoom:.9}
+ .hello.banner{padding:12px 26px;margin:10px 0 12px;min-height:0}
+ .hello.banner h2{font-size:24px;margin:2px 0 4px}
+ .hello.banner p{margin:0 0 8px}
+ .hello.banner .bn-art{max-height:110px;width:auto}
+}
+@media(min-width:1400px){
+ body{zoom:.82}
+ main.wrap{max-width:1560px!important}
+}
 </style>
+
 </head>
 <body>
 <style>
