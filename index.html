@@ -886,6 +886,26 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 .small a{color:var(--or2)}
 
 /* ---------- cards / misc ---------- */
+.bk{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;border-top:4px solid #C98A1B}
+.bk:has(.stat.c){border-top-color:#16A34A}.bk:has(.stat.x){border-top-color:#DC2626}
+.bk-top{display:flex;align-items:center;gap:14px;padding:16px 18px 14px}
+.bk-when{flex:0 0 auto;min-width:68px;text-align:center;padding:8px 10px;border-radius:14px;background:#FFF5E0;color:#8A5A00}
+.bk:has(.stat.c) .bk-when{background:#E7F7EE;color:#0B6B3A}.bk:has(.stat.x) .bk-when{background:#FDEBEB;color:#A32020}
+.bk-when small{display:block;font-size:11.5px;font-weight:700;opacity:.8;text-transform:capitalize}
+.bk-when b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.bk-mid{flex:1;min-width:0}
+.bk-mid strong{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-mid span{display:block;font-size:13.5px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .bk-st .stat,.bk .bk-st .stat.p{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;background:#FFF1D6;color:#8A5A00}
+.bk-st .stat::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.bk .bk-st .stat.c{background:#DDF4E6;color:#0B6B3A}.bk .bk-st .stat.x{background:#FBE0E0;color:#A32020}
+.bk-top{flex-wrap:wrap}.bk-st{flex:0 0 100%;order:3;margin-top:-2px}
+.bk-acts{display:flex;border-top:1px solid var(--line)}
+.bk-acts button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 6px;font-size:12px;font-weight:700;color:var(--ink);background:none}
+.bk-acts button+button{border-inline-start:1px solid var(--line)}
+.bk-acts button:active{background:var(--bg2,#f4f4f4)}
+.bk-acts .bk-x{color:#C53030;justify-content:center;flex:.8;font-size:13.5px}
+#homeMsg:not(:empty){padding:0 18px 14px}
 .card{margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-l);padding:18px 20px;box-shadow:var(--shadow)}
 .card .k{font-size:13px;color:var(--or2);font-weight:700}
 .card .v{font-weight:700;font-size:17px;margin:4px 0 2px}
@@ -3098,11 +3118,9 @@ function renderHomeCards(){
   if (!l){ box.innerHTML = ""; return; }
   const end = l.start + l.dur, upcoming = l.date > todayIso() || (l.date === todayIso() && end > nowMin());
   if (upcoming){
-    box.innerHTML = `<div class="card"><div class="k">${t("upcomingT")}</div>
-      <div class="v">${esc(relDay(l.date))} ${num(hhmm(l.start))} · ${esc(l.barber)}</div>
-      <div class="s">${esc(l.services)} · ${num("#" + esc(l.id))}</div>
-      <div id="homeStat">${statPill(l.statut)}</div>
-      <div class="acts2">${l.tk ? `<button class="btn ghost" type="button" id="homeTicket">🎟️ ${t("tkView")}</button><button class="btn ghost" type="button" id="homeResch">🕒 ${t("reschB")}</button>` : ""}<button class="btn danger" type="button" id="homeCancel">${t("cancelBtn")}</button></div><div id="homeMsg"></div></div>`;
+    box.innerHTML = `<div class="bk"><div class="bk-top"><div class="bk-when"><small>${esc(relDay(l.date))}</small><b dir="ltr">${num(hhmm(l.start))}</b></div>
+      <div class="bk-mid"><strong>${esc(l.barber)}</strong><span>${esc(l.services)}</span></div><div id="homeStat" class="bk-st">${statPill(l.statut)}</div></div>
+      <div class="bk-acts">${l.tk ? `<button type="button" id="homeTicket" aria-label="${esc(t("tkView"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg><span>Ticket</span></button><button type="button" id="homeResch" aria-label="${esc(t("reschB"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(t("reschB"))}</span></button>` : ""}<button type="button" class="bk-x" id="homeCancel">${t("cancelBtn")}</button></div><div id="homeMsg"></div></div>`;
     if (l.tk && $("#homeResch")) $("#homeResch").onclick = () => { const s = store.get("ob_last", null); if (s && s.tk) startResched({ ...s.tk, statut: s.statut || s.tk.statut }); };
     if (l.tk && $("#homeTicket")) $("#homeTicket").onclick = () => { const s = store.get("ob_last", null); if (s && s.tk){ s.tk.statut = s.statut || s.tk.statut; showTicket(false, s.tk); } };
     refreshStatus(l);
