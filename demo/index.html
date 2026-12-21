@@ -599,7 +599,7 @@ h2{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;lette
 .inst img{width:44px;height:44px;border-radius:11px;flex:0 0 44px}
 .inst b{display:block;font-size:15px}
 .inst p{font-size:13px;color:var(--mute);margin:2px 0 10px;line-height:1.35}
-.inst .hint{color:var(--ink);font-weight:700}
+.inst .hint,.inst .instP.hint{color:var(--ink);font-weight:700}
 .inst .row{display:flex;gap:8px;flex-wrap:wrap}
 .inst .row button{padding:9px 14px;border-radius:999px;font-weight:800;font-size:13.5px}
 .inst .yes{background:var(--or);color:#fff}.inst .no{color:var(--mute)}
@@ -1446,6 +1446,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div id="homeCards"></div>
 
     <div class="quick" id="quick"></div>
+    <div id="instHome"></div>
 
     <div class="block">
       <div class="bhead"><h3 data-t="svcT"></h3></div>
@@ -2726,20 +2727,23 @@ function startAgain(tk){
 
 /* ---------- zid l-site l téléphone ---------- */
 let instEvt = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; if (st.step === 6) renderInstall(); });
-window.addEventListener("appinstalled", () => { store.set("dm_inst", 1); $("#instBox").innerHTML = ""; });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEvt = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { store.set("dm_inst", 1); renderInstall(); });
 const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 function renderInstall(){
-  const box = $("#instBox"); if (!box) return;
-  if (isStandalone() || store.get("dm_inst", 0)){ box.innerHTML = ""; return; }
-  box.innerHTML = `<div class="inst"><img src="icons/icon-192.png" alt=""><div><b>${esc(t("instT", { salon: CONFIG.salon }))}</b>
-    <p id="instP">${esc(t("instS"))}</p><div class="row"><button type="button" class="yes" id="instYes">📲 ${esc(t("instB"))}</button><button type="button" class="no" id="instNo">${esc(t("instNo"))}</button></div></div></div>`;
-  $("#instNo").onclick = () => { store.set("dm_inst", 1); box.innerHTML = ""; };
-  $("#instYes").onclick = async () => {
-    if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("dm_inst", 1); box.innerHTML = ""; } } catch(e){} instEvt = null; return; }
-    const p = $("#instP"); p.className = "hint"; p.textContent = IS_IOS ? t("instIos") : t("instAnd");
-  };
+  ["#instBox", "#instHome"].forEach(sel => {
+    const box = $(sel); if (!box) return;
+    if (isStandalone() || store.get("dm_inst", 0)){ box.innerHTML = ""; return; }
+    box.innerHTML = `<div class="inst"><img src="icons/icon-192.png" alt=""><div><b>${esc(t("instT", { salon: CONFIG.salon }))}</b>
+      <p class="instP">${esc(t("instS"))}</p><div class="row"><button type="button" class="yes">📲 ${esc(t("instB"))}</button><button type="button" class="no">${esc(t("instNo"))}</button></div></div></div>`;
+    box.querySelector(".no").onclick = () => { store.set("dm_inst", 1); renderInstall(); };
+    box.querySelector(".yes").onclick = async () => {
+      if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("dm_inst", 1); renderInstall(); } } catch(e){} instEvt = null; return; }
+      const p = box.querySelector(".instP"); p.className = "instP hint"; p.textContent = IS_IOS ? t("instIos") : t("instAnd");
+    };
+  });
 }
+window.addEventListener("load", () => setTimeout(renderInstall, 600));
 
 /* ---------- QR f s-salon: ?lyoum ---------- */
 async function renderLyoum(){
