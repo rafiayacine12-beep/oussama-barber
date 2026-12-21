@@ -348,6 +348,18 @@ h2{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;lette
 @keyframes pole{to{background-position:0 34px}}
 .sign{font-family:var(--display);font-weight:900;line-height:.82;letter-spacing:.4px;text-transform:uppercase;font-size:30px}
 .sign small{display:block;font-size:.44em;letter-spacing:.34em;color:var(--or);font-weight:800;margin-top:4px}
+.hbar{position:relative;z-index:20}
+.hact{display:flex;align-items:center;gap:8px}
+.inst-ic{position:relative}
+.ic-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.ic-btn:hover,.ic-btn[aria-expanded=true]{border-color:var(--ink)}
+.ic-pop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:30;width:250px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 18px 40px rgba(23,20,15,.16);animation:pop .16s ease;text-align:start}
+.ic-pop b{display:block;font-size:14.5px}
+.ic-pop p{font-size:13px;color:var(--mute);margin:4px 0 10px;line-height:1.4}
+.ic-pop p.hint{color:var(--ink);font-weight:700}
+.ic-pop .row{display:flex;gap:8px}
+.ic-pop .row button{padding:8px 13px;border-radius:999px;font-weight:800;font-size:13px}
+.ic-pop .yes{background:var(--or);color:#fff}.ic-pop .no{color:var(--mute)}
 .lang{position:relative}
 .lang-btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 13px 0 11px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);font-weight:700;font-size:14px;transition:border-color .15s}
 .lang-btn:hover,.lang-btn[aria-expanded=true]{border-color:var(--ink)}
@@ -1414,6 +1426,11 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
     <div class="hbar">
       <div class="logo"><div class="pole" aria-hidden="true"></div><div class="sign" id="sign"></div></div>
+      <div class="hact">
+      <div class="inst-ic" id="instIc" hidden>
+        <button type="button" class="ic-btn" id="instIcBtn" aria-label="Zid l-site l téléphone" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v6.5M9.2 11.5l2.8 2.8 2.8-2.8M10.5 18.5h3"/></svg></button>
+        <div class="ic-pop" id="instIcPop" hidden><b id="instIcT"></b><p id="instIcP"></p><div class="row"><button type="button" class="yes" id="instIcYes"></button><button type="button" class="no" id="instIcNo"></button></div></div>
+      </div>
       <div class="lang" id="lang">
         <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Langue · Logha · اللغة">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5M12 2.5C9.4 5.2 8.1 8.4 8.1 12s1.3 6.8 3.9 9.5"/></svg>
@@ -1425,6 +1442,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
           <button type="button" role="menuitemradio" data-lang="fr" lang="fr"><span>Français</span><i>FR</i></button>
           <button type="button" role="menuitemradio" data-lang="ar" lang="ar"><span>العربية</span><i>ع</i></button>
         </div>
+      </div>
       </div>
     </div>
 
@@ -1446,7 +1464,6 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div id="homeCards"></div>
 
     <div class="quick" id="quick"></div>
-    <div id="instHome"></div>
 
     <div class="block">
       <div class="bhead"><h3 data-t="svcT"></h3></div>
@@ -2057,7 +2074,7 @@ function langMenu(open){
   $("#langMenu").hidden = !open; $("#langBtn").setAttribute("aria-expanded", open);
   if (open) ($("#langMenu [aria-checked=true]") || $("#langMenu button")).focus();
 }
-$("#langBtn").addEventListener("click", e => { e.stopPropagation(); langMenu($("#langMenu").hidden); });
+$("#langBtn").addEventListener("click", e => { e.stopPropagation(); $("#instIcPop").hidden = true; langMenu($("#langMenu").hidden); });
 $("#langMenu").addEventListener("click", e => { const b = e.target.closest("button[data-lang]"); if (!b) return; langMenu(false); setLang(b.dataset.lang); $("#langBtn").focus(); });
 $("#langMenu").addEventListener("keydown", e => {
   const items = [...$("#langMenu").querySelectorAll("button")], i = items.indexOf(document.activeElement);
@@ -2731,7 +2748,8 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEv
 window.addEventListener("appinstalled", () => { store.set("dm_inst", 1); renderInstall(); });
 const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 function renderInstall(){
-  ["#instBox", "#instHome"].forEach(sel => {
+  paintInstIcon();
+  ["#instBox"].forEach(sel => {
     const box = $(sel); if (!box) return;
     if (isStandalone() || store.get("dm_inst", 0)){ box.innerHTML = ""; return; }
     box.innerHTML = `<div class="inst"><img src="icons/icon-192.png" alt=""><div><b>${esc(t("instT", { salon: CONFIG.salon }))}</b>
@@ -2743,6 +2761,23 @@ function renderInstall(){
     };
   });
 }
+
+function paintInstIcon(){
+  const w = $("#instIc"); if (!w) return;
+  const off = isStandalone() || store.get("dm_inst", 0);
+  w.hidden = off; if (off) $("#instIcPop").hidden = true;
+  $("#instIcT").textContent = t("instT", { salon: CONFIG.salon });
+  $("#instIcP").className = ""; $("#instIcP").textContent = t("instS");
+  $("#instIcYes").textContent = "📲 " + t("instB"); $("#instIcNo").textContent = t("instNo");
+}
+$("#instIcBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("#instIcPop"); p.hidden = !p.hidden; $("#instIcBtn").setAttribute("aria-expanded", !p.hidden); });
+$("#instIcPop").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => { $("#instIcPop").hidden = true; $("#instIcBtn").setAttribute("aria-expanded", false); });
+$("#instIcNo").onclick = () => { store.set("dm_inst", 1); renderInstall(); };
+$("#instIcYes").onclick = async () => {
+  if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("dm_inst", 1); renderInstall(); } } catch(e){} instEvt = null; return; }
+  const p = $("#instIcP"); p.className = "hint"; p.textContent = IS_IOS ? t("instIos") : t("instAnd");
+};
 window.addEventListener("load", () => setTimeout(renderInstall, 600));
 
 /* ---------- QR f s-salon: ?lyoum ---------- */
