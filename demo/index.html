@@ -2767,10 +2767,15 @@ function paintInstIcon(){
   const off = isStandalone() || store.get("dm_instd", 0);
   w.hidden = off; if (off) $("#instIcPop").hidden = true;
   $("#instIcT").textContent = t("instT", { salon: CONFIG.salon });
-  $("#instIcP").className = ""; $("#instIcP").textContent = t("instS");
+  $("#instIcP").className = ""; $("#instIcP").textContent = t("instS"); $("#instIcYes").hidden = false;
   $("#instIcYes").textContent = "📲 " + t("instB"); $("#instIcNo").textContent = t("instNo");
 }
-$("#instIcBtn").addEventListener("click", e => { e.stopPropagation(); const p = $("#instIcPop"); p.hidden = !p.hidden; $("#instIcBtn").setAttribute("aria-expanded", !p.hidden); });
+$("#instIcBtn").addEventListener("click", async e => {
+  e.stopPropagation();
+  if (instEvt){ const ev = instEvt; instEvt = null; ev.prompt(); try { const c = await ev.userChoice; if (c && c.outcome === "accepted"){ store.set("dm_inst", 1); store.set("dm_instd", 1); renderInstall(); } else instEvt = ev; } catch(x){} return; }
+  const p = $("#instIcPop"); p.hidden = !p.hidden; $("#instIcBtn").setAttribute("aria-expanded", !p.hidden);
+  if (!p.hidden){ $("#instIcP").className = "hint"; $("#instIcP").textContent = IS_IOS ? t("instIos") : t("instAnd"); $("#instIcYes").hidden = true; }
+});
 $("#instIcPop").addEventListener("click", e => e.stopPropagation());
 document.addEventListener("click", () => { $("#instIcPop").hidden = true; $("#instIcBtn").setAttribute("aria-expanded", false); });
 $("#instIcNo").onclick = () => { $("#instIcPop").hidden = true; $("#instIcBtn").setAttribute("aria-expanded", false); };
