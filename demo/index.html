@@ -340,7 +340,7 @@ html[dir=rtl] .back svg{transform:scaleX(-1)}
 .count b{color:var(--ink);font-weight:700}
 .mini{display:none;font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--or)}
 @media(min-width:440px){.mini{display:block}}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;list-style:none}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;list-style:none}
 .steps li{height:4px;border-radius:4px;background:var(--s2);transition:background .3s}
 .steps li.on{background:var(--or)}
 
@@ -1173,6 +1173,18 @@ html[lang=ar] .welcome h1{max-width:none}
 .bar .sum{font-weight:600}
 .bar .cta{min-height:56px;border-radius:18px;font-size:16.5px}
 @media(max-width:359px){.steps li span{display:none}}
+
+/* ===== flow 4 etapes: nhar + sa3a f chacha wa7da ===== */
+#days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:none}
+#days::-webkit-scrollbar{display:none}
+#days .weeklabel{display:none}#days .days{display:contents}
+#days button{flex:0 0 64px;min-height:78px;scroll-snap-align:start}
+#s4 h2,#s4 .sub,#s4 .daychip{display:none}
+#s3{flex:0 0 auto;padding-bottom:0}
+#s4{margin-top:4px;padding-top:0}
+#s1>h2::before{content:"01 / 04"}#s2>h2::before{content:"02 / 04"}#s3>h2::before{content:"03 / 04"}#s5>h2::before{content:"04 / 04"}
+.legend{font-size:12px;color:var(--mute);margin:2px 0 8px}
+.policy{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--mute);padding:10px 12px;border-radius:12px;background:var(--s1)}
 </style>
 <style id="luxcss">
 /* ===== LUX theme: dark + gold (désactivable: SITE_CONFIG.theme = "light") ===== */
@@ -1644,7 +1656,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
       <div class="count" id="count" aria-live="polite"></div>
       <div class="mini" id="mini"></div>
     </div>
-    <ol class="steps" id="steps"><li><button type="button" data-step="1" tabindex="-1"><i>1</i><span></span></button></li><li><button type="button" data-step="2" tabindex="-1"><i>2</i><span></span></button></li><li><button type="button" data-step="3" tabindex="-1"><i>3</i><span></span></button></li><li><button type="button" data-step="4" tabindex="-1"><i>4</i><span></span></button></li><li><button type="button" data-step="5" tabindex="-1"><i>5</i><span></span></button></li></ol>
+    <ol class="steps" id="steps"><li><button type="button" data-step="1" tabindex="-1"><i>1</i><span></span></button></li><li><button type="button" data-step="2" tabindex="-1"><i>2</i><span></span></button></li><li><button type="button" data-step="3" tabindex="-1"><i>3</i><span></span></button></li><li><button type="button" data-step="5" tabindex="-1"><i>4</i><span></span></button></li></ol>
   </header>
 
   <!-- ============ 1. SERVICE ============ -->
@@ -1682,6 +1694,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <h2 id="h5t" data-t="s5h"></h2>
     <p class="sub" data-t="s5s"></p>
     <div class="recap" id="recap"></div>
+    <p class="policy" data-t="polT"></p>
     <div class="field">
       <label for="name" data-t="nameL"></label>
       <input id="name" autocomplete="given-name" maxlength="60">
@@ -1778,11 +1791,11 @@ const I18N = {
     nextDefault:"Akrab blassa khawya", nextOpen:"M7loul daba · akrab blassa khawya", nextClosed:"Msdod daba · akrab blassa khawya",
     nextFull:"Kolchi m3ammar", nextFallback:"Réservi 24h/24",
     demo:"Mode démo: les réservations katsjjel ghir f had l-appareil.",
-    stepsAria:"Étapes dyal réservation", stepNames:["Service","Coiffeur","Nhar","Sa3a","Infos"], stepCount:"Étape {n} mn 5", back:"Rje3",
+    stepsAria:"Étapes dyal réservation", stepNames:["Service","Coiffeur","Nhar w sa3a","Infos"], stepCount:"Étape {n} mn 4", back:"Rje3",
     s1h:"Khtar service dyalek", s1s:"Tqder tjme3 ktar mn wa7ed.", top:"Ktar talab",
     s2h:"Chkoun l-coiffeur?", s2s:"Ila ma ferqatch m3ak, khlli \"Ay wa7ed\" w ghadi tl9a blassa asra3.",
     anyN:"Ay wa7ed", anyD:"Li khawi l-awwel · asra3 blassa", barberRole:"Coiffeur",
-    s3h:"Ach mn nhar?", s3s:"Les iyam li msdoudin ma kaybanouch.", s4h:"Ach mn sa3a?", changeDay:"Bddel", thisWeek:"Had s-simana", nextWeek:"S-simana jaya", with:"m3a", dayAria:"Nhar", closed:"msdod",
+    s3h:"Imta bghiti?", s3s:"Khtar nhar, w mn ba3d sa3a. Lwl ghadi y3tik l-9rib.", polT:"Ma tqderch tji? Lghi wla bddel mn l-ticket b clic wa7ed — l-blassa katsta3mlha chi wa7ed akhor.", legT:"Sa3at l-mchtouba = déjà m7jouza.", s4h:"Ach mn sa3a?", changeDay:"Bddel", thisWeek:"Had s-simana", nextWeek:"S-simana jaya", with:"m3a", dayAria:"Nhar", closed:"msdod",
     noDays:"Ma kayn 7ta nhar m7loul f had l-iyam.", loading:"Kanchoufou…",
     loadErr:"Ma qdernach nchoufou les blayes. Tchecki l-connexion.", retry:"3awed",
     full:"{day} kolchi m3ammar.", nextDay:"Chouf nhar li mn b3d", freeCount:"{n} blassa khawya",
@@ -1835,11 +1848,11 @@ const I18N = {
     nextDefault:"Prochaine place libre", nextOpen:"Ouvert · prochaine place libre", nextClosed:"Fermé · prochaine place libre",
     nextFull:"Complet", nextFallback:"Réservez 24h/24",
     demo:"Mode démo : les réservations sont enregistrées sur cet appareil uniquement.",
-    stepsAria:"Étapes de réservation", stepNames:["Service","Coiffeur","Jour","Heure","Infos"], stepCount:"Étape {n} sur 5", back:"Retour",
+    stepsAria:"Étapes de réservation", stepNames:["Service","Coiffeur","Jour & heure","Infos"], stepCount:"Étape {n} sur 4", back:"Retour",
     s1h:"Choisissez votre service", s1s:"Vous pouvez en combiner plusieurs.", top:"Le plus demandé",
     s2h:"Avec quel coiffeur ?", s2s:"Pas de préférence ? Choisissez « Peu importe » pour la place la plus rapide.",
     anyN:"Peu importe", anyD:"Le premier disponible · place la plus rapide", barberRole:"Coiffeur",
-    s3h:"Quel jour ?", s3s:"Les jours de fermeture sont grisés.", s4h:"À quelle heure ?", changeDay:"Changer", thisWeek:"Cette semaine", nextWeek:"Semaine prochaine", with:"avec", dayAria:"Jour", closed:"fermé",
+    s3h:"Quand ?", s3s:"Choisissez un jour, puis une heure. Le plus proche est présélectionné.", polT:"Un empêchement ? Annulez ou déplacez en un clic depuis votre ticket — le créneau profitera à quelqu\u2019un d\u2019autre.", legT:"Les horaires barrés sont déjà réservés.", s4h:"À quelle heure ?", changeDay:"Changer", thisWeek:"Cette semaine", nextWeek:"Semaine prochaine", with:"avec", dayAria:"Jour", closed:"fermé",
     noDays:"Aucun jour ouvert sur cette période.", loading:"Recherche…",
     loadErr:"Impossible de charger les créneaux. Vérifiez votre connexion.", retry:"Réessayer",
     full:"{day} : complet.", nextDay:"Voir le jour suivant", freeCount:"{n} places libres",
@@ -1892,11 +1905,11 @@ const I18N = {
     nextDefault:"أقرب موعد متاح", nextOpen:"مفتوح الآن · أقرب موعد متاح", nextClosed:"مغلق الآن · أقرب موعد متاح",
     nextFull:"كل المواعيد محجوزة", nextFallback:"احجز 24/24",
     demo:"وضع تجريبي: الحجوزات تُسجَّل على هذا الجهاز فقط.",
-    stepsAria:"مراحل الحجز", stepNames:["الخدمة","الحلاق","اليوم","الساعة","معلوماتك"], stepCount:"المرحلة {n} من 5", back:"رجوع",
+    stepsAria:"مراحل الحجز", stepNames:["الخدمة","الحلاق","اليوم والساعة","معلوماتك"], stepCount:"المرحلة {n} من 4", back:"رجوع",
     s1h:"اختر الخدمة", s1s:"يمكنك اختيار أكثر من خدمة.", top:"الأكثر طلبًا",
     s2h:"من الحلاق؟", s2s:"إذا لم يكن لديك تفضيل، اختر «أي حلاق» لتحصل على أقرب موعد.",
     anyN:"أي حلاق", anyD:"أول من يكون متاحًا · أسرع موعد", barberRole:"حلاق",
-    s3h:"أي يوم يناسبك؟", s3s:"أيام الإغلاق غير متاحة.", s4h:"في أي ساعة؟", changeDay:"تغيير", thisWeek:"هذا الأسبوع", nextWeek:"الأسبوع القادم", with:"مع", dayAria:"اليوم", closed:"مغلق",
+    s3h:"متى تريد؟", s3s:"اختر اليوم ثم الساعة. أقرب يوم محدد تلقائياً.", polT:"عندك ظرف؟ ألغِ أو غيّر الموعد بنقرة واحدة من التذكرة، وسيستفيد شخص آخر من الموعد.", legT:"الأوقات المشطوبة محجوزة مسبقاً.", s4h:"في أي ساعة؟", changeDay:"تغيير", thisWeek:"هذا الأسبوع", nextWeek:"الأسبوع القادم", with:"مع", dayAria:"اليوم", closed:"مغلق",
     noDays:"لا يوجد يوم مفتوح في هذه الفترة.", loading:"جارٍ البحث…",
     loadErr:"تعذّر تحميل المواعيد. تحقّق من الاتصال.", retry:"أعد المحاولة",
     full:"{day}: كل المواعيد محجوزة.", nextDay:"اعرض اليوم التالي", freeCount:"{n} موعد متاح",
@@ -2118,7 +2131,7 @@ async function loadConfig(n = 0){
     if (!j.ok || !Array.isArray(j.coiffeurs) || !j.coiffeurs.length) return;
     TEAM = j.coiffeurs; GALLERY = j.galerie || []; BA = j.ba || [];
     if (Array.isArray(j.services) && j.services.length) SERVICES = j.services;
-    if (j.salon){ SALON = j.salon; applySalon(); renderStatic(); if (st.step === 3) renderDays(); if (st.step === 4) loadSlots(); }
+    if (j.salon){ SALON = j.salon; applySalon(); renderStatic(); if (st.step === 3){ renderDays(); if (st.date) loadSlots(); } }
     st.services = st.services.filter(id => SERVICES.some(s => s.id === id));
     SHOP = j.boutique && Array.isArray(j.boutique.produits) ? j.boutique : null;
     store.set("dm_cfg", { coiffeurs: TEAM, galerie: GALLERY, ba: BA, services: SERVICES, salon: SALON, boutique: SHOP });
@@ -2376,8 +2389,7 @@ $("#days").addEventListener("click", e => {
   if (st.date !== b.dataset.d) st.start = null;
   st.date = b.dataset.d;
   $("#days").querySelectorAll("button[data-d]").forEach(x => x.setAttribute("aria-checked", x === b));
-  update(); fetchDay(st.date).catch(() => {});      // n-préchargiw les crénaux
-  setTimeout(() => go(4), 220);
+  update(); loadSlots();
 });
 
 /* ---------- 4. sa3a ---------- */
@@ -2426,7 +2438,7 @@ function renderSlots(list, chip){
   const firstFree = free[0].m;
   const promoMax = Math.max(0, ...free.map(s => promoFor(st.date, s.m)));
   $("#slots").innerHTML = chip + `<div class="period">${esc(t("freeCount", { n: free.length }))}</div>` +
-    (promoMax ? `<div class="promo-hint">${esc(t("promoHint", { p: promoMax }))}</div>` : "") +
+    (slots.some(x => !x.free) ? `<div class="legend">${esc(t("legT"))}</div>` : "") + (promoMax ? `<div class="promo-hint">${esc(t("promoHint", { p: promoMax }))}</div>` : "") +
     groups.map(([key, f]) => { const g = slots.filter(f); if (!g.length) return "";
       return `<div class="period">${t(key)}</div><div class="times" role="radiogroup" aria-label="${t(key)}" dir="ltr">` +
         g.map(s => `<button type="button" role="radio" data-m="${s.m}" aria-checked="${st.start===s.m}" ${s.free?"":"disabled"} class="${s.m===firstFree?"best":""}">${hhmm(s.m)}${promoFor(st.date, s.m) ? `<span class="pr">-${promoFor(st.date, s.m)}%</span>` : ""}</button>`).join("") + "</div>";
@@ -2481,6 +2493,7 @@ $("#name").addEventListener("input", update);
 /* ---------- navigation ---------- */
 // show = render l-écran; go = show + history (bouton "retour" dyal téléphone kaykhdem)
 function paintSteps(n){
+  n = n >= 4 ? n - 1 : n;   // 3+4 mdmjin f chacha wa7da
   $("#count").innerHTML = `<b>${esc(t("stepNames")[n-1])}</b><span>${esc(t("stepCount", { n }))}</span>`;
   document.querySelectorAll("#steps li").forEach((li, i) => {
     li.classList.toggle("ok", i < n - 1); li.classList.toggle("cur", i === n - 1); li.classList.toggle("on", i < n);
@@ -2491,9 +2504,10 @@ function paintSteps(n){
 }
 $("#steps").addEventListener("click", e => { const b = e.target.closest("button[data-step]"); if (b && !b.disabled) go(Number(b.dataset.step)); });
 function show(n, opts = {}){
+  if (n === 4) n = 3;     // nhar + sa3a = chacha wa7da
   const back = n < st.step;
   st.step = n; if (n >= 1 && n <= 5) st.maxStep = Math.max(st.maxStep, n);
-  document.querySelectorAll(".screen").forEach(s => { s.classList.toggle("back-anim", back); s.classList.toggle("on", s.id === "s"+n); });
+  document.querySelectorAll(".screen").forEach(s => { s.classList.toggle("back-anim", back); s.classList.toggle("on", s.id === "s"+n || (n === 3 && s.id === "s4")); });
   const inFlow = n >= 1 && n <= 5;
   $("#top").hidden = !inFlow; $("#bar").hidden = !inFlow;
   if (inFlow){
@@ -2509,8 +2523,9 @@ function show(n, opts = {}){
   if (n === 7){ $("#mMsg").innerHTML = ""; $("#mCancel").disabled = false; const me = store.get("dm_me", null); if (me && !$("#mPhone").value) $("#mPhone").value = me.phone || ""; }
   if (n === 1) renderServices();
   if (n === 2) renderTeam();
-  if (n === 3) renderDays();
-  if (n === 4) loadSlots();
+  if (n === 3){ renderDays();
+    if (!st.date){ const f = $("#days button[data-d]:not(:disabled)"); if (f){ st.date = f.dataset.d; f.setAttribute("aria-checked","true"); } }
+    if (st.date) loadSlots(); else $("#slots").innerHTML = ""; }
   if (n === 5){ $("#recap").innerHTML = recapHtml(); $("#formErr").textContent = "";
     const me = store.get("dm_me", null);
     if (me && !$("#name").value){ $("#name").value = me.name || ""; $("#phone").value = me.phone || ""; }
@@ -2539,7 +2554,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-go]"
 function update(){
   const n = st.step, c = chosen(), btn = $("#next");
   $("#sum").innerHTML = c.length ? `${esc(T().nServices(c.length))} · ${mins(duration())}<b>${price(n >= 4 ? finalTotal() : total())}</b>` : t("pickFirst");
-  const ready = { 1: c.length > 0, 2: !!st.barber, 3: !!st.date, 4: st.start !== null, 5: $("#name").value.trim().length > 1 && phoneOk() }[n];
+  const ready = { 1: c.length > 0, 2: !!st.barber, 3: st.start !== null, 4: st.start !== null, 5: $("#name").value.trim().length > 1 && phoneOk() }[n];
   btn.disabled = !ready;
   btn.textContent = n === 5 ? t("confirm") : t("next");
   $("#holdRow").hidden = n !== 5;
@@ -2572,6 +2587,7 @@ $("#next").addEventListener("click", async () => {
     if (ok){ st.start = f.m; st.maxStep = 5; return go(5); }
     st.fast = null; st.maxStep = 4; toastMsg(t("fastMiss")); return go(4);
   }
+  if (st.step === 3) return go(5);
   if (st.step < 5) return go(st.step + 1);
   btn.disabled = true; btn.innerHTML = `<span class="spin" aria-hidden="true"></span>${t("saving")}`;
   const name = $("#name").value.trim(), phone = $("#phone").value.trim();
