@@ -1258,6 +1258,34 @@ html.lux .loyal.win .dots i{background:rgba(26,20,7,.22)}html.lux .loyal.win .do
 html.lux .hold{background:transparent;border:1px solid var(--line);color:var(--mute)}
 html.lux .bar .cta{border-radius:16px;font-weight:800;letter-spacing:.01em;box-shadow:0 14px 28px -14px rgba(217,181,107,.6)}
 html.lux .bar .sum b{font-family:inherit;letter-spacing:-.02em}
+
+/* ---- Infos: palette premium (#0B0B0D / #E8BD63 / #19191D), compact ---- */
+html.lux{--bg:#0B0B0D;--or:#E8BD63!important;--or2:#F0CE85!important;--orsoft:rgba(232,189,99,.12)!important;--orline:rgba(232,189,99,.34)!important;
+  --gold:linear-gradient(135deg,#F2D48E 0%,#E8BD63 60%,#D9A94C 100%)}
+html.lux body,html.lux .app{background:#0B0B0D}
+html.lux .top,html.lux .bar{background:rgba(11,11,13,.9)}
+.field{position:relative}
+.field .vok{position:absolute;inset-inline-end:14px;top:38px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#17120A;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:.2s;pointer-events:none}
+.field.ok .vok{opacity:1;transform:none}
+.field.ok input{padding-inline-end:50px}
+html.lux .field.ok input{border-color:rgba(232,189,99,.45)}
+#s5.screen{padding-top:12px}
+html.lux #s5>h2{font-size:30px;margin-top:2px}
+html.lux #s5 .sub{margin:4px 0 12px;font-size:14px}
+html.lux #s5 .recap{margin-bottom:14px}
+html.lux #s5 .recap div{padding:10px 0}
+html.lux #s5 .recap .tot{padding:12px 0 10px}
+html.lux #s5 .recap .tot b{font-size:30px}
+html.lux #s5 .field{margin-bottom:10px}
+html.lux #s5 .field label{margin-bottom:6px}
+html.lux #s5 .field input{min-height:52px}
+html.lux #s5 .field .help{margin-top:5px}
+html.lux #s5 .loyal{margin:8px 0 0;padding:12px 14px;background:rgba(232,189,99,.07)}
+html.lux .steps li i{width:30px;height:30px;font-size:13px}
+html.lux .steps li::before{top:14px!important}
+html.lux .bar .cta{background:#E8BD63;color:#17120A;box-shadow:0 10px 24px -12px rgba(232,189,99,.55)}
+html.lux .bar .sum{font-size:12.5px;letter-spacing:.02em}
+html.lux .bar .sum b{font-size:26px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1669,11 +1697,11 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div class="recap" id="recap"></div>
     <div class="field">
       <label for="name" data-t="nameL"></label>
-      <input id="name" autocomplete="given-name" maxlength="60">
+      <input id="name" autocomplete="given-name" maxlength="60"><i class="vok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
     </div>
     <div class="field">
       <label for="phone" data-t="phoneL"></label>
-      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" maxlength="17" aria-describedby="phoneHelp" dir="ltr">
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" maxlength="17" aria-describedby="phoneHelp" dir="ltr"><i class="vok" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
       <div class="help" id="phoneHelp"></div>
     </div>
     <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Website<input id="hp" tabindex="-1" autocomplete="off"></label></div>
@@ -1778,7 +1806,7 @@ const I18N = {
     phoneHelp:"Ghadi ntsslo bik ghir ila kan chi tbdil.", nameErr:"Kteb smiytek.", phoneErr:"Had n-numéro na9es. Ex: 06 12 34 56 78",
     errTaken:"Chi wa7ed khda had sa3a 9bel chwiya. Khtar sa3a okhra.",
     errFail:"Ma tsjjlatch. Tchecki les infos w 3awed.", errNet:"Ma kaynach connexion. 3awed mn b3d chwiya.",
-    pickFirst:"Khtar service bach tbda", nServices:n => n + " service" + (n>1?"s":""),
+    pickFirst:"Khtar service bach tbda", totPay:"Total l-khlas", nServices:n => n + " service" + (n>1?"s":""),
      holdL:"Annuler", holdDone:"Annulée", holdHint:"Ched 3la l-bouton 7ta ytmla", next:"Kemmel", confirm:"Confirmer la réservation", saving:"Kansjjlo",
     doneH:"Réservation dyalek tsjlat ✅",
     tName:"Smiya", tBarber:"Coiffeur", tService:"Service", tDur:"Mudda", tTotal:"Total", tRef:"Réf",
@@ -1835,7 +1863,7 @@ const I18N = {
     phoneHelp:"On vous appelle seulement en cas de changement.", nameErr:"Indique ton prénom.", phoneErr:"Numéro incomplet. Ex : 06 12 34 56 78",
     errTaken:"Quelqu'un vient de réserver ce créneau. Choisissez une autre heure.",
     errFail:"La réservation n'a pas été enregistrée. Vérifiez vos infos et réessayez.", errNet:"Pas de connexion. Réessayez dans un instant.",
-    pickFirst:"Choisissez un service pour commencer", nServices:n => n + " service" + (n>1?"s":""),
+    pickFirst:"Choisissez un service pour commencer", totPay:"Total à payer", nServices:n => n + " service" + (n>1?"s":""),
      holdL:"Annuler", holdDone:"Annulée", holdHint:"Maintiens le bouton jusqu\u2019au bout", next:"Continuer", confirm:"Confirmer la réservation", saving:"Réservation…",
     doneH:"Votre réservation est enregistrée ✅",
     tName:"Nom", tBarber:"Coiffeur", tService:"Service", tDur:"Durée", tTotal:"Total", tRef:"Réf",
@@ -1892,7 +1920,7 @@ const I18N = {
     phoneHelp:"سنتصل بك فقط إذا كان هناك تغيير.", nameErr:"كتب سميتك.", phoneErr:"الرقم غير مكتمل. مثال: 06 12 34 56 78",
     errTaken:"حجز شخص آخر هذا الموعد قبل قليل. اختر موعدًا آخر.",
     errFail:"لم يتم الحجز. تحقّق من المعلومات وأعد المحاولة.", errNet:"لا يوجد اتصال. أعد المحاولة بعد قليل.",
-    pickFirst:"اختر خدمة للبدء", nServices:n => n === 1 ? "خدمة واحدة" : n === 2 ? "خدمتان" : n + " خدمات",
+    pickFirst:"اختر خدمة للبدء", totPay:"المبلغ الإجمالي", nServices:n => n === 1 ? "خدمة واحدة" : n === 2 ? "خدمتان" : n + " خدمات",
      holdL:"إلغاء", holdDone:"تلغات", holdHint:"خلي صبعك على الزر حتى يعمر", next:"التالي", confirm:"تأكيد الحجز", saving:"جارٍ الحجز",
     doneH:"تم تسجيل حجزك ✅",
     tName:"الاسم", tBarber:"الحلاق", tService:"الخدمة", tDur:"المدة", tTotal:"المجموع", tRef:"رقم الحجز",
@@ -2523,11 +2551,12 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-go]"
 
 function update(){
   const n = st.step, c = chosen(), btn = $("#next");
-  $("#sum").innerHTML = c.length ? `${esc(T().nServices(c.length))} · ${mins(duration())}<b>${price(n >= 4 ? finalTotal() : total())}</b>` : t("pickFirst");
+  $("#sum").innerHTML = c.length ? `${n === 5 ? esc(t("totPay")) : esc(T().nServices(c.length)) + " · " + mins(duration())}<b>${price(n >= 4 ? finalTotal() : total())}</b>` : t("pickFirst");
   const ready = { 1: c.length > 0, 2: !!st.barber, 3: !!st.date, 4: st.start !== null, 5: $("#name").value.trim().length > 1 && phoneOk() }[n];
   btn.disabled = !ready;
   btn.textContent = n === 5 ? t("confirm") : t("next");
   $("#holdRow").hidden = n !== 5;
+  if (n === 5){ $("#name").parentNode.classList.toggle("ok", $("#name").value.trim().length > 1); $("#phone").parentNode.classList.toggle("ok", phoneOk()); }
 }
 
 function quickBook(fast){ resetFlow(); st.fast = fast; go(1); }
