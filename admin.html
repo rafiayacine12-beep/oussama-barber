@@ -1129,6 +1129,22 @@ html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-
  .pp-ico{font-size:24px}.pp-txt b{font-size:14px}.pp-txt small{font-size:12px}
  .pp-go{padding:7px 10px;font-size:12px}
 }
+@media(min-width:960px){
+ /* polish PC */
+ #t-more::before{display:none}
+ #t-more h2{color:var(--ink);font-size:34px;margin:14px 0 22px}
+ #t-money,#t-more,#t-shop{max-width:1000px;margin-inline:auto}
+ #t-more h2,#t-money h2,#t-shop h2{letter-spacing:-.02em}
+ .menu button,.menu a{transition:transform .15s ease,box-shadow .15s ease}
+ .menu button:hover,.menu a:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,20,15,.10)}
+}
+@media(min-width:960px){
+ #t-home .kp{display:grid;grid-template-columns:40px 1fr;grid-template-areas:'i b' 'i s';column-gap:12px;align-items:center;padding:14px 16px}
+ #t-home .kp i{grid-area:i;width:40px;height:40px;margin:0}
+ #t-home .kp b{grid-area:b;font-size:30px}
+ #t-home .kp span{grid-area:s}
+ #t-home>.quick{margin-top:6px}
+}
 </style>
 
 </head>
