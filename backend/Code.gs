@@ -1,5 +1,5 @@
 /**
- * BACKEND — Barber Junior (Google Apps Script) · v11 (comptes coiffeurs + caisse)
+ * BACKEND — Barber Junior (Google Apps Script) · v12 (comptes coiffeurs + caisse + commission, specialite, avant/apres, acompte)
  * ---------------------------------------------------
  * Feuilles (kaytwjdo b wa7dhom):
  *   Reservations · Blocages · Attente · Produits · Commandes
@@ -155,8 +155,9 @@ function config_() {
 function saveConfig_(c) { PropertiesService.getScriptProperties().setProperty('config', JSON.stringify(c)); }
 function publicConfig_() {
   const c = config_();
-  return { ok: true, coiffeurs: c.coiffeurs.filter(x => x.actif).map(x => ({ id: x.id, nom: x.nom, photo: x.photo || '', de: x.de, a: x.a, repos: x.repos || [] })),
+  return { ok: true, coiffeurs: c.coiffeurs.filter(x => x.actif).map(x => ({ id: x.id, nom: x.nom, photo: x.photo || '', de: x.de, a: x.a, repos: x.repos || [], spec: x.spec || '' })),
     galerie: c.galerie.map(g => g.url),
+    ba: c.ba || [],
     salon: c.salon,
     trial: trial_(),
     services: c.services.filter(s => s.actif).map(s => ({ id: s.id, nom: s.nom, desc: s.desc, prix: s.prix, duree: s.duree, top: !!s.top, photo: s.photo || '' })),
@@ -456,6 +457,7 @@ function book_(b) {
   if (!valid) return { ok: false, error: 'invalid' };
   if (b.hp) return { ok: false, error: 'invalid' };                         // piège l les robots
   const ph = phone_(b.phone);
+  const needVal = REQUIRE_VALIDATION || !!(((config_().salon || {}).acompte || {}).on);
   if (isBlocked_(ph)) return { ok: false, error: 'blocked' };
   if (MAX_ACTIVE_PER_PHONE > 0) {
     const t = today_();
@@ -467,12 +469,12 @@ function book_(b) {
   if (!barber) return { ok: false, error: 'taken' };
   const id = id_(), hh = hh_(b.start);
   sh_('Reservations').appendRow([txt_(b.date), txt_(hh), b.start, b.dur, String(barber), String(b.services || '').slice(0, 300),
-    Number(b.price) || 0, String(b.name).slice(0, 80), txt_(String(b.phone).slice(0, 30)), REQUIRE_VALIDATION ? 'en attente' : 'confirmé', new Date(), id,
+    Number(b.price) || 0, String(b.name).slice(0, 80), txt_(String(b.phone).slice(0, 30)), needVal ? 'en attente' : 'confirmé', new Date(), id,
     Number(b.discount) || 0, String(b.lang || '').slice(0, 4)]);
-  notify_(REQUIRE_VALIDATION ? 'Réservation jdida — khassha validation' : 'Réservation jdida',
+  notify_(needVal ? 'Réservation jdida — khassha validation' : 'Réservation jdida',
     ['📅 ' + b.date + ' · ' + hh, '💈 ' + barber, '✂️ ' + b.services + ' (' + (Number(b.price) || 0) + ' DH)',
     '🙍 ' + b.name + ' · ' + b.phone, '🔖 #' + id], SITE_URL + '/admin.html#pending');
-  return { ok: true, barber: String(barber), id: id, statut: REQUIRE_VALIDATION ? 'en attente' : 'confirmé' };
+  return { ok: true, barber: String(barber), id: id, statut: needVal ? 'en attente' : 'confirmé' };
 }
 
 function cancel_(b) {
@@ -510,6 +512,7 @@ function who_(pin) {
 }
 // Chno y9der ydir l-coiffeur (ghir l-khdma dyalo)
 const BARBER_OPS = ['login', 'list', 'pending', 'status', 'reschedule', 'getconfig', 'stats', 'blocks', 'block', 'unblock', 'waitlist', 'waitdone', 'add', 'price'];
+function teamFor_(list, isB, me) { return safeTeam_(list).map(x => { if (isB && x.nom !== me) delete x.taux; return x; }); }
 function safeTeam_(list) { return list.map(x => { const o = Object.assign({}, x); o.hasPin = !!o.pin; delete o.pin; return o; }); }
 function rowOut_(r) { return { id: r.id, date: r.date, heure: hh_(r.start), dur: r.dur, barber: r.barber, services: r.services, prix: r.prix, nom: r.nom, tel: r.tel, statut: r.statut, langue: r.langue }; }
 
@@ -523,7 +526,7 @@ function admin_(b) {
   if (isB && BARBER_OPS.indexOf(b.op) < 0) return { ok: false, error: 'forbidden' };
 
   switch (b.op) {
-    case 'login': return { ok: true, salon: config_().salon.nom || SALON, role: me.role, barber: me.barber, v: 11 };
+    case 'login': return { ok: true, salon: config_().salon.nom || SALON, role: me.role, barber: me.barber, v: 12 };
     case 'list': {
       const from = isDate_(b.from) ? b.from : today_(), to = isDate_(b.to) ? b.to : from;
       const list = reservations_().filter(r => r.date >= from && r.date <= to && mine(r))
@@ -642,6 +645,9 @@ function admin_(b) {
         k.n++; k.ca += r.prix;
         if (String(r.statut).toLowerCase() === 'venu') { k.venu++; k.encaisse += r.prix; }
       });
+      // commission dyal kol coiffeur (% 3la l-flous li tqbdat)
+      const tx = {}; config_().coiffeurs.forEach(x => tx[x.nom] = Number(x.taux) || 0);
+      Object.keys(team).forEach(n => { const p = tx[n] || 0; team[n].taux = p; team[n].commission = p ? Math.round(team[n].encaisse * p / 100) : 0; });
       // clients jdad: awel merra jaw f had l-periode
       const first = {};
       every.filter(r => !cancelled_(r.statut) && !absent_(r.statut) && !pending_(r.statut)).forEach(r => { const p = phone_(r.tel); if (p && (!first[p] || r.date < first[p])) first[p] = r.date; });
@@ -675,7 +681,7 @@ function admin_(b) {
       PropertiesService.getScriptProperties().setProperty('notif', JSON.stringify(n));
       return { ok: true, phone: ph, hasKey: true };
     }
-    case 'getconfig': { const c = config_(); return { ok: true, v: 11, role: me.role, barber: me.barber, coiffeurs: safeTeam_(c.coiffeurs), galerie: isB ? [] : c.galerie, services: c.services, salon: c.salon }; }
+    case 'getconfig': { const c = config_(); return { ok: true, v: 12, role: me.role, barber: me.barber, coiffeurs: teamFor_(c.coiffeurs, isB, me.barber), galerie: isB ? [] : c.galerie, ba: isB ? [] : (c.ba || []), services: c.services, salon: c.salon }; }
     case 'savesalon': {
       const url = v => { v = String(v || '').trim().slice(0, 300); return /^https:\/\//.test(v) ? v : ''; };
       const ig = String(b.instagram || '').trim().replace(/^@/, '').slice(0, 300);
@@ -696,6 +702,12 @@ function admin_(b) {
         horaires: horaires, couleur: col,
         maps: url(b.maps), instagram: /^https:\/\//.test(ig) ? ig : ig.replace(/[^A-Za-z0-9._]/g, ''), facebook: url(b.facebook)
       };
+      // 3arboun (ikhtiyari): ila l-admin l9dim ma sifetch had l-7a9l, n7afdo l-9dima
+      if (b.acompteOn === undefined) { if (old.acompte) c.salon.acompte = old.acompte; }
+      else {
+        const am = Math.max(0, Math.min(5000, Math.round(Number(b.acompteMontant) || 0)));
+        c.salon.acompte = { on: (b.acompteOn === true || b.acompteOn === 'true') && am > 0, montant: am, info: str(b.acompteInfo, 200) };
+      }
       saveConfig_(c);
       return { ok: true, salon: c.salon };
     }
@@ -721,7 +733,8 @@ function admin_(b) {
         pin: /^\d{4,8}$/.test(String(x.pin || '')) ? String(x.pin) : (x.clearPin ? '' : (oldPins[String(x.id)] || '')),
         actif: x.actif !== false, photo: String(x.photo || '').slice(0, 300),
         de: hm(x.de) ? x.de : DEFAULT_HOURS[0], a: hm(x.a) ? x.a : DEFAULT_HOURS[1],
-        repos: (Array.isArray(x.repos) ? x.repos : []).filter(d => DAYKEYS.indexOf(d) >= 0)
+        repos: (Array.isArray(x.repos) ? x.repos : []).filter(d => DAYKEYS.indexOf(d) >= 0),
+        spec: String(x.spec || '').trim().slice(0, 40), taux: Math.max(0, Math.min(100, Math.round(Number(x.taux) || 0)))
       })).filter(x => x.nom);
       if (team.some(x => toMin_(x.a) <= toMin_(x.de))) return { ok: false, error: 'hours' };
       const names = team.map(x => x.nom.toLowerCase());
@@ -768,6 +781,15 @@ function admin_(b) {
       if (i < 0 || j < 0 || j >= c.galerie.length) return { ok: true, galerie: c.galerie };
       const t = c.galerie[i]; c.galerie[i] = c.galerie[j]; c.galerie[j] = t; saveConfig_(c);
       return { ok: true, galerie: c.galerie };
+    }
+    case 'saveba': {                           // avant / apres (couples de photos li t-uploadaw b 'upload')
+      if (!Array.isArray(b.list)) return { ok: false, error: 'list' };
+      const okUrl = u => /^https:\/\/drive\.google\.com\//.test(String(u || ''));
+      const c = config_();
+      c.ba = b.list.slice(0, 12).filter(x => x && okUrl(x.avant) && okUrl(x.apres))
+        .map((x, i) => ({ id: String(x.id || ('ba' + Date.now() + i)).slice(0, 40), avant: String(x.avant).slice(0, 300), apres: String(x.apres).slice(0, 300) }));
+      saveConfig_(c);
+      return { ok: true, ba: c.ba };
     }
     case 'getshop': return { ok: true, shop: shop_(), produits: products_() };
     case 'saveproducts': {

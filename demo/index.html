@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
-<script src="mock-api.js?v=3"></script>
+<script src="mock-api.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <!-- SEO:START -->
@@ -883,6 +883,14 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 .card .acts2 .btn{flex:1;min-height:46px;padding:12px;font-size:15px}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;padding-bottom:6px;scrollbar-width:none;margin:0 -22px;padding-inline:22px}
 .gal::-webkit-scrollbar{display:none}
+.ba{position:relative;flex:0 0 78%;max-width:320px;aspect-ratio:4/5;border-radius:var(--r-m);overflow:hidden;scroll-snap-align:start;background:var(--s1);direction:ltr}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba .bf{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+.ba i{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.ba b{position:absolute;bottom:10px;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
+.ba b.l{left:10px}.ba b.r{right:10px}
+.team .fav,#team .fav{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;color:var(--or,#B8860B)}
 .gal img{flex:0 0 70%;max-width:300px;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-m);scroll-snap-align:start;background:var(--s1)}
 .wait{margin-top:14px;text-align:start}
 .wait .field{margin-bottom:10px}
@@ -1453,6 +1461,10 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
       <div class="bhead"><h3 data-t="galleryT"></h3></div>
       <div class="gal" id="gal"></div>
     </div>
+    <div class="block" id="baBlock" hidden>
+      <div class="bhead"><h3 data-t="baT"></h3></div>
+      <div class="gal" id="ba"></div>
+    </div>
 
     <div class="block" id="shopBlock" hidden>
       <div class="bhead"><h3 data-t="shopT"></h3><button type="button" class="seeall" data-go="8" data-t="seeShop"></button></div>
@@ -1644,7 +1656,7 @@ const I18N = {
     cancelled:"Réservation tlghat. L-blassa wllat khawya.", cancelNotFound:"Ma l9inach réservation b had réf w had numéro.",
     cancelPast:"Had réservation fatt l-wa9t dyalha.", manageLink:"3endi réservation, bghit nlghiha", manageH:"Lghi réservation",
     manageS:"Kteb réf li kayna f ticket w numéro li réservit bih.", refL:"Réf dyal ticket", cancelTicket:"Lghi had réservation",
-    rebook:"Réservi wa9t akhor", reviewT:"Kifach kant l-coupe?", reviewB:"3tina rayek f Google",
+    rebook:"Réservi wa9t akhor", favB:"★ Coiffeur dyalek", baT:"Qbel / Baad", baBefore:"Qbel", baAfter:"Baad", acMsg:"💳 3arboun: sift {n} DH ({info}) w sift l-preuve f WhatsApp. L-blassa katt2akked mnin nstaqbloh.", reviewT:"Kifach kant l-coupe?", reviewB:"3tina rayek f Google",
     waitT:"Bghiti nkhbbrouk ila t7llat blassa had nhar?", waitB:"Khbbrouni", waitOk:"Tsjjelti f liste d'attente. Ghadi ntsslo bik ila t7llat blassa.",
     galleryT:"L-khdma dyalna", teamT:"L-équipe",
     doneHPending:"Réservation dyalek wslat ⏳", pendingNote:"Salon ghadi yconfirmiha lik f a9rab wa9t. Ghadi tchouf l-confirmation hna f l-site w f WhatsApp.",
@@ -1701,7 +1713,7 @@ const I18N = {
     cancelled:"Réservation annulée. Le créneau est libéré.", cancelNotFound:"Aucune réservation avec cette réf et ce numéro.",
     cancelPast:"Cette réservation est déjà passée.", manageLink:"J'ai une réservation et je veux l'annuler", manageH:"Annuler une réservation",
     manageS:"Saisissez la réf du ticket et le numéro utilisé pour réserver.", refL:"Réf du ticket", cancelTicket:"Annuler cette réservation",
-    rebook:"Réserver un autre créneau", reviewT:"Comment s'est passée votre coupe ?", reviewB:"Laisser un avis Google",
+    rebook:"Réserver un autre créneau", favB:"★ Votre coiffeur", baT:"Avant / Après", baBefore:"Avant", baAfter:"Après", acMsg:"💳 Acompte : envoyez {n} DH ({info}) puis la preuve par WhatsApp. Votre créneau est confirmé dès réception.", reviewT:"Comment s'est passée votre coupe ?", reviewB:"Laisser un avis Google",
     waitT:"On vous prévient si une place se libère ce jour-là ?", waitB:"Me prévenir", waitOk:"Vous êtes sur la liste d'attente. On vous appelle si une place se libère.",
     galleryT:"Nos réalisations", teamT:"L'équipe",
     doneHPending:"Demande de réservation envoyée ⏳", pendingNote:"Le salon va la confirmer très vite. Vous verrez la confirmation ici et sur WhatsApp.",
@@ -1758,7 +1770,7 @@ const I18N = {
     cancelled:"تم إلغاء الحجز وأصبح الموعد متاحًا.", cancelNotFound:"لم نجد حجزًا بهذا الرقم المرجعي وهذا الهاتف.",
     cancelPast:"انتهى وقت هذا الحجز.", manageLink:"لدي حجز وأريد إلغاءه", manageH:"إلغاء حجز",
     manageS:"أدخل الرقم المرجعي الموجود في التذكرة ورقم الهاتف المستعمل في الحجز.", refL:"الرقم المرجعي", cancelTicket:"إلغاء هذا الحجز",
-    rebook:"احجز موعدًا آخر", reviewT:"كيف كانت الحلاقة؟", reviewB:"قيّمنا على Google",
+    rebook:"احجز موعدًا آخر", favB:"★ حلاقك المفضل", baT:"قبل / بعد", baBefore:"قبل", baAfter:"بعد", acMsg:"💳 عربون: صيفط {n} درهم ({info}) وبعدها الإثبات فواتساب. الموعد كيتأكد بمجرد التوصل.", reviewT:"كيف كانت الحلاقة؟", reviewB:"قيّمنا على Google",
     waitT:"هل نخبرك إذا أصبح موعد متاحًا في هذا اليوم؟", waitB:"أخبروني", waitOk:"تم تسجيلك في قائمة الانتظار. سنتصل بك إذا أصبح موعد متاحًا.",
     galleryT:"أعمالنا", teamT:"الفريق",
     doneHPending:"تم إرسال طلب الحجز ⏳", pendingNote:"سيؤكد الصالون حجزك قريبًا. ستجد التأكيد هنا في الموقع وعلى واتساب.",
@@ -1884,6 +1896,7 @@ const duration = () => chosen().reduce((a,s) => a + s.duree, 0) || CONFIG.crenea
 const fallbackTeam = () => CONFIG.coiffeurs.map(n => ({ nom: n, photo: "", de: null, a: null, repos: (CONFIG.reposCoiffeurs || {})[n] || [] }));
 let TEAM = (store.get("dm_cfg", null) || {}).coiffeurs || fallbackTeam();
 let GALLERY = (store.get("dm_cfg", null) || {}).galerie || CONFIG.galerie || [];
+let BA = (store.get("dm_cfg", null) || {}).ba || [];
 let SALON = (store.get("dm_cfg", null) || {}).salon || {};
 let SHOP = (store.get("dm_cfg", null) || {}).boutique || null;
 const mapsLink = () => SALON.maps || CONFIG.mapsUrl;
@@ -1952,12 +1965,12 @@ async function loadConfig(n = 0){
     const j = await r.json();
     applyTrial(j.trial);
     if (!j.ok || !Array.isArray(j.coiffeurs) || !j.coiffeurs.length) return;
-    TEAM = j.coiffeurs; GALLERY = j.galerie || [];
+    TEAM = j.coiffeurs; GALLERY = j.galerie || []; BA = j.ba || [];
     if (Array.isArray(j.services) && j.services.length) SERVICES = j.services;
     if (j.salon){ SALON = j.salon; applySalon(); renderStatic(); if (st.step === 3) renderDays(); if (st.step === 4) loadSlots(); }
     st.services = st.services.filter(id => SERVICES.some(s => s.id === id));
     SHOP = j.boutique && Array.isArray(j.boutique.produits) ? j.boutique : null;
-    store.set("dm_cfg", { coiffeurs: TEAM, galerie: GALLERY, services: SERVICES, salon: SALON, boutique: SHOP });
+    store.set("dm_cfg", { coiffeurs: TEAM, galerie: GALLERY, ba: BA, services: SERVICES, salon: SALON, boutique: SHOP });
     renderShopHome(); if (st.step === 8) renderShop(); paintFab();
     heroBg();
     renderLinks();
@@ -2173,10 +2186,12 @@ function renderTeam(){
       <div class="av" aria-hidden="true">?</div>
       <div class="tx"><div class="n">${t("anyN")}</div><div class="d">${t("anyD")}</div></div>
       <div class="box">${CHECK}</div></button>`;
-  $("#team").innerHTML = any + TEAM.map(c => `
+  const fav = store.get("dm_fav", "");
+  $("#team").innerHTML = any + [...TEAM].sort((a, b) => (b.nom === fav) - (a.nom === fav)).map(c => `
     <button type="button" role="radio" aria-checked="${st.barber===c.nom}" data-id="${esc(c.nom)}">
       <div class="av" aria-hidden="true">${avatar(c)}</div>
-      <div><div class="n">${esc(c.nom)}</div>
+      <div><div class="n">${esc(c.nom)}${fav && c.nom === fav ? ` <span class="fav">${t("favB")}</span>` : ""}</div>
+        ${c.spec ? `<div class="d">✨ ${esc(c.spec)}</div>` : ""}
         <div class="d">${c.de && c.a ? num(esc(c.de) + "–" + esc(c.a)) : t("barberRole")}</div>
         ${(c.repos || []).length ? `<div class="d off">${esc(t("repos", { days: [1,2,3,4,5,6,0].filter(d => c.repos.includes(DAYKEYS[d])).map(d => T().days[d]).join(", ") }))}</div>` : ""}</div>
     </button>`).join("");
@@ -2423,6 +2438,7 @@ $("#next").addEventListener("click", async () => {
     if (r.ok){
       store.set("dm_me", { name, phone });
       store.set("dm_last", { id: r.id, phone, date: st.date, start: st.start, dur: duration(), barber: r.barber, services: svcNames(), reviewed: false, statut: r.statut || "confirmé" });
+      if (st.barber !== ANY) store.set("dm_fav", r.barber || st.barber);
       track("Schedule", { value: finalTotal(), currency: "MAD", content_name: payload.services });
       delete st.bookings[st.date];
       st.result = { ...r, name, phone }; st.resched = null; st.fast = null; showTicket(); heroNext();
@@ -2979,7 +2995,9 @@ function showTicket(stay, snap){
 🔖 #${TK.id}`;
   $("#waBtn").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
   $("#calBtn").href = icsData(TK); $("#calBtn").setAttribute("download", "rendez-vous-" + TK.id + ".ics");
-  $("#ticketMsg").innerHTML = ""; const tc = $("#ticketCancel"); tc.hidden = tkState(TK.statut) === "x"; tc.classList.remove("armed"); tc.textContent = t("cancelTicket"); tc.disabled = false;
+  $("#ticketMsg").innerHTML = "";
+  { const ac = SALON && SALON.acompte; if (ac && ac.on && ac.montant && pend) $("#ticketMsg").innerHTML = `<div class="hint" style="margin:10px 0;padding:10px 12px;border:1px dashed currentColor;border-radius:12px">${esc(t("acMsg", { n: ac.montant, info: ac.info || "" }))}</div>`; }
+  const tc = $("#ticketCancel"); tc.hidden = tkState(TK.statut) === "x"; tc.classList.remove("armed"); tc.textContent = t("cancelTicket"); tc.disabled = false;
   if (stay !== true){ try { history.replaceState({ s:6 }, ""); } catch(e){} show(6); }
   prnRun(fresh);
   startTicketLive();
@@ -3074,7 +3092,15 @@ function renderHomeCards(){
     if ($("#reviewBtn")) $("#reviewBtn").onclick = () => { l.reviewed = true; store.set("dm_last", l); setTimeout(renderHomeCards, 500); };
   }
 }
+function renderBA(){
+  const el = $("#ba"), blk = $("#baBlock"); if (!el || !blk) return;
+  const l = (BA || []).filter(x => x && x.avant && x.apres);
+  blk.hidden = !l.length;
+  el.innerHTML = l.map((p, i) => `<div class="ba" style="--p:50%"><img src="${esc(p.apres)}" alt="${esc(t("baAfter"))} ${i+1}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img class="bf" src="${esc(p.avant)}" alt="${esc(t("baBefore"))} ${i+1}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i></i><b class="l">${esc(t("baBefore"))}</b><b class="r">${esc(t("baAfter"))}</b><input type="range" min="0" max="100" value="50" aria-label="${esc(t("baT"))}"></div>`).join("");
+}
+document.addEventListener("input", e => { const b = e.target.closest && e.target.closest(".ba"); if (b && e.target.type === "range") b.style.setProperty("--p", e.target.value + "%"); });
 function renderGallery(){
+  renderBA();
   if (!$("#galBlock")) return;
   const g = GALLERY || [];
   $("#galBlock").hidden = !g.length;

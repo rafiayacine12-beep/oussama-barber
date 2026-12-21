@@ -1187,6 +1187,7 @@ html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-
       </div>
       <div id="closeBox"></div>
       <div id="remBox"></div>
+      <div id="relBox"></div>
       <button class="waitbar" id="waitBar" hidden type="button"><span>⏳ <b id="waitN"></b> f liste d'attente</span>Chouf</button>
       <div id="teamToday"></div>
       <section class="an" id="anBox" aria-label="Statistiques">
@@ -1330,6 +1331,13 @@ html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-
             <div><label for="iIg">Instagram</label><input id="iIg" placeholder="@barber.junior"></div>
             <div><label for="iFb">Facebook</label><input id="iFb" type="url" inputmode="url" placeholder="https://facebook.com/…"></div>
           </div>
+          <div class="fsec">💳 L-3arboun (ikhtiyari)</div>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="iAcOn" style="width:auto"> Fa3el l-3arboun</label>
+          <div class="two">
+            <div><label for="iAcAmt">L-montant (DH)</label><input id="iAcAmt" inputmode="numeric" maxlength="4" placeholder="20"></div>
+            <div><label for="iAcInfo">Fin y-sift?</label><input id="iAcInfo" maxlength="120" placeholder="CashPlus 06… / RIB"></div>
+          </div>
+          <div class="hint">Mli kayt-fa3el: kol réservation katbqa "en attente" 7ta tvalidiha mnin tsslem l-3arboun. L-client kaychouf l-montant w fin ysift.</div>
           <button class="btn full" type="submit" id="iSave">Sjjel les paramètres</button>
           <div class="err" id="iErr"></div>
         </form>
@@ -1380,6 +1388,17 @@ html[data-theme=dark] nav.tabs button[aria-selected=true]{background:var(--gold-
       <input class="file" type="file" id="galFile" accept="image/*" multiple>
       <div id="uplState" hidden><div class="progress"><i id="uplBar"></i></div></div>
       <div class="grid" id="galGrid"></div>
+
+      <h3 style="margin:22px 0 4px">Qbel / Baad</h3>
+      <p class="sub" style="margin-top:0">Tswira dyal qbel w tswira dyal baad. L-client kayjerrer bash ychouf l-farq.</p>
+      <div id="baForm" class="two" style="gap:10px">
+        <label class="upl" for="baA" id="baALab"><span style="font-size:22px">＋</span>Qbel<small id="baAs"></small></label>
+        <label class="upl" for="baB" id="baBLab"><span style="font-size:22px">＋</span>Baad<small id="baBs"></small></label>
+      </div>
+      <input class="file" type="file" id="baA" accept="image/*"><input class="file" type="file" id="baB" accept="image/*">
+      <button class="btn full" type="button" id="baSave" style="margin-top:8px">Zid had l-wa7da</button>
+      <div class="err" id="baErr"></div>
+      <div class="grid" id="baGrid"></div>
     </section>
 
     <!-- BOUTIQUE -->
@@ -1723,7 +1742,7 @@ function loadConfig(){
   if (_cfgP) return _cfgP;              // ila kayna wa7da f t-tri9, ma nsifto jouj
   const p = _cfgP = (async () => {
     const j = await call("getconfig");
-    if (j.ok){ CFG = { v: j.v || 0, coiffeurs: j.coiffeurs || [], galerie: j.galerie || [], services: j.services || [], salon: j.salon || {} }; cSet("cfg", CFG); fillBarberSelect(); fillSalon(); }
+    if (j.ok){ CFG = { v: j.v || 0, coiffeurs: j.coiffeurs || [], galerie: j.galerie || [], ba: j.ba || [], services: j.services || [], salon: j.salon || {} }; cSet("cfg", CFG); fillBarberSelect(); fillSalon(); }
     return CFG;
   })();
   p.finally(() => { if (_cfgP === p) _cfgP = null; }).catch(() => {});
@@ -1936,6 +1955,7 @@ function paintPending(list, cached){
     LISTS.pending = list;
     $("#pendBox").hidden = !list.length; $("#pendN").textContent = list.length;
     $("#pendList").innerHTML = list.map(r => rdvCard(r, true)).join("");
+    { const ac = CFG && CFG.salon && CFG.salon.acompte; if (ac && ac.on && list.length) $("#pendList").insertAdjacentHTML("afterbegin", `<div class="hint" style="margin:0 0 8px">💳 L-3arboun ${esc(ac.montant)} DH: validi ghir mli tsslem.</div>`); }
     bindCards($("#pendList"), list, () => { loadPending(); if (tab === "home") loadHomeDay(); });
     if (cached) paintBadge(list.length); else setPendingBadge(list.length);
 }
@@ -1997,6 +2017,48 @@ function setHello(){
   $("#todayLbl").textContent = DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
   const bs = $("#bnSalon"); if (bs) bs.textContent = SN();
 }
+/* ---------- clients li khass nraje3hom (ma jawch / ghabo) ---------- */
+function relMsg(c){
+  const lg = c.langue === "fr" || c.langue === "ar" ? c.langue : "da", url = location.origin + "/";
+  if (c.absent) return {
+    da: `Salam ${c.nom} 👋 ma jitich l-rendez-vous dyalek f ${SN()}. Bghiti nbeddlo l-wa9t? Réservi mn hna: ${url}`,
+    fr: `Bonjour ${c.nom} 👋 nous ne vous avons pas vu à votre rendez-vous chez ${SN()}. Souhaitez-vous le reprogrammer ? Réservez ici : ${url}`,
+    ar: `مرحبا ${c.nom} 👋 ما جيتيش للموعد ديالك في ${SN()}. بغيتي نبدلو الوقت؟ احجز من هنا: ${url}` }[lg];
+  return {
+    da: `Salam ${c.nom} 👋 wa7echtina f ${SN()}! Bghiti nreservilek blassa? Réservi mn hna: ${url}`,
+    fr: `Bonjour ${c.nom} 👋 vous nous manquez chez ${SN()} ! Réservez votre prochain créneau ici : ${url}`,
+    ar: `مرحبا ${c.nom} 👋 وحشتينا في ${SN()}! احجز موعدك من هنا: ${url}` }[lg];
+}
+async function loadRelance(){
+  const box = $("#relBox"); if (!box) return;
+  try {
+    const t = today(), j = await call("list", { from: addDays(t, -120), to: addDays(t, 60) }), by = {};
+    (j.list || []).forEach(r => { const p = waNum(r.tel); (by[p] = by[p] || []).push(r); });
+    const st = r => String(r.statut || "").toLowerCase();
+    const out = [];
+    Object.entries(by).forEach(([p, rows]) => {
+      const live = rows.filter(r => !st(r).startsWith("annul"));
+      if (live.some(r => r.date >= t)) return;
+      const seen = live.filter(r => !st(r).startsWith("absent") && !st(r).includes("attente")).sort((x, y) => y.date.localeCompare(x.date))[0];
+      const abs = live.filter(r => st(r).startsWith("absent")).sort((x, y) => y.date.localeCompare(x.date))[0];
+      const last = rows.slice().sort((x, y) => y.date.localeCompare(x.date))[0];
+      if (abs && (!seen || abs.date > seen.date) && abs.date >= addDays(t, -30)) out.push({ p, nom: abs.nom, langue: abs.langue, absent: true, date: abs.date, id: abs.id });
+      else if (seen && seen.date <= addDays(t, -30)) out.push({ p, nom: seen.nom, langue: seen.langue, absent: false, date: seen.date, id: seen.id });
+    });
+    const sent = p => { try { return Date.now() - Number(localStorage.getItem("rel_" + p) || 0) < 14 * 864e5; } catch(e){ return false; } };
+    const list = out.filter(c => !sent(c.p)).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 12);
+    if (!list.length){ box.innerHTML = ""; return; }
+    box.innerHTML = `<details class="rem"><summary>💬 Clients li khass nraje3hom (${list.length})<small>ma jawch wla ghabo 30 nhar</small></summary>
+      <div class="rl">${list.map(c => `<div class="ri" data-p="${esc(c.p)}"><span class="tm">${c.absent ? "✗" : "↺"}</span>
+        <span class="nm">${esc(c.nom)}<small>${c.absent ? "Ma jach" : "Akhir zyara"} · ${esc(c.date)}</small></span>
+        <a href="https://wa.me/${esc(c.p)}?text=${encodeURIComponent(relMsg(c))}" target="_blank" rel="noopener">💬 Sift</a></div>`).join("")}</div></details>`;
+    box.querySelectorAll(".ri a").forEach(x => x.addEventListener("click", () => {
+      const row = x.closest(".ri"); try { localStorage.setItem("rel_" + row.dataset.p, String(Date.now())); } catch(e){}
+      setTimeout(() => { row.remove(); const n = box.querySelectorAll(".ri").length; if (!n) box.innerHTML = ""; else box.querySelector("summary").firstChild.textContent = `💬 Clients li khass nraje3hom (${n})`; }, 400);
+    }));
+  } catch(e){}
+}
+
 /* ---------- rappels dyal ghedda ---------- */
 function remMsg(r){
   const lg = r.langue === "fr" || r.langue === "ar" ? r.langue : "da", d = fmtDate(r.date, lg), maps = (CFG.salon && CFG.salon.maps) || MAPS_DEFAULT;
@@ -2206,6 +2268,7 @@ function fillSalon(){
   hrsRows(s.horaires || Object.fromEntries(DK.map(d => [d, ["11:00", "21:00"]])));
   setCol = s.couleur || "#3B5BFF"; $("#iCol").value = setCol; applyColor(setCol); swatches();
   $("#iMaps").value = s.maps || ""; $("#iIg").value = s.instagram ? (s.instagram.startsWith("http") ? s.instagram : "@" + s.instagram) : ""; $("#iFb").value = s.facebook || "";
+  { const ac = s.acompte || {}; $("#iAcOn").checked = !!ac.on; $("#iAcAmt").value = ac.montant || ""; $("#iAcInfo").value = ac.info || ""; }
   paintName();
   try { localStorage.setItem("ob_admin_salon", JSON.stringify({ nom: s.nom || "", couleur: s.couleur || "" })); } catch(e){}
 }
@@ -2215,6 +2278,9 @@ $("#salonForm").addEventListener("submit", async e => {
   if ((maps && !maps.startsWith("https://")) || (fb && !fb.startsWith("https://"))){ $("#iErr").textContent = "L-liens khasshom ybdaw b https://"; return; }
   if (!$("#iNom").value.trim()){ $("#iErr").textContent = "Kteb smiyt l-ma7al."; return; }
   if (!/^(0[5-7]\d{8}|212[5-7]\d{8})$/.test(wa)){ $("#iErr").textContent = "Numéro machi sa7i7 (ex: 06 55 77 88 99)."; return; }
+  const acOn = $("#iAcOn").checked, acAmt = $("#iAcAmt").value.replace(/\D/g, ""), acInfo = $("#iAcInfo").value.trim();
+  if (acOn && (!(Number(acAmt) > 0) || !acInfo)){ $("#iErr").textContent = "3arboun: kteb l-montant w fin ysift (CashPlus wla RIB)."; return; }
+  if (acOn && (CFG.v || 0) < 12){ $("#iErr").textContent = OLD_BACKEND; return; }
   const horaires = {}; let bad = false;
   $("#hrs").querySelectorAll(".hr").forEach(r => { const on = r.querySelector(".tg").getAttribute("aria-pressed") === "true", [a, b] = r.querySelectorAll("input");
     if (on && !(a.value && b.value && b.value > a.value)) bad = true; horaires[r.dataset.d] = on ? [a.value, b.value] : null; });
@@ -2223,7 +2289,8 @@ $("#salonForm").addEventListener("submit", async e => {
   $("#iSave").disabled = true;
   try {
     const j = await call("savesalon", { nom: $("#iNom").value.trim(), adresse: $("#iAdr").value.trim(), ville: $("#iVille").value.trim(),
-      whatsapp: wa, tel: fmtTel(wa), horaires, couleur: setCol, maps, instagram: $("#iIg").value.trim(), facebook: fb });
+      whatsapp: wa, tel: fmtTel(wa), horaires, couleur: setCol, maps, instagram: $("#iIg").value.trim(), facebook: fb,
+      ...((CFG.v || 0) >= 12 ? { acompteOn: acOn, acompteMontant: acAmt, acompteInfo: acInfo } : {}) });
     if (j.ok){ CFG.salon = j.salon; fillSalon(); toast("Tsjjel ✓ · l-site tbeddel"); } else $("#iErr").textContent = j.error === "horaires" ? "Tchecki l-wa9t." : "Ma tsjjelch.";
   } catch(err){ if (err.message !== "auth") $("#iErr").textContent = "Ma kaynach connexion."; }
   $("#iSave").disabled = false;
@@ -2341,7 +2408,7 @@ function renderTeam(){
       <div class="top">
         <div class="av">${avatar(c)}</div>
         <div class="tx"><div class="n">${esc(c.nom || "Coiffeur jdid")} ${c.actif ? "" : '<span class="pill">Ma b9ach</span>'}</div>
-          <div class="s">${esc(c.de)}–${esc(c.a)} · ${esc(reposTxt(c.repos))}${c.hasPin ? " · 🔑 3ndo code" : ""}</div></div>
+          <div class="s">${esc(c.de)}–${esc(c.a)} · ${esc(reposTxt(c.repos))}${c.hasPin ? " · 🔑 3ndo code" : ""}${c.spec ? " · ✨ " + esc(c.spec) : ""}${c.taux ? " · 💰 " + esc(c.taux) + "%" : ""}</div></div>
         <button class="btn sm ghost" type="button" data-edit="${esc(c.id)}">${openId === c.id ? "Sedd" : "Bddel"}</button>
       </div>
       ${openId === c.id ? editForm(c) : ""}
@@ -2370,6 +2437,10 @@ function editForm(c){
     </div>
     <div><span class="lbl">Nhar l-ra7a (fix kol simana)</span>
       <div class="days7" role="group" aria-label="Nhar l-ra7a">${ORDER.map(d => `<button type="button" data-day="${DAYKEYS[d]}" aria-pressed="${(c.repos||[]).includes(DAYKEYS[d])}" aria-label="${DAYS[d]}">${D2[d]}</button>`).join("")}</div></div>
+    ${(CFG.v || 0) >= 12 ? `<div><label class="lbl" for="eSpec">✨ Takhassos (ikhtiyari)</label><input id="eSpec" value="${esc(c.spec || "")}" maxlength="40" placeholder="Ex: Dégradé · Barbe · Enfants">
+      <div class="hint">Kayban l-client mli kaykhtar l-coiffeur.</div></div>
+    ${isOwner() ? `<div><label class="lbl" for="eTaux">💰 Commission dyalo (%)</label><input id="eTaux" inputmode="numeric" maxlength="3" value="${c.taux ? esc(c.taux) : ""}" placeholder="Ex: 40">
+      <div class="hint">Kat7sab 3la l-flous li tqbdat (✓ Ja · Khelless). Katban f Statistiques. L-client ma kaychoufhach.</div></div>` : ""}` : `<div class="hint" style="color:var(--red)">${OLD_BACKEND}</div>`}
     <div class="toggle" role="group" aria-label="Statut">
       <button type="button" data-act="1" aria-pressed="${c.actif}">Kaykhdem</button>
       <button type="button" data-act="0" aria-pressed="${!c.actif}">Ma b9ach (khbbih)</button>
@@ -2392,6 +2463,8 @@ function bindEdit(c){
   };
   if ($("#eNoPhoto")) $("#eNoPhoto").onclick = () => { c.photo = ""; renderTeam(); };
   $("#eName").oninput = e => { c.nom = e.target.value; };
+  if ($("#eSpec")) $("#eSpec").oninput = e => { c.spec = e.target.value; };
+  if ($("#eTaux")) $("#eTaux").oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 3); c.taux = Math.min(100, Number(e.target.value) || 0); };
   $("#ePin").oninput = e => { e.target.value = e.target.value.replace(/\D/g, ""); c.pin = e.target.value; if (c.pin) delete c.clearPin; };
   if ($("#eNoPin")) $("#eNoPin").onclick = () => { c.pin = ""; c.clearPin = true; renderTeam(); toast("Ma tnsach Sjjel"); };
   $("#eDe").onchange = e => { c.de = e.target.value; };
@@ -2433,7 +2506,7 @@ $("#addMember").addEventListener("click", () => {
 /* ---------- photos ---------- */
 async function loadPhotos(){
   $("#galGrid").innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spin"></span>Kanjibou…</div>`;
-  try { await loadConfig(); renderGallery(); }
+  try { await loadConfig(); renderGallery(); renderBA(); }
   catch(e){ if (e.message !== "auth") $("#galGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">Ma kaynach connexion.</div>`; }
 }
 function renderGallery(){
@@ -2453,6 +2526,37 @@ function renderGallery(){
     try { const j = await call("movephoto", { id: b.dataset.mv, dir: b.dataset.dir }); if (j.ok){ CFG.galerie = j.galerie; renderGallery(); } } catch(e){ b.disabled = false; }
   });
 }
+const BA = { a: null, b: null };
+function renderBA(){
+  const l = CFG.ba || [];
+  $("#baGrid").innerHTML = l.map(p => `<div class="ph"><img src="${esc(p.apres)}" alt="Baad" loading="lazy" referrerpolicy="no-referrer">
+    <div class="ctl"><button class="x" data-bdel="${esc(p.id)}" aria-label="7ayed">🗑</button></div></div>`).join("");
+  $("#baGrid").querySelectorAll("[data-bdel]").forEach(b => b.onclick = async () => {
+    if (b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "?"; setTimeout(() => { if (b.isConnected){ b.dataset.armed = ""; b.textContent = "🗑"; } }, 3000); return; }
+    try { const j = await call("saveba", { list: (CFG.ba || []).filter(x => x.id !== b.dataset.bdel) }); if (j.ok){ CFG.ba = j.ba; renderBA(); toast("Tm7at ✓"); } } catch(e){}
+  });
+  const old = (CFG.v || 0) < 12; $("#baSave").disabled = old;
+  if (old) $("#baErr").textContent = OLD_BACKEND;
+}
+["A", "B"].forEach(k => $("#ba" + k).addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  $("#ba" + k + "s").textContent = "kan-uploadi…";
+  try {
+    const data = await resizeImage(f, 1200), j = await call("upload", { data, mime:"image/jpeg", name:"ba-" + k });
+    if (!j.ok) throw new Error("up");
+    BA[k.toLowerCase()] = j.url; $("#ba" + k + "s").textContent = "✓";
+  } catch(err){ BA[k.toLowerCase()] = null; $("#ba" + k + "s").textContent = ""; if (err.message !== "auth") $("#baErr").textContent = "Ma t-uploadatch tswira. 3awed."; }
+}));
+$("#baSave").addEventListener("click", async () => {
+  $("#baErr").textContent = "";
+  if (!BA.a || !BA.b){ $("#baErr").textContent = "Khtar tswira dyal Qbel w tswira dyal Baad."; return; }
+  $("#baSave").disabled = true;
+  try {
+    const j = await call("saveba", { list: [{ avant: BA.a, apres: BA.b }, ...(CFG.ba || [])] });
+    if (j.ok){ CFG.ba = j.ba; BA.a = BA.b = null; $("#baAs").textContent = $("#baBs").textContent = ""; renderBA(); toast("Tzadat ✓"); } else $("#baErr").textContent = "Ma tsjjelatch.";
+  } catch(err){ if (err.message !== "auth") $("#baErr").textContent = "Ma kaynach connexion."; }
+  $("#baSave").disabled = false;
+});
 $("#galFile").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
   $("#uplState").hidden = false; let done = 0, failed = 0;
@@ -2469,6 +2573,12 @@ $("#galFile").addEventListener("change", async e => {
 });
 
 /* ---------- stats ---------- */
+function commissionHtml(team){
+  const rows = Object.entries(team || {}).filter(([n, k]) => k.taux);
+  if (!rows.length) return "";
+  const tot = rows.reduce((x, [n, k]) => x + (k.commission || 0), 0);
+  return `<div class="hint" style="margin:10px 2px 0"><b>💰 Commission (3la l-flous li tqbdat)</b>${rows.map(([n, k]) => `<div>${esc(n)} · ${k.taux}% = <b>${money(k.commission || 0)} DH</b></div>`).join("")}<div>Total: <b>${money(tot)} DH</b></div></div>`;
+}
 let period = "week";
 function range(p){
   const t = today(), d = new Date();
@@ -2693,7 +2803,7 @@ const isConf = r => r.statut === "confirmé";
 const ended = r => r.date < today() || (r.date === today() && hm2m(r.heure) + r.dur <= nowM());
 const m2hm = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
 const svcName = s => (s.nom && (s.nom.fr || s.nom.da || s.nom.ar)) || "Service";
-const OLD_BACKEND = "Khass t-mettre à jour Code.gs (v11) f Apps Script bach tkhddem hadi.";
+const OLD_BACKEND = "Khass t-mettre à jour Code.gs (v12) f Apps Script bach tkhddem hadi.";
 async function ensureConfig(){ if (!CFG.coiffeurs.length) { try { await loadConfig(); } catch(e){} } }
 function activeTeam(){
   const t = (CFG.coiffeurs || []).filter(c => c.actif);
@@ -2750,7 +2860,7 @@ function loadHome(){
   if (h && h.t === today() && CFG.coiffeurs.length){ paintHomeDay(h.all.filter(r => r.date === h.t)); paintReminders(h.all.filter(r => r.date === h.tmr)); }
   const pe = cGet("pend"); if (pe) paintPending(pe, true);
   const w = cGet("wait"); if (w) paintWait(w);
-  loadHomeDay(p, !!(h && h.t === today())); loadReminders(p); loadPending(); loadWait(); loadAnalytics();
+  loadHomeDay(p, !!(h && h.t === today())); loadReminders(p); loadRelance(); loadPending(); loadWait(); loadAnalytics();
 }
 async function loadHomeDay(p, quiet){
   if (!quiet) $("#daySum").innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spin"></span>Kanjibou…</div>`;
@@ -3148,7 +3258,7 @@ async function loadStats(){
       ${team && Object.keys(team).length ? `<div class="bars"><h3>${isOwner() ? "L-équipe" : "L-khdma dyalek"}</h3><div class="ttab">
         <div class="th"><span>Coiffeur</span><span>Clients</span><span>Dkhal</span><span>Abs.</span></div>
         ${Object.entries(team).sort((a, b) => b[1].ca - a[1].ca).map(([n, k]) => `<div>${ava(n, 26)}<b>${esc(n)}</b><span>${k.n}</span><strong>${money(k.ca)}</strong><span class="${k.absent ? "warn" : ""}">${k.absent}</span></div>`).join("")}
-      </div></div>` : barsHtml("Les coiffeurs", s.barbers || {})}
+      </div>${commissionHtml(team)}</div>` : barsHtml("Les coiffeurs", s.barbers || {})}
       ${days.length <= 31 ? `<div class="bars"><h3>Dkhal kol nhar (DH)</h3>
         <div class="chart">${days.map(d => `<div style="height:${Math.round((s.days[d]||0)/maxV*100)}%" data-v="${label(d)}: ${s.days[d]||0} DH"></div>`).join("")}</div>
         <div class="chartx">${days.map((d,i) => `<span>${i % Math.ceil(days.length/7) === 0 ? fromIso(d).getDate() : ""}</span>`).join("")}</div></div>` : ""}

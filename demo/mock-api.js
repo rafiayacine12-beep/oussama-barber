@@ -65,25 +65,31 @@
       }
       k++;
     }
+    // clients li ghabo (bach t-bayn "Clients li khass nraje3hom" f l-démo)
+    [[-47, 'Mounir', '0661002233', 'fr', 'venu'], [-62, 'Hatim', '0662003344', 'da', 'venu'], [-5, 'Yahya', '0663004455', 'ar', 'absent']].forEach(x => {
+      const d = new Date(); d.setDate(d.getDate() + x[0]);
+      res.push({ date: iso(d), start: toMin_(HOURS[0]) + 120, dur: 30, barber: TEAM[0], services: SERVICES[0].nom.fr, prix: SERVICES[0].prix, nom: x[1], tel: x[2], statut: x[4], id: id_(), remise: 0, langue: x[3] });
+    });
     const d1 = new Date(); d1.setDate(d1.getDate() + 1);
     const d3 = new Date(); d3.setDate(d3.getDate() + 3);
     return {
-      v: 2,
+      v: 3,
       res,
       blocks: [{ date: iso(d3), de: '13:00', a: '14:30', coiffeur: 'tous', raison: 'Pause déjeuner', id: id_() }],
       wait: [{ date: iso(d1), nom: 'Anouar', tel: '0677889900', services: 'Dégradé', barber: 'Ay wa7ed', statut: 'en attente', id: id_() }],
       blocked: [],
       notif: {},
       config: {
-        coiffeurs: TEAM.map((n, i) => ({ id: 'c' + (i + 1), nom: n, actif: true, photo: '', de: HOURS[0], a: HOURS[1], repos: i === 2 ? ['lundi'] : [] })),
+        coiffeurs: TEAM.map((n, i) => ({ id: 'c' + (i + 1), nom: n, actif: true, photo: '', de: HOURS[0], a: HOURS[1], repos: i === 2 ? ['lundi'] : [], spec: ['Dégradé · Barbe', 'Coupe classique', 'Enfants · Barbe'][i] || '', taux: [40, 35, 30][i] || 0 })),
+        ba: [{ id: 'ba1', avant: 'https://images.unsplash.com/photo-1657105052497-f996284ffff8?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format', apres: 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=900&h=1125&fit=crop&crop=faces,entropy&q=80&auto=format' }],
         galerie: [{ id: 'g1', url: 'https://drive.google.com/thumbnail?id=1VSoB2tWWloRsslGaUm6_53gOg63G14yn&sz=w1200' }],
         services: clone(SERVICES),
-        salon: { nom: SALON, adresse: 'Votre adresse', ville: 'Votre ville', whatsapp: '', tel: '', horaires: null, couleur: '', maps: '', instagram: '', facebook: '' }
+        salon: { nom: SALON, adresse: 'Votre adresse', ville: 'Votre ville', whatsapp: '', tel: '', horaires: null, couleur: '', maps: '', instagram: '', facebook: '', acompte: { on: false, montant: 20, info: 'CashPlus 06 00 00 00 00' } }
       }
     };
   }
   let DB;
-  function load(){ try { DB = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ DB = null; } if (!DB || DB.v !== 2) { try { Object.keys(localStorage).filter(k => k.indexOf('dm_') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){} DB = seed(); save(); } }
+  function load(){ try { DB = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e){ DB = null; } if (!DB || DB.v !== 3) { try { Object.keys(localStorage).filter(k => k.indexOf('dm_') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){} DB = seed(); save(); } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ /* quota: photos kbar */ } }
   load();
 
@@ -107,8 +113,8 @@
   const overlaps_ = (l, b, s, d) => l.some(x => (x.barber === '*' || x.barber === b) && s < x.start + x.dur && x.start < s + d);
   function publicConfig_(){
     const c = config_();
-    return { ok: true, coiffeurs: c.coiffeurs.filter(x => x.actif).map(x => ({ id: x.id, nom: x.nom, photo: x.photo || '', de: x.de, a: x.a, repos: x.repos || [] })),
-      galerie: c.galerie.map(g => g.url), salon: c.salon,
+    return { ok: true, coiffeurs: c.coiffeurs.filter(x => x.actif).map(x => ({ id: x.id, nom: x.nom, photo: x.photo || '', de: x.de, a: x.a, repos: x.repos || [], spec: x.spec || '' })),
+      galerie: c.galerie.map(g => g.url), ba: clone(c.ba || []), salon: c.salon,
       services: c.services.filter(s => s.actif).map(s => ({ id: s.id, nom: s.nom, desc: s.desc, prix: s.prix, duree: s.duree, top: !!s.top, photo: s.photo || '' })) };
   }
   function worksAt_(name, date, start, dur){
@@ -159,7 +165,7 @@
     const busy = busyFor_(b.date);
     const barber = b.candidates.find(c => worksAt_(String(c), b.date, b.start, b.dur) && !overlaps_(busy, String(c), b.start, b.dur));
     if (!barber) return { ok: false, error: 'taken' };
-    const id = id_(), statut = REQUIRE_VALIDATION ? 'en attente' : 'confirmé';
+    const id = id_(), statut = (REQUIRE_VALIDATION || ((config_().salon || {}).acompte || {}).on) ? 'en attente' : 'confirmé';
     DB.res.push({ date: b.date, start: b.start, dur: b.dur, barber: String(barber), services: String(b.services || '').slice(0, 300), prix: Number(b.price) || 0,
       nom: String(b.name).slice(0, 80), tel: String(b.phone).slice(0, 30), statut, id, remise: Number(b.discount) || 0, langue: String(b.lang || '').slice(0, 4) });
     save();
@@ -185,6 +191,7 @@
 
   const BARBER_OPS = ['login', 'list', 'pending', 'status', 'reschedule', 'getconfig', 'stats', 'blocks', 'block', 'unblock', 'waitlist', 'waitdone', 'add', 'price'];
   const safeTeam_ = l => l.map(x => { const o = clone(x); o.hasPin = !!o.pin; delete o.pin; return o; });
+  const teamFor_ = (l, isB, me) => safeTeam_(l).map(x => { if (isB && x.nom !== me) delete x.taux; return x; });
   function who_(pin){
     pin = String(pin || ''); if (!pin) return null;
     if (pin === PIN) return { role: 'owner', barber: '' };
@@ -281,7 +288,7 @@
         return { ok: true, stats: { total: all.length, confirmed: live.filter(r => !pending_(r.statut)).length, cancelled: all.length - live.length,
           absent: live.filter(r => absent_(r.statut)).length, pending: live.filter(r => pending_(r.statut)).length, revenue: done.reduce((a, r) => a + r.prix, 0),
           encaisse: done.filter(r => r.statut === 'venu').reduce((a, r) => a + r.prix, 0),
-          clients: phones.length, newClients: phones.filter(p => first[p] >= from && first[p] <= to).length, services: svc, barbers: brb, days, team, hours, prev, shop: isB ? null : 0 } };
+          clients: phones.length, newClients: phones.filter(p => first[p] >= from && first[p] <= to).length, services: svc, barbers: brb, days, team: (Object.keys(team).forEach(n => { const cf = config_().coiffeurs.find(x => x.nom === n), p = (cf && cf.taux) || 0; team[n].taux = p; team[n].commission = p ? Math.round(team[n].encaisse * p / 100) : 0; }), team), hours, prev, shop: isB ? null : 0 } };
       }
       case 'getnotif': { const n = DB.notif || {}; return { ok: true, phone: n.phone || '', hasKey: !!n.apikey, book: n.book !== false, cancel: n.cancel !== false, wait: n.wait !== false }; }
       case 'savenotif': case 'testnotif': {
@@ -292,7 +299,7 @@
         DB.notif = { phone: ph, apikey: key, book: b.book !== false, cancel: b.cancel !== false, wait: b.wait !== false }; save();
         return { ok: true, phone: ph, hasKey: true };
       }
-      case 'getconfig': { const c = config_(); return { ok: true, v: 11, role: me.role, barber: me.barber, coiffeurs: safeTeam_(c.coiffeurs), galerie: clone(c.galerie), services: clone(c.services), salon: clone(c.salon) }; }
+      case 'getconfig': { const c = config_(); return { ok: true, v: 12, role: me.role, barber: me.barber, coiffeurs: teamFor_(c.coiffeurs, isB, me.barber), galerie: isB ? [] : clone(c.galerie), ba: isB ? [] : clone(c.ba || []), services: clone(c.services), salon: clone(c.salon) }; }
       case 'savesalon': {
         const url = v => { v = String(v || '').trim().slice(0, 300); return /^https:\/\//.test(v) ? v : ''; };
         const str = (v, n) => String(v || '').trim().slice(0, n), hm = s => /^\d{2}:\d{2}$/.test(String(s || ''));
@@ -309,6 +316,8 @@
           whatsapp: wa.length >= 11 ? wa.slice(0, 15) : (old.whatsapp || ''), tel: str(b.tel, 20) || old.tel || '', horaires,
           couleur: /^#[0-9a-fA-F]{6}$/.test(String(b.couleur || '')) ? b.couleur : (old.couleur || ''),
           maps: url(b.maps), instagram: /^https:\/\//.test(ig) ? ig : ig.replace(/[^A-Za-z0-9._]/g, ''), facebook: url(b.facebook) };
+        if (b.acompteOn === undefined){ if (old.acompte) c.salon.acompte = old.acompte; }
+        else { const am = Math.max(0, Math.min(5000, Math.round(Number(b.acompteMontant) || 0))); c.salon.acompte = { on: (b.acompteOn === true || b.acompteOn === 'true') && am > 0, montant: am, info: str(b.acompteInfo, 200) }; }
         save(); return { ok: true, salon: clone(c.salon) };
       }
       case 'saveservices': {
@@ -327,7 +336,8 @@
         const team = b.coiffeurs.slice(0, 20).map((x, i) => ({ id: String(x.id || ('c' + Date.now() + i)).slice(0, 40), nom: String(x.nom || '').trim().slice(0, 40),
           pin: /^\d{4,8}$/.test(String(x.pin || '')) ? String(x.pin) : (x.clearPin ? '' : (oldPins[String(x.id)] || '')),
           actif: x.actif !== false, photo: String(x.photo || ''), de: hm(x.de) ? x.de : HOURS[0], a: hm(x.a) ? x.a : HOURS[1],
-          repos: (Array.isArray(x.repos) ? x.repos : []).filter(d => DAYKEYS.indexOf(d) >= 0) })).filter(x => x.nom);
+          repos: (Array.isArray(x.repos) ? x.repos : []).filter(d => DAYKEYS.indexOf(d) >= 0),
+          spec: String(x.spec || '').trim().slice(0, 40), taux: Math.max(0, Math.min(100, Math.round(Number(x.taux) || 0))) })).filter(x => x.nom);
         if (team.some(x => toMin_(x.a) <= toMin_(x.de))) return { ok: false, error: 'hours' };
         const names = team.map(x => x.nom.toLowerCase());
         if (new Set(names).size !== names.length) return { ok: false, error: 'dup' };
@@ -347,6 +357,11 @@
         return { ok: true, galerie: clone(c.galerie) };
       }
       case 'delphoto': { const c = config_(); c.galerie = c.galerie.filter(x => x.id !== String(b.id)); save(); return { ok: true, galerie: clone(c.galerie) }; }
+      case 'saveba': {
+        if (!Array.isArray(b.list)) return { ok: false, error: 'list' };
+        const c = config_(); c.ba = b.list.slice(0, 12).filter(x => x && x.avant && x.apres).map((x, i) => ({ id: String(x.id || ('ba' + Date.now() + i)), avant: String(x.avant), apres: String(x.apres) }));
+        save(); return { ok: true, ba: clone(c.ba) };
+      }
       case 'movephoto': {
         const c = config_(), i = c.galerie.findIndex(x => x.id === String(b.id)), j = i + (b.dir === 'up' ? -1 : 1);
         if (i >= 0 && j >= 0 && j < c.galerie.length){ const x = c.galerie[i]; c.galerie[i] = c.galerie[j]; c.galerie[j] = x; save(); }
