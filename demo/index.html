@@ -131,7 +131,13 @@ Object.assign(CONFIG, window.SITE_CONFIG || {});
   } catch(e){}
 })();
 /* lux theme: default dark/gold; SITE_CONFIG.theme="light" to opt out */
-(function(){ try { if ((CONFIG.theme || "lux") !== "light"){ document.documentElement.classList.add("lux"); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", "#0A0B0F"); } } catch(e){} })();
+(function(){ try {
+  var q = new URLSearchParams(location.search).get("theme"), th;
+  if (q){ try { q === "default" ? localStorage.removeItem("dm_theme") : localStorage.setItem("dm_theme", q); } catch(e){} }
+  try { th = (q && q !== "default" ? q : null) || (q === "default" ? null : localStorage.getItem("dm_theme")); } catch(e){}
+  th = th || CONFIG.theme || "lux";
+  if (th === "lux" || th === "pro"){ document.documentElement.classList.add(th); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", th === "lux" ? "#0A0B0F" : "#FFFFFF"); }
+} catch(e){} })();
 
 </script>
 <script>
@@ -1230,6 +1236,43 @@ html.lux .times button .pr{background:var(--gold);color:#1A1407}
 html.lux .times button:hover:not(:disabled){border-color:var(--orline)}
 html.lux .times button:disabled{color:#5B5D69}
 html.lux .ly .times button:first-child{background:rgba(217,181,107,.14);color:var(--or)}
+</style>
+<style id="procss">
+/* ===== PRO theme: clair, noir & blanc, épuré (SITE_CONFIG.theme="pro" ou ?theme=pro) ===== */
+html.pro{--bg:#FFFFFF;--s1:#F5F5F7;--s2:#E9E9ED;--line:#E7E7EC;--ink:#0E1014;--ink2:#3A3D46;--mute:#6B6F7B;
+  --or:#0E1014!important;--or2:#000!important;--orsoft:#F2F2F5!important;--orline:#CFCFD6!important;
+  --ok:#0E8A4E;--oksoft:#E4F5EC;--red:#D1302A;--redsoft:#FCEBEA;
+  --shadow:0 1px 2px rgba(14,16,20,.05),0 12px 28px -12px rgba(14,16,20,.14);
+  --grad:linear-gradient(155deg,#16181F 0%,#0A0B0E 100%)!important}
+html.pro body{background:#fff}
+html.pro .top,html.pro .bar{background:rgba(255,255,255,.88);border-color:var(--line)}
+html.pro .lang-btn,html.pro .chip,html.pro .ic-btn{background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+html.pro .chip.status,html.pro .chip.live{color:var(--ok);background:var(--oksoft);border-color:transparent}
+html.pro .welcome h1{letter-spacing:-.035em}
+html.pro .next{background:var(--grad);border:0;box-shadow:0 22px 44px -20px rgba(14,16,20,.55)}
+html.pro .next .cta{background:#fff;color:#0E1014}
+html.pro .next .k{color:rgba(255,255,255,.65)}
+html.pro .next::after{background:radial-gradient(closest-side,rgba(255,255,255,.1),rgba(255,255,255,0))}
+html.pro .cta,html.pro .btn:not(.ghost):not(.danger){background:#0E1014;color:#fff;box-shadow:0 12px 24px -12px rgba(14,16,20,.55)}
+html.pro .next .cta{box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+html.pro .svc button,html.pro .team button,html.pro .days button,html.pro .times button,html.pro .daychip,html.pro .infocard,html.pro .recap,html.pro .card{background:#fff;border:1.5px solid var(--line);box-shadow:none}
+html.pro .svc button[aria-checked=true],html.pro .team button[aria-checked=true],html.pro .days button[aria-checked=true]{border-color:#0E1014;box-shadow:0 0 0 1px #0E1014}
+html.pro .days button[aria-checked=true],html.pro .times button[aria-checked=true]{background:#0E1014;color:#fff;border-color:#0E1014}
+html.pro .times button[aria-checked=true]{box-shadow:none}
+html.pro .times button.best:not([aria-checked=true]){background:#F5F5F7;border-color:#0E1014}
+html.pro .times button .pr{background:var(--ok);color:#fff}
+html.pro [aria-pressed=true] .box,html.pro [aria-checked=true] .box{background:#0E1014;border-color:#0E1014;color:#fff}
+html.pro .steps li i{background:#fff;color:var(--mute);border-color:var(--s2)}
+html.pro .steps li.ok i{background:#0E1014;border-color:#0E1014;color:#fff}
+html.pro .steps li.cur i{background:#0E1014;color:#fff;box-shadow:0 0 0 5px rgba(14,16,20,.08)}
+html.pro .steps li.cur span{color:var(--ink)}
+html.pro .steps li.on::before{background:#0E1014}
+html.pro .av,html.pro .tk-barber .av{background:#F0F0F3;color:#0E1014;box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--line)}
+html.pro .any .av{background:#fff;color:#0E1014;border-color:#0E1014}
+html.pro .inst .yes,html.pro .ic-pop .yes,html.pro .pbadge,html.pro .padd i{background:#0E1014;color:#fff}
+html.pro .ticket{border:1px solid var(--line)}
+html.pro .bk{background:var(--grad);border:0}
+html.pro .bk::before{width:4px}
 </style>
 </head>
 <body>
