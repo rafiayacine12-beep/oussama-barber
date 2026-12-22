@@ -1275,6 +1275,15 @@ html[data-theme] .brand small{font-size:12px}
 html[data-theme] #t-more::before{display:none}
 html[data-theme] #t-more h2{color:var(--ink);font-size:28px;font-weight:800;margin:6px 0 18px}
 html[data-theme] #t-more h2::after{display:none}
+html[data-theme] main .ri{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html[data-theme] main .ri .nm{flex:1 1 120px;min-width:0}
+html[data-theme] main .ri a{flex:0 0 auto;padding-inline:12px}
+@media (min-width:960px){
+  html[data-theme] #t-home{display:block;max-width:1000px;margin-inline:0}
+  html[data-theme] #t-home[hidden]{display:none}
+  html[data-theme] #t-home>*{grid-column:auto!important;grid-row:auto!important}
+  html[data-theme] .nx-main{max-width:720px}
+}
 /* ----- ZBON ----- */
 .zb-sub{margin:-4px 0 14px;color:var(--mute);font-size:15px}
 .zb-search{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line);margin-bottom:10px}
