@@ -1296,6 +1296,81 @@ html.lux .steps li::before{top:14px!important}
 html.lux .bar .cta{background:#E8BD63;color:#17120A;box-shadow:0 10px 24px -12px rgba(232,189,99,.55)}
 html.lux .bar .sum{font-size:12.5px;letter-spacing:.02em}
 html.lux .bar .sum b{font-size:26px;color:var(--ink)}
+/* ===== HOME POLISH (#s0 ghir): spacing 8/16/24/40 · 4 tailles de texte (34/22/16/14) · tap ≥44 ===== */
+.home{--sp1:8px;--sp2:16px;--sp3:24px;--sp4:40px}
+.home [hidden]{display:none!important}
+.home .ic{flex:0 0 auto}
+/* hero */
+.home .hero-bg{height:calc(400px + var(--safe-t))}
+html.lux .home .hero-bg::after,html.lux .home .hero-bg:after{background:linear-gradient(180deg,rgba(10,11,15,.74) 0%,rgba(10,11,15,.84) 42%,rgba(10,11,15,.94) 78%,#0A0B0F 100%)!important}
+.home .ic-btn,.home .lang-btn{min-height:44px;min-width:44px;height:44px}
+.home .ic-btn{width:44px}
+.home .lang-btn{font-size:14px}
+.home .welcome{margin-top:var(--sp4)}
+.home .welcome h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;font-weight:800;max-width:16ch;text-wrap:balance}
+html[lang=ar] .home .welcome h1{font-size:34px;line-height:1.4;max-width:none}
+.home .welcome p{font-size:16px;line-height:1.5;margin-top:var(--sp1);max-width:34ch;color:rgba(255,255,255,.88)}
+.home .chips{margin:var(--sp2) 0 0;gap:var(--sp1)}
+.home .chip{height:40px;padding:0 14px;font-size:14px;font-weight:700}
+/* carte de réservation */
+.home .next{margin-top:var(--sp3);padding:var(--sp3);border-radius:24px}
+.home .next .k{font-size:14px;font-weight:700;letter-spacing:0}
+.home .next .v{font-size:34px;line-height:1.15;font-weight:800;margin:var(--sp1) 0 0;letter-spacing:-.02em}
+html[lang=ar] .home .next .v{font-size:34px;line-height:1.35}
+.home .next .free{font-size:14px;line-height:1.4;color:var(--mute);margin:4px 0 0}
+.home .next .cta{margin-top:var(--sp3);min-height:56px;font-size:16px;font-weight:800}
+.home .next .alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:var(--sp1);font-size:14px;font-weight:700;color:var(--ink2);text-decoration:underline;text-underline-offset:4px;position:relative}
+.home .next .alt:hover{color:var(--ink)}
+/* WhatsApp + itinéraire: meme tuile */
+.home .quick{grid-template-columns:1fr 1fr;gap:var(--sp2);margin-top:var(--sp2)}
+.home .quick a{min-height:88px;padding:var(--sp2) var(--sp1);gap:var(--sp1);border-radius:20px;font-size:16px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);justify-content:center}
+.home .quick a i,.home .quick a.wa i{width:auto;height:auto;border-radius:0;background:none;color:var(--or)}
+.home .quick a.wa i{color:#25D366}
+.home .quick a i svg{width:24px;height:24px}
+.home .quick a:hover{border-color:var(--orline)}
+/* sections: meme ecart avant chaque titre, meme ecart titre → contenu */
+.home .block{margin-top:var(--sp4)}
+.home .block>h3,.home .bhead h3{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:0}
+html[lang=ar] .home .block>h3,html[lang=ar] .home .bhead h3{font-size:22px;line-height:1.4}
+.home .block>h3{margin-bottom:var(--sp2)}
+.home .bhead{margin-bottom:var(--sp2)}
+.home .seeall{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+/* services: nom / prix / durée alignés + la carte suivante dépasse */
+.home .svc-strip{gap:var(--sp2);padding-bottom:var(--sp1)}
+.home .svc-strip button{flex:0 0 62%;max-width:240px;display:flex;flex-direction:column;border-radius:20px}
+.home .svc-strip .fullimg{aspect-ratio:4/3}
+.home .svc-strip .n{font-size:16px;line-height:1.3;padding:var(--sp2) var(--sp2) 0;min-height:calc(2.6em + var(--sp2));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home .svc-strip .pr{margin-top:auto;padding:var(--sp1) var(--sp2) var(--sp2);display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp1);font-size:14px}
+.home .svc-strip .pr b{font-size:16px;line-height:1.2;font-weight:800;letter-spacing:0;color:var(--or)}
+.home .svc-strip .tag{font-size:14px;line-height:1.3;padding:2px 10px;top:var(--sp1);inset-inline-start:var(--sp1)}
+/* équipe */
+.home .team-strip{gap:var(--sp2);padding-bottom:var(--sp1)}
+.home .team-strip>.tm{flex:0 0 140px;align-items:stretch;gap:4px;text-align:start;font-weight:400;font-size:14px}
+.home .tm .ph{width:140px;height:168px;border-radius:20px;overflow:hidden;display:grid;place-items:center;background:var(--s1);border:1px solid var(--line);margin-bottom:var(--sp1)}
+.home .tm .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.home .tm .ph.ini{background:linear-gradient(150deg,#211e15 0%,#101116 80%);border-color:var(--orline)}
+.home .tm .ph b{font-family:var(--display);font-size:34px;line-height:1;font-weight:800;color:var(--or)}
+.home .tm strong{font-size:16px;line-height:1.3;font-weight:800;color:var(--ink)}
+.home .tm span{font-size:14px;line-height:1.35;color:var(--mute)}
+/* horaires + adresse */
+.home .infocard{padding:var(--sp1) var(--sp2)}
+.home .hours li{display:flex;align-items:center;gap:12px;min-height:48px;padding:var(--sp1) 0;font-size:16px;color:var(--ink2)}
+.home .hours li i{display:inline-flex;color:var(--or)}
+.home .hours li .d{flex:1;display:flex;align-items:center;gap:var(--sp1);flex-wrap:wrap}
+.home .hours li.today{color:var(--ink);font-weight:700}
+.home .hours .tg{font-style:normal;text-transform:capitalize;font-size:14px;font-weight:700;line-height:1.3;padding:2px 10px;border-radius:999px;background:var(--orsoft);color:var(--or2);border:1px solid var(--orline)}
+.home .addr{min-height:56px;gap:12px;padding:var(--sp1) 0;font-size:16px;border-top:1px solid var(--line)}
+.home .addr svg{width:20px;height:20px;flex:0 0 20px}
+.home .addr b{font-size:14px;font-weight:700;color:var(--or)}
+/* bas de page */
+.home .textlink{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:var(--sp3);font-size:14px}
+.home .foot,html.lux .home .foot{font-size:14px;color:#8E90A0;margin-top:var(--sp1)}
+.home .demo{font-size:14px}
+.home .social>span{font-size:14px}.home .social a{font-size:14px}
+.home .sign{font-size:22px}
+.home .sign small{font-size:14px;letter-spacing:.2em;margin-top:2px}
+.home .ba b{font-size:14px;padding:6px 10px;line-height:1.1}
+.home .ico-l{display:flex;align-items:center;gap:var(--sp1)}
 </style>
 </head>
 <body>
@@ -1585,14 +1660,14 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
       <div class="logo"><div class="pole" aria-hidden="true"></div><div class="sign" id="sign"></div></div>
       <div class="hact">
       <div class="inst-ic" id="instIc" hidden>
-        <button type="button" class="ic-btn" id="instIcBtn" aria-label="Zid l-site l téléphone" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v6.5M9.2 11.5l2.8 2.8 2.8-2.8M10.5 18.5h3"/></svg></button>
+        <button type="button" class="ic-btn" id="instIcBtn" aria-label="Zid l-site l téléphone" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v6.5M9.2 11.5l2.8 2.8 2.8-2.8M10.5 18.5h3"/></svg></button>
         <div class="ic-pop" id="instIcPop" hidden><b id="instIcT"></b><p id="instIcP"></p><div class="row"><button type="button" class="yes" id="instIcYes"></button><button type="button" class="no" id="instIcNo"></button></div></div>
       </div>
       <div class="lang" id="lang">
         <button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Langue · Logha · اللغة">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5M12 2.5C9.4 5.2 8.1 8.4 8.1 12s1.3 6.8 3.9 9.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5M12 2.5C9.4 5.2 8.1 8.4 8.1 12s1.3 6.8 3.9 9.5"/></svg>
           <span id="langCur">DA</span>
-          <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="lang-menu" id="langMenu" role="menu" hidden>
           <button type="button" role="menuitemradio" data-lang="da" lang="fr"><span>Darija</span><i>DA</i></button>
@@ -1606,7 +1681,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div class="welcome">
       <h1 id="hello" tabindex="-1" data-t="welcomeT"></h1>
       <p data-t="welcomeS"></p>
-      <div class="chips"><span class="chip status" id="openChip"><i></i><b></b></span><span class="chip" id="where"></span><span class="chip live" id="liveChip" hidden></span></div>
+      <div class="chips"><span class="chip status" id="openChip"><i></i><b></b></span></div>
     </div>
     <div class="demo" id="demo" data-t="demo" hidden></div>
 
@@ -1614,15 +1689,16 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div class="next" id="nextBox" aria-live="polite">
       <div class="k"><i class="dot" aria-hidden="true"></i><span id="nextK"></span></div>
       <div class="v load" id="nextV">— : —</div>
-      <button type="button" class="fast" id="fastBtn" hidden></button>
-      <button class="cta block-btn" type="button" data-go="1" data-t="cta"></button>
+      <p class="free" id="liveChip" hidden></p>
+      <button type="button" class="cta block-btn" id="fastBtn" data-t="bookNow"></button>
+      <button type="button" class="alt" id="altBtn" data-go="1" data-t="pickOther" hidden></button>
     </div>
 
     <div id="homeCards"></div>
 
     <div class="quick" id="quick"></div>
 
-    <div class="block">
+    <div class="block" id="svcBlock">
       <div class="bhead"><h3 data-t="svcT"></h3></div>
       <div class="svc-strip" id="svcStrip"></div>
     </div>
@@ -1646,11 +1722,11 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
       <div class="shop-strip" id="shopStrip"></div>
     </div>
 
-    <div class="block">
+    <div class="block" id="hoursBlock">
       <h3 data-t="hoursTitle"></h3>
       <div class="infocard">
         <ul class="hours" id="hours"></ul>
-        <a class="addr" id="addrLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="addrTxt"></span><b data-t="qMap"></b></a>
+        <a class="addr" id="addrLink" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="addrTxt"></span><b data-t="qMap"></b></a></a>
       </div>
     </div>
     <div class="contact" id="contact" hidden></div>
@@ -1658,7 +1734,7 @@ tm=setTimeout(function(){end(true)},EXIT*1000);
     <div id="homeSocial"></div>
     <a href="#" class="textlink" id="manageLink" data-t="manageLink"></a>
     <p class="foot" id="footTxt"></p>
-    <div class="homefix" id="homeFix" aria-hidden="true"><button class="cta block-btn" type="button" data-go="1" data-t="cta" tabindex="-1"></button></div>
+    <div class="homefix" id="homeFix" aria-hidden="true"><button class="cta block-btn" type="button" data-go="1" data-t="bookNow" tabindex="-1"></button></div>
   </section>
 
   <!-- ============ TOP BAR ============ -->
@@ -1837,8 +1913,8 @@ const I18N = {
     doneHPending:"Réservation dyalek wslat ⏳", pendingNote:"Salon ghadi yconfirmiha lik f a9rab wa9t. Ghadi tchouf l-confirmation hna f l-site w f WhatsApp.",
     stPending:"Kaytsenna l-confirmation", stPendS:"Ntidar", stConfirmed:"Mconfirmé ✅", stRefused:"Tlghat",
     errBlocked:"Ma ymkench tréservi b had n-numéro. Tsel b salon f WhatsApp.", errLimit:"3endek deja réservation jaya b had n-numéro. Lghiha 9bel ma tdir wa7da jdida.",
-    welcomeT:"Mrehba bik 👋", welcomeS:"Réservi l-blassa dyalek f 30 seconde, bla ma t3ayet wla ttsenna f s-salon.",
-    openNow:"M7loul daba", liveFree:"{n} blayes khawyin lyoum", liveFull:"Lyoum kamel", closedNow:"Msdod daba", trust1:"Bla tsennay", trust2:"Confirmation f WhatsApp", trust3:"Khlas f l-mahal", seeShop:"Chouf kolchi", shopT:"Boutique", shopS:"Les produits li kanste3mlo f s-salon. Commandi w khod-hom kifma bghiti.", shopSearch:"9elleb 3la produit…", shopAll:"Kolchi", shopNone:"Ma l9ina 7ta produit.", pAdd:"Zid l panier", pAdded:"Tzad l panier ✓", pOut:"Ma b9ach", pLeft:"B9aw ghir {n}", pIn:"Kayn f stock", cart:"Panier", cartEmpty:"Panier khawi", cartEmptyS:"Zid chi produit bach tcommandi.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Kifach bghiti tkhod l-commande?", mWa:"Commande f WhatsApp", mWaS:"Kansiftou l-commande l s-salon f WhatsApp", mSalon:"Nkhod-ha mn s-salon", mSalonS:"Kanwjjdouha lik · tkhelles f s-salon", mLiv:"Livraison l d-dar", mLivS:"Tkhelles mlli twslek", infoT:"L-ma3loumat dyalek", cityL:"L-mdina", addrL:"L-adresse", addrPh:"L-7ay, z-zen9a, ra9m d-dar…", noteL:"Mola7ada (ikhtiyari)", orderB:"Confirmer la commande", freeLeft:"Zid {n} w livraison twelli gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande wslat ✅", doneWa:"Sift l-message f WhatsApp bach nconfirmiw l-commande dyalek.", doneSalon:"Ghadi nwjjdou l-commande dyalek. Tkhelles mlli tji l s-salon.", doneLiv:"Ghadi n3iyto lik bach nconfirmiw. Tkhelles mlli twslek l-commande.", sendWa:"Sift f WhatsApp", keepShop:"Kemmel tchouf l-boutique", errStock:"Chi produit ma b9ach kafi f stock — tchecki l-panier.", errAddr:"Kteb l-mdina w l-adresse.", errOrder:"Ma tsjjlatch l-commande. 3awed.", shopT1:"Produits pro", shopT2:"Khlas 3and l-istilam", shopT3:"Livraison {d}", waOrder:"Salam 👋 bghit ncommandi mn {salon}:", waTotal:"Total", waMode:"Tari9a", waName:"Smiya", waAddr:"Adresse", againT:"Nefs l-merra li fatet?", againB:"Réservi nefs l-7aja", fastB:"⚡ Khod had l-blassa", fastNote:"Khtar l-service, w ndiwk nichan l {when}.", fastMiss:"Had l-wa9t ma b9ach khawi l had service — khtar wa9t akhor.", reschB:"Beddel l-wa9t", reschNote:"Katbeddel réservation #{id}. L-9dima katlgha wa7dha mlli tconfirmi.", reschOk:"Tbeddel l-wa9t ✓", reschFail:"Ma qdernach nbeddlo l-wa9t. B9at réservation l-9dima.", reschLost:"Ma qdernach nbeddlo l-wa9t. Tsel bina f WhatsApp.", instT:"Zid {salon} l téléphone dyalek", instS:"L-merra l-jaya treservi b brek wa7da, b7al application.", instB:"Zid daba", instNo:"Ma bghitch", instIos:"Brek 3la ⬆️ (Partager) l-te7t, mn ba3d \"Sur l\u2019écran d\u2019accueil\".", instAnd:"Brek 3la ⋮ l-fo9, mn ba3d \"Ajouter à l\u2019écran d\u2019accueil\".", lyT:"Mrehba f s-salon 👋", lyS:"Lyoum, had l-wa9t khawi — khtar wa7ed:", lyFull:"Lyoum 3amer. Dkhel l liste d\u2019attente w n3iyto lik ila t7llat blassa.", lyWait:"Dkhel l liste d\u2019attente", lyLoad:"Kanchoufo l-wa9t l-khawi…", lyClosed:"S-salon msdod lyoum. Réservi l nhar akhor.", prnProc:"Kansjlo réservation dyalek…", prnPrint:"Kantb3o l-ticket dyalek…", prnDone:"Ticket dyalek wajed", prnPend:"Ticket wajed · f-ntidar confirmation", howT:"Kifach treservi? 4 khotawat sahlin", how1:"Khtar l-service", how1s:"Coupe, dégradé, barbe… l-prix bayn 9bel ma tkhtar.", how2:"Khtar l-coiffeur", how2s:"Wla khtar \"Ay wa7ed\" bach takhod asra3 blassa.", how3:"Khtar n-nhar w s-sa3a", how3s:"Kayban lik ghir l-wa9t l-khawi.", how4:"Kteb smiytek w raqmek", how4s:"Katjik confirmation f WhatsApp. Tkhelles f s-salon.", howCta:"Yallah, bda daba",
+    welcomeT:"Hla9tek, bla intidar", welcomeS:"Khtar l-wa9t li ysa3dek w réservi f 30 seconde.", bookNow:"Réservi daba", pickOther:"Khtar wa9t akhor", openUntil:"Me7lol 7ta l {h}", closedOpens:"Msdod · kan7ello {w}", atH:"f {h}",
+    openNow:"M7loul daba", liveFree:"{n} blayes khawyin lyoum", liveFull:"Lyoum kamel", closedNow:"Msdod daba", trust1:"Bla tsennay", trust2:"Confirmation f WhatsApp", trust3:"Khlas f l-mahal", seeShop:"Chouf kolchi", shopT:"Boutique", shopS:"Les produits li kanste3mlo f s-salon. Commandi w khod-hom kifma bghiti.", shopSearch:"9elleb 3la produit…", shopAll:"Kolchi", shopNone:"Ma l9ina 7ta produit.", pAdd:"Zid l panier", pAdded:"Tzad l panier ✓", pOut:"Ma b9ach", pLeft:"B9aw ghir {n}", pIn:"Kayn f stock", cart:"Panier", cartEmpty:"Panier khawi", cartEmptyS:"Zid chi produit bach tcommandi.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Kifach bghiti tkhod l-commande?", mWa:"Commande f WhatsApp", mWaS:"Kansiftou l-commande l s-salon f WhatsApp", mSalon:"Nkhod-ha mn s-salon", mSalonS:"Kanwjjdouha lik · tkhelles f s-salon", mLiv:"Livraison l d-dar", mLivS:"Tkhelles mlli twslek", infoT:"L-ma3loumat dyalek", cityL:"L-mdina", addrL:"L-adresse", addrPh:"L-7ay, z-zen9a, ra9m d-dar…", noteL:"Mola7ada (ikhtiyari)", orderB:"Confirmer la commande", freeLeft:"Zid {n} w livraison twelli gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande wslat ✅", doneWa:"Sift l-message f WhatsApp bach nconfirmiw l-commande dyalek.", doneSalon:"Ghadi nwjjdou l-commande dyalek. Tkhelles mlli tji l s-salon.", doneLiv:"Ghadi n3iyto lik bach nconfirmiw. Tkhelles mlli twslek l-commande.", sendWa:"Sift f WhatsApp", keepShop:"Kemmel tchouf l-boutique", errStock:"Chi produit ma b9ach kafi f stock — tchecki l-panier.", errAddr:"Kteb l-mdina w l-adresse.", errOrder:"Ma tsjjlatch l-commande. 3awed.", shopT1:"Produits pro", shopT2:"Khlas 3and l-istilam", shopT3:"Livraison {d}", waOrder:"Salam 👋 bghit ncommandi mn {salon}:", waTotal:"Total", waMode:"Tari9a", waName:"Smiya", waAddr:"Adresse", againT:"Nefs l-merra li fatet?", againB:"Réservi nefs l-7aja", fastB:"Khod had l-blassa", fastNote:"Khtar l-service, w ndiwk nichan l {when}.", fastMiss:"Had l-wa9t ma b9ach khawi l had service — khtar wa9t akhor.", reschB:"Beddel l-wa9t", reschNote:"Katbeddel réservation #{id}. L-9dima katlgha wa7dha mlli tconfirmi.", reschOk:"Tbeddel l-wa9t ✓", reschFail:"Ma qdernach nbeddlo l-wa9t. B9at réservation l-9dima.", reschLost:"Ma qdernach nbeddlo l-wa9t. Tsel bina f WhatsApp.", instT:"Zid {salon} l téléphone dyalek", instS:"L-merra l-jaya treservi b brek wa7da, b7al application.", instB:"Zid daba", instNo:"Ma bghitch", instIos:"Brek 3la (Partager) l-te7t, mn ba3d \"Sur l\u2019écran d\u2019accueil\".", instAnd:"Brek 3la ⋮ l-fo9, mn ba3d \"Ajouter à l\u2019écran d\u2019accueil\".", lyT:"Mrehba f s-salon", lyS:"Lyoum, had l-wa9t khawi — khtar wa7ed:", lyFull:"Lyoum 3amer. Dkhel l liste d\u2019attente w n3iyto lik ila t7llat blassa.", lyWait:"Dkhel l liste d\u2019attente", lyLoad:"Kanchoufo l-wa9t l-khawi…", lyClosed:"S-salon msdod lyoum. Réservi l nhar akhor.", prnProc:"Kansjlo réservation dyalek…", prnPrint:"Kantb3o l-ticket dyalek…", prnDone:"Ticket dyalek wajed", prnPend:"Ticket wajed · f-ntidar confirmation", howT:"Kifach treservi? 4 khotawat sahlin", how1:"Khtar l-service", how1s:"Coupe, dégradé, barbe… l-prix bayn 9bel ma tkhtar.", how2:"Khtar l-coiffeur", how2s:"Wla khtar \"Ay wa7ed\" bach takhod asra3 blassa.", how3:"Khtar n-nhar w s-sa3a", how3s:"Kayban lik ghir l-wa9t l-khawi.", how4:"Kteb smiytek w raqmek", how4s:"Katjik confirmation f WhatsApp. Tkhelles f s-salon.", howCta:"Yallah, bda daba",
     qMap:"Kifach nwsel", qCall:"3ayet", svcT:"Les services w l-prix", seeAll:"Réservi",
     followT:"Tab3ouna", mapRow:"Kifach twsel l s-salon",
     tkBarber:"Coiffeur dyalek", tkS1:"Tsjjlat", tkS2:"Confirmation", tkS3:"Nhar r-rendez-vous", tkIn:"Ba9i {x}", tkNow:"Daba! 💈", tkPast:"Daz", tkD:"nhar", tkH:"sa3a", tkM:"dq",
@@ -1894,8 +1970,8 @@ const I18N = {
     doneHPending:"Demande de réservation envoyée ⏳", pendingNote:"Le salon va la confirmer très vite. Vous verrez la confirmation ici et sur WhatsApp.",
     stPending:"En attente de confirmation", stPendS:"En attente", stConfirmed:"Confirmé ✅", stRefused:"Annulée",
     errBlocked:"Impossible de réserver avec ce numéro. Contactez le salon sur WhatsApp.", errLimit:"Vous avez déjà une réservation à venir avec ce numéro. Annulez-la avant d'en faire une autre.",
-    welcomeT:"Bienvenue 👋", welcomeS:"Réservez votre place en 30 secondes, sans appeler ni attendre au salon.",
-    openNow:"Ouvert", liveFree:"{n} créneaux libres aujourd\u2019hui", liveFull:"Complet aujourd\u2019hui", closedNow:"Fermé", trust1:"Sans attente", trust2:"Confirmation WhatsApp", trust3:"Paiement au salon", seeShop:"Tout voir", shopT:"Boutique", shopS:"Les produits qu\u2019on utilise au salon. Commande et récupère-les comme tu veux.", shopSearch:"Rechercher un produit…", shopAll:"Tout", shopNone:"Aucun produit trouvé.", pAdd:"Ajouter au panier", pAdded:"Ajouté au panier ✓", pOut:"Épuisé", pLeft:"Plus que {n}", pIn:"En stock", cart:"Panier", cartEmpty:"Ton panier est vide", cartEmptyS:"Ajoute un produit pour commander.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Comment veux-tu recevoir ta commande ?", mWa:"Commander sur WhatsApp", mWaS:"On envoie la commande au salon sur WhatsApp", mSalon:"Retrait au salon", mSalonS:"On la prépare · paiement au salon", mLiv:"Livraison à domicile", mLivS:"Paiement à la livraison", infoT:"Tes informations", cityL:"Ville", addrL:"Adresse", addrPh:"Quartier, rue, n° de maison…", noteL:"Remarque (facultatif)", orderB:"Confirmer la commande", freeLeft:"Plus que {n} pour la livraison gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande reçue ✅", doneWa:"Envoie le message sur WhatsApp pour confirmer ta commande.", doneSalon:"On prépare ta commande. Paiement au salon.", doneLiv:"On t\u2019appelle pour confirmer. Paiement à la livraison.", sendWa:"Envoyer sur WhatsApp", keepShop:"Continuer mes achats", errStock:"Un produit n\u2019a plus assez de stock — vérifie ton panier.", errAddr:"Indique la ville et l\u2019adresse.", errOrder:"La commande n\u2019a pas été enregistrée. Réessaie.", shopT1:"Produits pros", shopT2:"Paiement à la réception", shopT3:"Livraison {d}", waOrder:"Bonjour 👋 je souhaite commander chez {salon} :", waTotal:"Total", waMode:"Mode", waName:"Nom", waAddr:"Adresse", againT:"Comme la dernière fois ?", againB:"Réserver la même chose", fastB:"⚡ Prendre ce créneau", fastNote:"Choisis le service, on t\u2019emmène directement à {when}.", fastMiss:"Ce créneau n\u2019est plus libre pour ce service — choisis-en un autre.", reschB:"Changer l\u2019heure", reschNote:"Tu modifies la réservation #{id}. L\u2019ancienne sera annulée automatiquement.", reschOk:"Heure modifiée ✓", reschFail:"Impossible de changer l\u2019heure. Ton ancienne réservation est gardée.", reschLost:"Impossible de changer l\u2019heure. Contacte-nous sur WhatsApp.", instT:"Ajoute {salon} à ton téléphone", instS:"La prochaine fois, tu réserves en un clic, comme une appli.", instB:"Ajouter", instNo:"Non merci", instIos:"Touche ⬆️ (Partager) en bas, puis « Sur l\u2019écran d\u2019accueil ».", instAnd:"Touche ⋮ en haut, puis « Ajouter à l\u2019écran d\u2019accueil ».", lyT:"Bienvenue au salon 👋", lyS:"Aujourd\u2019hui, ces créneaux sont libres — choisis-en un :", lyFull:"Complet aujourd\u2019hui. Rejoins la liste d\u2019attente, on t\u2019appelle si une place se libère.", lyWait:"Rejoindre la liste d\u2019attente", lyLoad:"Recherche des créneaux libres…", lyClosed:"Le salon est fermé aujourd\u2019hui. Réserve pour un autre jour.", prnProc:"Enregistrement de ta réservation…", prnPrint:"Impression de ton ticket…", prnDone:"Ton ticket est prêt", prnPend:"Ticket prêt · en attente de confirmation", howT:"Comment réserver ? 4 étapes simples", how1:"Choisis le service", how1s:"Coupe, dégradé, barbe… le prix est affiché.", how2:"Choisis le coiffeur", how2s:"Ou « Peu importe » pour la place la plus rapide.", how3:"Choisis le jour et l\u2019heure", how3s:"Seuls les créneaux libres sont affichés.", how4:"Ton prénom et ton numéro", how4s:"Confirmation sur WhatsApp. Paiement au salon.", howCta:"Commencer maintenant",
+    welcomeT:"Votre coupe, sans attente", welcomeS:"Choisissez l\u2019heure qui vous arrange et réservez en 30 secondes.", bookNow:"Réserver maintenant", pickOther:"Choisir un autre horaire", openUntil:"Ouvert jusqu\u2019à {h}", closedOpens:"Fermé · ouvre {w}", atH:"à {h}",
+    openNow:"Ouvert", liveFree:"{n} créneaux libres aujourd\u2019hui", liveFull:"Complet aujourd\u2019hui", closedNow:"Fermé", trust1:"Sans attente", trust2:"Confirmation WhatsApp", trust3:"Paiement au salon", seeShop:"Tout voir", shopT:"Boutique", shopS:"Les produits qu\u2019on utilise au salon. Commande et récupère-les comme tu veux.", shopSearch:"Rechercher un produit…", shopAll:"Tout", shopNone:"Aucun produit trouvé.", pAdd:"Ajouter au panier", pAdded:"Ajouté au panier ✓", pOut:"Épuisé", pLeft:"Plus que {n}", pIn:"En stock", cart:"Panier", cartEmpty:"Ton panier est vide", cartEmptyS:"Ajoute un produit pour commander.", subT:"Sous-total", delT:"Livraison", freeT:"Gratuite", totT:"Total", modeT:"Comment veux-tu recevoir ta commande ?", mWa:"Commander sur WhatsApp", mWaS:"On envoie la commande au salon sur WhatsApp", mSalon:"Retrait au salon", mSalonS:"On la prépare · paiement au salon", mLiv:"Livraison à domicile", mLivS:"Paiement à la livraison", infoT:"Tes informations", cityL:"Ville", addrL:"Adresse", addrPh:"Quartier, rue, n° de maison…", noteL:"Remarque (facultatif)", orderB:"Confirmer la commande", freeLeft:"Plus que {n} pour la livraison gratuite", freeOk:"Livraison gratuite ✓", doneT:"Commande reçue ✅", doneWa:"Envoie le message sur WhatsApp pour confirmer ta commande.", doneSalon:"On prépare ta commande. Paiement au salon.", doneLiv:"On t\u2019appelle pour confirmer. Paiement à la livraison.", sendWa:"Envoyer sur WhatsApp", keepShop:"Continuer mes achats", errStock:"Un produit n\u2019a plus assez de stock — vérifie ton panier.", errAddr:"Indique la ville et l\u2019adresse.", errOrder:"La commande n\u2019a pas été enregistrée. Réessaie.", shopT1:"Produits pros", shopT2:"Paiement à la réception", shopT3:"Livraison {d}", waOrder:"Bonjour 👋 je souhaite commander chez {salon} :", waTotal:"Total", waMode:"Mode", waName:"Nom", waAddr:"Adresse", againT:"Comme la dernière fois ?", againB:"Réserver la même chose", fastB:"Prendre ce créneau", fastNote:"Choisis le service, on t\u2019emmène directement à {when}.", fastMiss:"Ce créneau n\u2019est plus libre pour ce service — choisis-en un autre.", reschB:"Changer l\u2019heure", reschNote:"Tu modifies la réservation #{id}. L\u2019ancienne sera annulée automatiquement.", reschOk:"Heure modifiée ✓", reschFail:"Impossible de changer l\u2019heure. Ton ancienne réservation est gardée.", reschLost:"Impossible de changer l\u2019heure. Contacte-nous sur WhatsApp.", instT:"Ajoute {salon} à ton téléphone", instS:"La prochaine fois, tu réserves en un clic, comme une appli.", instB:"Ajouter", instNo:"Non merci", instIos:"Touche (Partager) en bas, puis « Sur l\u2019écran d\u2019accueil ».", instAnd:"Touche ⋮ en haut, puis « Ajouter à l\u2019écran d\u2019accueil ».", lyT:"Bienvenue au salon", lyS:"Aujourd\u2019hui, ces créneaux sont libres — choisis-en un :", lyFull:"Complet aujourd\u2019hui. Rejoins la liste d\u2019attente, on t\u2019appelle si une place se libère.", lyWait:"Rejoindre la liste d\u2019attente", lyLoad:"Recherche des créneaux libres…", lyClosed:"Le salon est fermé aujourd\u2019hui. Réserve pour un autre jour.", prnProc:"Enregistrement de ta réservation…", prnPrint:"Impression de ton ticket…", prnDone:"Ton ticket est prêt", prnPend:"Ticket prêt · en attente de confirmation", howT:"Comment réserver ? 4 étapes simples", how1:"Choisis le service", how1s:"Coupe, dégradé, barbe… le prix est affiché.", how2:"Choisis le coiffeur", how2s:"Ou « Peu importe » pour la place la plus rapide.", how3:"Choisis le jour et l\u2019heure", how3s:"Seuls les créneaux libres sont affichés.", how4:"Ton prénom et ton numéro", how4s:"Confirmation sur WhatsApp. Paiement au salon.", howCta:"Commencer maintenant",
     qMap:"Itinéraire", qCall:"Appeler", svcT:"Services & prix", seeAll:"Réserver",
     followT:"Suivez-nous", mapRow:"Comment venir au salon",
     tkBarber:"Votre coiffeur", tkS1:"Envoyée", tkS2:"Confirmation", tkS3:"Jour du rendez-vous", tkIn:"Dans {x}", tkNow:"C'est maintenant ! 💈", tkPast:"Passé", tkD:"j", tkH:"h", tkM:"min",
@@ -1951,8 +2027,8 @@ const I18N = {
     doneHPending:"تم إرسال طلب الحجز ⏳", pendingNote:"سيؤكد الصالون حجزك قريبًا. ستجد التأكيد هنا في الموقع وعلى واتساب.",
     stPending:"في انتظار التأكيد", stPendS:"فالانتظار", stConfirmed:"مؤكد ✅", stRefused:"ملغى",
     errBlocked:"لا يمكن الحجز بهذا الرقم. تواصل مع الصالون عبر واتساب.", errLimit:"لديك حجز قادم بهذا الرقم. ألغه قبل أن تحجز موعدًا جديدًا.",
-    welcomeT:"مرحبا بك 👋", welcomeS:"احجز مكانك في 30 ثانية، بدون اتصال ولا انتظار في الصالون.",
-    openNow:"مفتوح الآن", liveFree:"{n} مواعيد متاحة اليوم", liveFull:"اليوم كامل", closedNow:"مغلق الآن", trust1:"بدون انتظار", trust2:"تأكيد عبر واتساب", trust3:"الدفع في المحل", seeShop:"شوف الكل", shopT:"المتجر", shopS:"المنتجات اللي كنستعملو فالصالون. طلب وخودهم كيف بغيتي.", shopSearch:"قلّب على منتوج…", shopAll:"الكل", shopNone:"ما لقينا حتى منتوج.", pAdd:"زيد للسلة", pAdded:"تزاد للسلة ✓", pOut:"سالى", pLeft:"بقاو غير {n}", pIn:"متوفر", cart:"السلة", cartEmpty:"السلة خاوية", cartEmptyS:"زيد شي منتوج باش تطلب.", subT:"المجموع", delT:"التوصيل", freeT:"مجاني", totT:"الإجمالي", modeT:"كيفاش بغيتي تاخد الطلب؟", mWa:"الطلب فواتساب", mWaS:"كنصيفطو الطلب للصالون فواتساب", mSalon:"ناخدو من الصالون", mSalonS:"كنوجدوه ليك · الخلاص فالصالون", mLiv:"التوصيل للدار", mLivS:"الخلاص ملي يوصلك", infoT:"المعلومات ديالك", cityL:"المدينة", addrL:"العنوان", addrPh:"الحي، الزنقة، رقم الدار…", noteL:"ملاحظة (اختياري)", orderB:"تأكيد الطلب", freeLeft:"زيد {n} والتوصيل يولي مجاني", freeOk:"التوصيل مجاني ✓", doneT:"الطلب وصل ✅", doneWa:"صيفط الرسالة فواتساب باش نأكدو الطلب ديالك.", doneSalon:"غادي نوجدو الطلب ديالك. الخلاص ملي تجي للصالون.", doneLiv:"غادي نعيطو ليك باش نأكدو. الخلاص ملي يوصلك الطلب.", sendWa:"صيفط فواتساب", keepShop:"كمّل تشوف المتجر", errStock:"شي منتوج ما بقاش كافي — شوف السلة.", errAddr:"كتب المدينة والعنوان.", errOrder:"ما تسجلش الطلب. عاود.", shopT1:"منتجات احترافية", shopT2:"الخلاص عند الاستلام", shopT3:"التوصيل {d}", waOrder:"السلام 👋 بغيت نطلب من {salon}:", waTotal:"الإجمالي", waMode:"الطريقة", waName:"السمية", waAddr:"العنوان", againT:"نفس المرة الفايتة؟", againB:"احجز نفس الشي", fastB:"⚡ خود هاد الموعد", fastNote:"اختار الخدمة، ونديوك نيشان ل {when}.", fastMiss:"هاد الوقت ما بقاش خاوي لهاد الخدمة — اختار وقت آخر.", reschB:"بدّل الوقت", reschNote:"كتبدّل الحجز #{id}. القديم كيتلغى بوحدو ملي تأكد.", reschOk:"تبدّل الوقت ✓", reschFail:"ما قدرناش نبدلو الوقت. بقى الحجز القديم.", reschLost:"ما قدرناش نبدلو الوقت. تواصل معنا فواتساب.", instT:"زيد {salon} لتيليفونك", instS:"المرة الجاية تحجز بضغطة وحدة، بحال تطبيق.", instB:"زيد دابا", instNo:"لا شكرا", instIos:"ضغط على ⬆️ (مشاركة) لتحت، ومن بعد «إضافة إلى الشاشة الرئيسية».", instAnd:"ضغط على ⋮ لفوق، ومن بعد «إضافة إلى الشاشة الرئيسية».", lyT:"مرحبا بك فالصالون 👋", lyS:"اليوم، هاد الأوقات خاوية — اختار واحد:", lyFull:"اليوم عامر. دخل للائحة الانتظار ونعيطو ليك إلا تحلات بلاصة.", lyWait:"دخل للائحة الانتظار", lyLoad:"كنقلبو على الأوقات الخاوية…", lyClosed:"الصالون مسدود اليوم. احجز ليوم آخر.", prnProc:"كنسجلو الحجز ديالك…", prnPrint:"كنطبعو التيكي ديالك…", prnDone:"التيكي ديالك واجد", prnPend:"التيكي واجد · فانتظار التأكيد", howT:"كيفاش تحجز؟ 4 خطوات ساهلين", how1:"اختر الخدمة", how1s:"حلاقة، ديگرادي، لحية… الثمن ظاهر.", how2:"اختر الحلاق", how2s:"ولا اختر «أي حلاق» باش تاخد أسرع موعد.", how3:"اختر اليوم والساعة", how3s:"غير المواعيد الخاوية اللي كتبان.", how4:"اكتب سميتك ونمرتك", how4s:"كيوصلك التأكيد فواتساب. الخلاص فالمحل.", howCta:"يالاه، بدا دابا",
+    welcomeT:"حلاقتك، بلا انتظار", welcomeS:"اختر الوقت المناسب لك واحجز في 30 ثانية.", bookNow:"احجز الآن", pickOther:"اختر وقتًا آخر", openUntil:"مفتوح حتى {h}", closedOpens:"مغلق · نفتح {w}", atH:"على {h}",
+    openNow:"مفتوح الآن", liveFree:"{n} مواعيد متاحة اليوم", liveFull:"اليوم كامل", closedNow:"مغلق الآن", trust1:"بدون انتظار", trust2:"تأكيد عبر واتساب", trust3:"الدفع في المحل", seeShop:"شوف الكل", shopT:"المتجر", shopS:"المنتجات اللي كنستعملو فالصالون. طلب وخودهم كيف بغيتي.", shopSearch:"قلّب على منتوج…", shopAll:"الكل", shopNone:"ما لقينا حتى منتوج.", pAdd:"زيد للسلة", pAdded:"تزاد للسلة ✓", pOut:"سالى", pLeft:"بقاو غير {n}", pIn:"متوفر", cart:"السلة", cartEmpty:"السلة خاوية", cartEmptyS:"زيد شي منتوج باش تطلب.", subT:"المجموع", delT:"التوصيل", freeT:"مجاني", totT:"الإجمالي", modeT:"كيفاش بغيتي تاخد الطلب؟", mWa:"الطلب فواتساب", mWaS:"كنصيفطو الطلب للصالون فواتساب", mSalon:"ناخدو من الصالون", mSalonS:"كنوجدوه ليك · الخلاص فالصالون", mLiv:"التوصيل للدار", mLivS:"الخلاص ملي يوصلك", infoT:"المعلومات ديالك", cityL:"المدينة", addrL:"العنوان", addrPh:"الحي، الزنقة، رقم الدار…", noteL:"ملاحظة (اختياري)", orderB:"تأكيد الطلب", freeLeft:"زيد {n} والتوصيل يولي مجاني", freeOk:"التوصيل مجاني ✓", doneT:"الطلب وصل ✅", doneWa:"صيفط الرسالة فواتساب باش نأكدو الطلب ديالك.", doneSalon:"غادي نوجدو الطلب ديالك. الخلاص ملي تجي للصالون.", doneLiv:"غادي نعيطو ليك باش نأكدو. الخلاص ملي يوصلك الطلب.", sendWa:"صيفط فواتساب", keepShop:"كمّل تشوف المتجر", errStock:"شي منتوج ما بقاش كافي — شوف السلة.", errAddr:"كتب المدينة والعنوان.", errOrder:"ما تسجلش الطلب. عاود.", shopT1:"منتجات احترافية", shopT2:"الخلاص عند الاستلام", shopT3:"التوصيل {d}", waOrder:"السلام 👋 بغيت نطلب من {salon}:", waTotal:"الإجمالي", waMode:"الطريقة", waName:"السمية", waAddr:"العنوان", againT:"نفس المرة الفايتة؟", againB:"احجز نفس الشي", fastB:"خود هاد الموعد", fastNote:"اختار الخدمة، ونديوك نيشان ل {when}.", fastMiss:"هاد الوقت ما بقاش خاوي لهاد الخدمة — اختار وقت آخر.", reschB:"بدّل الوقت", reschNote:"كتبدّل الحجز #{id}. القديم كيتلغى بوحدو ملي تأكد.", reschOk:"تبدّل الوقت ✓", reschFail:"ما قدرناش نبدلو الوقت. بقى الحجز القديم.", reschLost:"ما قدرناش نبدلو الوقت. تواصل معنا فواتساب.", instT:"زيد {salon} لتيليفونك", instS:"المرة الجاية تحجز بضغطة وحدة، بحال تطبيق.", instB:"زيد دابا", instNo:"لا شكرا", instIos:"ضغط على (مشاركة) لتحت، ومن بعد «إضافة إلى الشاشة الرئيسية».", instAnd:"ضغط على ⋮ لفوق، ومن بعد «إضافة إلى الشاشة الرئيسية».", lyT:"مرحبا بك فالصالون", lyS:"اليوم، هاد الأوقات خاوية — اختار واحد:", lyFull:"اليوم عامر. دخل للائحة الانتظار ونعيطو ليك إلا تحلات بلاصة.", lyWait:"دخل للائحة الانتظار", lyLoad:"كنقلبو على الأوقات الخاوية…", lyClosed:"الصالون مسدود اليوم. احجز ليوم آخر.", prnProc:"كنسجلو الحجز ديالك…", prnPrint:"كنطبعو التيكي ديالك…", prnDone:"التيكي ديالك واجد", prnPend:"التيكي واجد · فانتظار التأكيد", howT:"كيفاش تحجز؟ 4 خطوات ساهلين", how1:"اختر الخدمة", how1s:"حلاقة، ديگرادي، لحية… الثمن ظاهر.", how2:"اختر الحلاق", how2s:"ولا اختر «أي حلاق» باش تاخد أسرع موعد.", how3:"اختر اليوم والساعة", how3s:"غير المواعيد الخاوية اللي كتبان.", how4:"اكتب سميتك ونمرتك", how4s:"كيوصلك التأكيد فواتساب. الخلاص فالمحل.", howCta:"يالاه، بدا دابا",
     qMap:"الطريق", qCall:"اتصل", svcT:"الخدمات والأسعار", seeAll:"احجز",
     followT:"تابعونا", mapRow:"كيف تصل إلى الصالون",
     tkBarber:"حلاقك", tkS1:"تم الإرسال", tkS2:"التأكيد", tkS3:"يوم الموعد", tkIn:"بعد {x}", tkNow:"حان الوقت! 💈", tkPast:"انتهى", tkD:"يوم", tkH:"س", tkM:"د",
@@ -2187,13 +2263,26 @@ function renderStatic(){
   $("#sign").innerHTML = esc(parts[0]) + (parts.length > 1 ? "<small>" + esc(parts.slice(1).join(" ")) + "</small>" : "");
   $("#mini").textContent = CONFIG.salon;
   document.title = CONFIG.salon + " · " + t("title");
-  $("#where").textContent = "📍 " + CONFIG.adresse;
-  { const hh = hoursFor(new Date()), m = nowMin(), open = hh && m >= toMin(hh[0]) && m < toMin(hh[1]);
-    $("#openChip").classList.toggle("closed", !open); $("#openChip b").textContent = open ? t("openNow") + " · " + hh[1] : t("closedNow"); }
+  { const hh = hoursFor(new Date()), m = nowMin(), open = hh && m >= toMin(hh[0]) && m < toMin(hh[1]), LTR = x => "\u2066" + x + "\u2069";
+    let txt = "";
+    if (open) txt = t("openUntil", { h: LTR(hh[1]) });
+    else {
+      for (let i = 0; i < 8; i++){
+        const d = new Date(); d.setDate(d.getDate() + i); const h = hoursFor(d);
+        if (h && (i > 0 || m < toMin(h[0]))){
+          const at = t("atH", { h: LTR(h[0]) });
+          txt = t("closedOpens", { w: i === 0 ? at : (i === 1 ? t("tomorrow") : T().days[d.getDay()]) + " " + at }); break;
+        }
+      }
+      if (!txt) txt = t("closedNow");
+    }
+    $("#openChip").classList.toggle("closed", !open); $("#openChip b").textContent = txt; }
   $("#addrTxt").textContent = CONFIG.adresse;
+  $("#addrLink").hidden = !CONFIG.adresse;
   $("#quick").innerHTML =
-    `<a class="wa" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1c-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5s0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.5 1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.6-.1 1.8-.7 2-1.4s.2-1.3.2-1.4c-.1-.2-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.3c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.3 8.3 0 1 1 12 20.3z"/></svg></i>WhatsApp</a>
-     <a class="maplink" href="#" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></i>${t("qMap")}</a>`;
+    (CONFIG.whatsapp ? `<a class="wa" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener"><i>${ico("chat")}</i><span>WhatsApp</span></a>` : "") +
+    `<a class="maplink" href="#" target="_blank" rel="noopener"><i>${ico("nav")}</i><span>${t("qMap")}</span></a>`;
+  $("#quick").hidden = !$("#quick").children.length;
   $("#footTxt").textContent = "© " + new Date().getFullYear() + " " + CONFIG.salon + " · " + CONFIG.ville;
   renderSvcStrip();
   $("#demo").hidden = !DEMO;
@@ -2204,18 +2293,20 @@ function renderStatic(){
   document.querySelectorAll("#langMenu button").forEach(b => b.setAttribute("aria-checked", b.dataset.lang === lang));
   $("#langCur").textContent = { da:"DA", fr:"FR", ar:"ع" }[lang];
 
-  const today = new Date().getDay(), order = [1,2,3,4,5,6,0];
-  const allSame = order.every(d => JSON.stringify(CONFIG.horaires[DAYKEYS[d]]) === JSON.stringify(CONFIG.horaires.lundi));
-  $("#hours").innerHTML = allSame && CONFIG.horaires.lundi
-    ? `<li><span>${t("everyDay")}</span><span>${num(CONFIG.horaires.lundi.join(" – "))}</span></li>`
-    : order.map(d => { const h = CONFIG.horaires[DAYKEYS[d]];
-        return `<li class="${d===today?"today":""}"><span>${T().days[d]}${d===today?" · "+esc(t("todayTag")):""}</span><span>${h ? num(h.join(" – ")) : t("dayOff")}</span></li>`; }).join("");
+  const today = new Date().getDay(), order = [1,2,3,4,5,6,0], HR = (cls, label, val, isToday) =>
+    `<li class="${cls}"><i>${ico("clock", 20)}</i><span class="d">${label}${isToday ? `<em class="tg">${esc(t("todayTag"))}</em>` : ""}</span><span class="h">${val}</span></li>`;
+  const hz = CONFIG.horaires || {};
+  const allSame = hz.lundi && order.every(d => JSON.stringify(hz[DAYKEYS[d]]) === JSON.stringify(hz.lundi));
+  $("#hours").innerHTML = allSame
+    ? HR("today", t("everyDay"), num(hz.lundi.join(" – ")), true)
+    : order.map(d => { const h = hz[DAYKEYS[d]]; return HR(d === today ? "today" : "", T().days[d], h ? num(h.join(" – ")) : t("dayOff"), d === today); }).join("");
+  $("#hoursBlock").hidden = !Object.keys(hz).length && !CONFIG.adresse;
   const wa = "https://wa.me/" + CONFIG.whatsapp;
   $("#contact").innerHTML =
-    `<a href="${esc(CONFIG.mapsUrl)}" target="_blank" rel="noopener">📍 ${esc(CONFIG.adresse)}<span>${t("cMaps")}</span></a>
-     <a href="tel:+${esc(CONFIG.whatsapp)}">📞 ${num(esc(CONFIG.telAffiche))}<span>${t("cCall")}</span></a>
-     <a href="${wa}" target="_blank" rel="noopener">💬 WhatsApp<span>${t("cWa")}</span></a>` +
-    (CONFIG.instagram ? `<a href="https://instagram.com/${esc(CONFIG.instagram)}" target="_blank" rel="noopener">📸 ${num("@" + esc(CONFIG.instagram))}<span>Instagram</span></a>` : "");
+    `<a href="${esc(CONFIG.mapsUrl)}" target="_blank" rel="noopener">${ico("pin", 20)} ${esc(CONFIG.adresse)}<span>${t("cMaps")}</span></a>
+     <a href="tel:+${esc(CONFIG.whatsapp)}">${num(esc(CONFIG.telAffiche))}<span>${t("cCall")}</span></a>
+     <a href="${wa}" target="_blank" rel="noopener">${ico("chat", 20)} WhatsApp<span>${t("cWa")}</span></a>` +
+    (CONFIG.instagram ? `<a href="https://instagram.com/${esc(CONFIG.instagram)}" target="_blank" rel="noopener">${num("@" + esc(CONFIG.instagram))}<span>Instagram</span></a>` : "");
   $("#waChange").href = wa;
 }
 
@@ -2243,17 +2334,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#langM
 
 /* ---------- accueil: akrab blassa ---------- */
 function renderHeroNext(){
-  const el = $("#nextBox"), v = $("#nextV"), k = $("#nextK"), n = st.next;
-  if (!n){ k.textContent = t("nextDefault"); return; }
+  const el = $("#nextBox"), v = $("#nextV"), k = $("#nextK"), n = st.next, alt = $("#altBtn");
+  if (!n){ k.textContent = t("nextDefault"); alt.hidden = true; return; }
   v.classList.remove("load");
   if (n.type === "slot"){
     v.innerHTML = esc(relDay(n.date)) + " " + num(hhmm(n.m));
     const h = hoursFor(new Date()), m = nowMin(), open = h && m >= toMin(h[0]) && m < toMin(h[1]);
     el.classList.toggle("closed", !open);
-    k.textContent = t("nextDefault");
-    const fb = $("#fastBtn"); fb.hidden = false; fb.textContent = t("fastB");
-  } else if (n.type === "full"){ v.textContent = t("nextFull"); k.textContent = t("nextDefault"); $("#fastBtn").hidden = true; }
-  else { v.textContent = t("nextFallback"); k.textContent = CONFIG.salon; $("#fastBtn").hidden = true; }
+    k.textContent = t("nextDefault"); alt.hidden = false;
+  } else if (n.type === "full"){ v.textContent = t("nextFull"); k.textContent = t("nextDefault"); alt.hidden = true; }
+  else { v.textContent = t("nextFallback"); k.textContent = CONFIG.salon; alt.hidden = true; }
 }
 
 /* live: free slots left today (from real bookings) */
@@ -2297,6 +2387,18 @@ async function heroNext(){
 
 /* ---------- 1. service ---------- */
 const fullImg = src => `<img class="bgi" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer"><img class="fg" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var f=this.parentNode;f.classList.add('broken');f.querySelectorAll('img').forEach(function(i){i.remove()})">`;
+/* icônes d'accueil: une seule famille (grille 24, trait 1.75, bouts ronds, currentColor) */
+const ICO = {
+  pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  nav:'<path d="M3 11l18-8-8 18-2-8-8-2z"/>',
+  chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.3A8.4 8.4 0 1 1 21 11.5z"/><path d="M9.2 8.8c-.4.9-.2 2 .9 3.3s2.3 2 3.4 2.2l1.1-1.1-1.6-.9-.7.6c-.7-.3-1.3-.9-1.6-1.6l.6-.7-.9-1.6z"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+const ico = (k, sz = 24) => `<svg class="ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const SCISSORS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>';
 function renderServices(){
   $("#services").innerHTML = SERVICES.map(s => `
@@ -2321,6 +2423,7 @@ $("#services").addEventListener("click", e => {
 
 function renderSvcStrip(){
   const el = $("#svcStrip"); if (!el) return;
+  if ($("#svcBlock")) $("#svcBlock").hidden = !SERVICES.length;
   el.innerHTML = SERVICES.map(s => `<button type="button" data-sid="${esc(s.id)}">
     <div class="fullimg${s.photo ? "" : " noimg"}" style="display:grid;place-items:center">${s.photo ? fullImg(s.photo) : `<span style="width:40%;color:var(--or);display:block">${SCISSORS}</span>`}</div>
     ${s.top ? `<span class="tag">${t("top")}</span>` : ""}
@@ -2354,7 +2457,7 @@ const avatar = c => c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy" 
 function renderTeamStrip(){
   const el = $("#teamStrip"); if (!el) return;
   $("#teamBlock").hidden = !TEAM.length;
-  el.innerHTML = TEAM.map(c => `<div><div class="av">${avatar(c)}</div>${esc(c.nom)}</div>`).join("");
+  el.innerHTML = TEAM.map(c => `<div class="tm"><div class="ph${c.photo ? "" : " ini"}">${c.photo ? `<img src="${esc(c.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentNode;p.classList.add('ini');p.textContent=this.getAttribute('data-i')" data-i="${esc((c.nom || "?").trim().charAt(0).toUpperCase())}">` : `<b>${esc((c.nom || "?").trim().charAt(0).toUpperCase())}</b>`}</div><strong>${esc(c.nom)}</strong><span>${esc(c.spec || t("barberRole"))}</span></div>`).join("");
 }
 function renderTeam(){
   const any = `<button type="button" role="radio" class="any" aria-checked="${st.barber===ANY}" data-id="${ANY}">
@@ -2636,7 +2739,7 @@ $("#next").addEventListener("click", async () => {
   } catch(e){ $("#formErr").textContent = t("errNet"); }
   update();
 });
-$("#fastBtn").addEventListener("click", () => { const n = st.next; if (n && n.type === "slot") quickBook({ date: n.date, m: n.m }); });
+$("#fastBtn").addEventListener("click", () => { const n = st.next; if (n && n.type === "slot") quickBook({ date: n.date, m: n.m }); else go(1); });
 
 /* ---------- Annuler: brek mtwel (hold to confirm) ---------- */
 (() => {
@@ -2911,7 +3014,7 @@ function renderInstall(){
     const box = $(sel); if (!box) return;
     if (isStandalone() || store.get("dm_inst", 0)){ box.innerHTML = ""; return; }
     box.innerHTML = `<div class="inst"><img src="../icons/icon-192.png" alt=""><div><b>${esc(t("instT", { salon: CONFIG.salon }))}</b>
-      <p class="instP">${esc(t("instS"))}</p><div class="row"><button type="button" class="yes">📲 ${esc(t("instB"))}</button><button type="button" class="no">${esc(t("instNo"))}</button></div></div></div>`;
+      <p class="instP">${esc(t("instS"))}</p><div class="row"><button type="button" class="yes">${esc(t("instB"))}</button><button type="button" class="no">${esc(t("instNo"))}</button></div></div></div>`;
     box.querySelector(".no").onclick = () => { store.set("dm_inst", 1); renderInstall(); };
     box.querySelector(".yes").onclick = async () => {
       if (instEvt){ instEvt.prompt(); try { const c = await instEvt.userChoice; if (c && c.outcome === "accepted"){ store.set("dm_inst", 1); renderInstall(); } } catch(e){} instEvt = null; return; }
@@ -2926,7 +3029,7 @@ function paintInstIcon(){
   w.hidden = off; if (off) $("#instIcPop").hidden = true;
   $("#instIcT").textContent = t("instT", { salon: CONFIG.salon });
   $("#instIcP").className = ""; $("#instIcP").textContent = t("instS"); $("#instIcYes").hidden = false;
-  $("#instIcYes").textContent = "📲 " + t("instB"); $("#instIcNo").textContent = t("instNo");
+  $("#instIcYes").textContent = t("instB"); $("#instIcNo").textContent = t("instNo");
 }
 $("#instIcBtn").addEventListener("click", async e => {
   e.stopPropagation();
@@ -3285,11 +3388,11 @@ function renderHomeCards(){
     };
   } else {
     const again = l.tk && (l.tk.items || []).length ? `<div class="card again-c"><div class="k">${esc(t("againT"))}</div>
-      <div class="v">✂️ ${esc(l.services)}</div><div class="s">💈 ${esc(l.barber)}</div>
-      <div class="acts2"><button class="btn" type="button" id="againBtn" style="background:var(--or);color:#fff">🔁 ${esc(t("againB"))}</button></div></div>` : "";
+      <div class="v ico-l">${ico("scissors", 20)}<span>${esc(l.services)}</span></div><div class="s ico-l">${ico("user", 20)}<span>${esc(l.barber)}</span></div>
+      <div class="acts2"><button class="btn" type="button" id="againBtn" style="background:var(--or);color:#fff">${ico("repeat", 20)} ${esc(t("againB"))}</button></div></div>` : "";
     let rev = "";
     if (CONFIG.avisGoogle && !l.reviewed) rev = `<div class="card"><div class="v">${t("reviewT")}</div><div class="s">${esc(l.services)} · ${esc(l.barber)}</div>
-      <div class="acts2"><a class="btn ghost" id="reviewBtn" href="${esc(CONFIG.avisGoogle)}" target="_blank" rel="noopener">⭐ ${t("reviewB")}</a></div></div>`;
+      <div class="acts2"><a class="btn ghost" id="reviewBtn" href="${esc(CONFIG.avisGoogle)}" target="_blank" rel="noopener">${ico("star", 20)} ${t("reviewB")}</a></div></div>`;
     box.innerHTML = again + rev;
     if ($("#againBtn")) $("#againBtn").onclick = () => startAgain(l.tk);
     if ($("#reviewBtn")) $("#reviewBtn").onclick = () => { l.reviewed = true; store.set("dm_last", l); setTimeout(renderHomeCards, 500); };
