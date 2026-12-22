@@ -1263,6 +1263,15 @@ html[data-theme] .strip .dchip,html[data-theme] .strip button{background:var(--s
 html[data-theme] .strip .dchip[aria-pressed=true],html[data-theme] .strip button[aria-pressed=true]{background:var(--gold);color:var(--on-or);border-color:transparent}
 html[data-theme] .strip .dchip[aria-pressed=true] small,html[data-theme] .strip .dchip[aria-pressed=true] i{color:rgba(26,20,7,.75)}
 html[data-theme] .strip .dchip small{font-size:14px}
+/* ----- lisibilité 14px / cibles 44px (sections héritées) ----- */
+html[data-theme] main small,html[data-theme] main .kp span,html[data-theme] main .kp b small,html[data-theme] main .dayof,html[data-theme] main .pp-go,html[data-theme] main .tst,html[data-theme] main .ttn small,html[data-theme] main .an-x span,html[data-theme] main .an-f span,html[data-theme] main #anBody span,html[data-theme] main #anBody em,html[data-theme] main #anBody b,html[data-theme] main #pendN,html[data-theme] main .ava,html[data-theme] .badge,html[data-theme] .bdot,html[data-theme] .strip i,html[data-theme] .strip .dchip *,html[data-theme] .chartx span,html[data-theme] main .ri small,html[data-theme] main .nm small{font-size:14px!important}
+html[data-theme] main .ri a,html[data-theme] main .rl a,html[data-theme] main .an-seg button,html[data-theme] main #anMore,html[data-theme] main .an-f button,html[data-theme] main .waitbar,html[data-theme] main .closebar{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center;font-size:14px!important}
+html[data-theme] main .ri a{padding-inline:14px}
+html[data-theme] .vseg button,html[data-theme] #dayCount{font-size:14px!important}
+html[data-theme] .brand small{font-size:12px}
+html[data-theme] #t-more::before{display:none}
+html[data-theme] #t-more h2{color:var(--ink);font-size:28px;font-weight:800;margin:6px 0 18px}
+html[data-theme] #t-more h2::after{display:none}
 /* ----- ZBON ----- */
 .zb-sub{margin:-4px 0 14px;color:var(--mute);font-size:15px}
 .zb-search{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--s1);border:1.5px solid var(--line);margin-bottom:10px}
