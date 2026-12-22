@@ -379,7 +379,7 @@ h2{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;lette
 .welcome{margin-top:30px}
 .welcome h1{font-family:var(--display);font-weight:900;font-size:50px;line-height:.95;letter-spacing:.2px}
 .welcome p{color:var(--mute);font-size:16px;margin-top:10px;max-width:32ch;line-height:1.5}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;margin-bottom:6px}
 .chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:var(--s1);font-size:13px;font-weight:600;color:var(--ink2)}
 .chip.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--oksoft)}
 .chip.status.closed i{background:var(--red);box-shadow:0 0 0 3px var(--redsoft)}
@@ -437,6 +437,7 @@ h2{font-family:var(--display);font-weight:800;font-size:42px;line-height:1;lette
 .fullimg .bgi{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(14px) saturate(1.1);opacity:.55;transform:scale(1.05)}
 .fullimg .fg{position:relative;width:100%;height:100%;object-fit:contain;display:block}
 .svc-strip .fullimg{aspect-ratio:4/5}
+.fullimg.broken::after{content:"\2702";font-size:34px;color:var(--or);opacity:.8}
 
 /* ---------- buttons ---------- */
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--or);color:#fff;font-weight:700;border-radius:999px;padding:16px 24px;font-size:16px;text-decoration:none;transition:background .15s,transform .1s;white-space:nowrap;min-height:54px}
@@ -928,6 +929,8 @@ html[dir=rtl] .shop-search input{padding:0 42px 0 14px}
 .ba i{position:absolute;top:0;bottom:0;left:var(--p,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
 .ba b{position:absolute;bottom:10px;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none}
 .ba b.l{left:10px}.ba b.r{right:10px}
+/* .gal img (max-width/aspect/radius/ombre) ma ykhssch ytb9 3la tswira dyal slider: l-clip w l-khat khasshom ykono 3la nefs l-largeur dyal .ba */
+.gal .ba img{flex:none;max-width:none;width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
 .team .fav,#team .fav{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;color:var(--or,#B8860B)}
 .gal img{flex:0 0 70%;max-width:300px;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-m);scroll-snap-align:start;background:var(--s1)}
 .wait{margin-top:14px;text-align:start}
@@ -1116,6 +1119,10 @@ html[lang=ar] .welcome h1{max-width:none}
 .steps li span{font-size:11.5px;font-weight:700;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .3s}
 .steps li.ok i{background:var(--or);border-color:var(--or);color:#fff}
 .steps li.ok span{color:var(--ink2)}
+html.lux .steps li i{border-color:rgba(255,255,255,.24)}
+html.lux .steps li::before{background:rgba(255,255,255,.18)}
+html.lux .steps li.ok i,html.lux .steps li.cur i{border-color:transparent}
+html.lux .steps li.on::before{background:var(--or)}
 .steps li.cur i{background:var(--grad,var(--or));border-color:transparent;color:#fff;box-shadow:0 0 0 5px var(--orsoft),0 10px 20px -8px rgba(22,36,92,.55);transform:scale(1.06)}
 .steps li.cur span{color:var(--or2)}
 .steps li button:not(:disabled):hover i{box-shadow:0 0 0 4px var(--orsoft)}
@@ -1171,7 +1178,7 @@ html[lang=ar] .welcome h1{max-width:none}
 /* ===== LUX theme: dark + gold (désactivable: SITE_CONFIG.theme = "light") ===== */
 html.lux{color-scheme:dark;
   --bg:#0A0B0F;--s1:rgba(255,255,255,.055);--s2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);
-  --ink:#F6F2E9;--ink2:#D2CDC1;--mute:#9A9CA8;
+  --ink:#F6F2E9;--ink2:#D2CDC1;--mute:#A9ABB6;
   --or:#D9B56B!important;--or2:#E8C985!important;--orsoft:rgba(217,181,107,.13)!important;--orline:rgba(217,181,107,.38)!important;
   --ok:#4ADE80;--oksoft:rgba(74,222,128,.13);--red:#F87171;--redsoft:rgba(248,113,113,.13);
   --shadow:0 14px 34px rgba(0,0,0,.45);--gold:linear-gradient(135deg,#F3DDA6 0%,#D9B56B 55%,#B58A3E 100%);
@@ -1184,6 +1191,7 @@ html.lux .lang-menu,html.lux .ic-pop{background:#15171E;border-color:var(--line)
 html.lux .lang-menu button,html.lux .ic-pop b{color:var(--ink)}
 html.lux .ic-btn{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--ink)}
 html.lux .chip.status,html.lux .chip.live{color:var(--ok)}
+html.lux .chip.status.closed,html.lux .chip.live.full{color:var(--red)}
 /* cartes / surfaces */
 html.lux .svc button,html.lux .team button,html.lux .days button,html.lux .times button,html.lux .daychip,html.lux .infocard,html.lux .recap,html.lux .card,html.lux .tk-tips,html.lux .tk-tools .tool,html.lux .tk-ref button,html.lux .field input,html.lux .box,html.lux .any .av,html.lux .tk-steps li span,html.lux .back{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink);box-shadow:none}
 html.lux .svc button,html.lux .team button,html.lux .infocard,html.lux .recap,html.lux .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -1198,6 +1206,7 @@ html.lux .next::after{background:rgba(217,181,107,.06)}
 html.lux .next .cta,html.lux .cta,html.lux .btn:not(.ghost):not(.danger){background:var(--gold);color:#1A1407;box-shadow:0 10px 26px -8px rgba(217,181,107,.5);border:0}
 html.lux .next .fast{background:rgba(255,255,255,.1);color:var(--ink)}
 html.lux .next .dot{background:var(--or)}
+html.lux .cta:disabled,html.lux .next .cta:disabled{background:rgba(255,255,255,.07);color:#6E7080;box-shadow:none;opacity:.55;cursor:not-allowed}
 html.lux .btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink)}
 html.lux .inst .yes,html.lux .ic-pop .yes,html.lux .pbadge,html.lux .padd i{background:var(--gold);color:#1A1407}
 html.lux .cart-fab b{background:var(--gold);color:#1A1407}
@@ -2201,7 +2210,7 @@ function setLang(l){
   lang = l; store.set("ob_lang", l);
   document.documentElement.lang = l === "ar" ? "ar" : "fr"; if (l === "ar") loadKufi();
   document.documentElement.dir = T().dir;
-  renderStatic(); renderHeroNext(); renderShopHome(); if (!$("#cSheet").hidden) renderCart();
+  renderStatic(); renderHeroNext(); liveToday(); renderShopHome(); if (!$("#cSheet").hidden) renderCart();
   if (st.step === 6 && TK) showTicket(true, TK); else show(st.step, { noFocus:true });
 }
 function langMenu(open){
@@ -2273,7 +2282,7 @@ async function heroNext(){
 }
 
 /* ---------- 1. service ---------- */
-const fullImg = src => `<img class="bgi" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer"><img class="fg" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+const fullImg = src => `<img class="bgi" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer"><img class="fg" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var f=this.parentNode;f.classList.add('broken');f.querySelectorAll('img').forEach(function(i){i.remove()})">`;
 const SCISSORS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>';
 function renderServices(){
   $("#services").innerHTML = SERVICES.map(s => `
