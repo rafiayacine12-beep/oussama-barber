@@ -19,10 +19,10 @@ def sub(s, old, new, count=1, required=True):
 
 BANNER_CSS = """
 <style>
-.dm-bar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#17140F;color:#fff;font:600 13px/1.3 'Instrument Sans',system-ui,sans-serif;text-align:center}
+.dm-bar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#17140F;color:#fff;font:600 13px/1.3 'Instrument Sans',system-ui,sans-serif;text-align:center}
 .dm-bar b{color:#FFB37A}
-.dm-bar a,.dm-bar button{color:#17140F;background:#fff;border:0;border-radius:999px;padding:5px 12px;font:700 12px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.dm-fab{display:none;align-items:center;gap:6px;color:#17140F;background:#E8BD63;border-radius:999px;padding:5px 12px;font:700 12px/1 'Instrument Sans',system-ui,sans-serif;text-decoration:none}
+.dm-bar a,.dm-bar button{color:#17140F;background:#fff;border:0;border-radius:999px;padding:5px 10px;font:700 12px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+.dm-fab{display:none;align-items:center;gap:6px;color:#17140F;background:#E8BD63;border-radius:999px;padding:5px 10px;font:700 12px/1 'Instrument Sans',system-ui,sans-serif;text-decoration:none}
 body:has(#s0.on) .dm-fab{display:inline-flex}  /* ghir f l-accueil; f les étapes 1→5 w l-ticket makaynch, w f l-bar (sticky) mkayghttich 7ta chi texte wla bouton */
 .dm-hint{margin:10px auto 0;padding:10px 14px;max-width:300px;border-radius:12px;background:#FFF1E7;border:1px dashed #E2560A;color:#C34807;font:700 14px/1.4 'Instrument Sans',system-ui,sans-serif}
 </style>"""
@@ -59,9 +59,9 @@ def build_index():
     # service worker: la f démo
     s = re.sub(r'\nif \("serviceWorker" in navigator[^\n]*', '', s, count=1)
     bar = BANNER_CSS + """
-<div class="dm-bar" id="dmBar"><span>🎬 <b>Démo</b> · Jrreb dir réservation</span>
-  <a class="dm-fab" href="admin.html">🔐 Chouf l-admin</a>
-  <button type="button" onclick="DEMO_RESET()">↺ Réinitialiser</button></div>
+<div class="dm-bar" id="dmBar"><span>🎬 <b>Démo</b></span>
+  <a class="dm-fab" href="admin.html">🔐 Admin</a>
+  <button type="button" onclick="DEMO_RESET()">↺ Reset</button></div>
 """
     s = sub(s, '<body>', '<body>' + bar)
     # produits dyal l-boutique: nefs tsawer dyal s-site l-7a9i9i
