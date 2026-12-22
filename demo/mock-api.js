@@ -367,8 +367,40 @@
         if (i >= 0 && j >= 0 && j < c.galerie.length){ const x = c.galerie[i]; c.galerie[i] = c.galerie[j]; c.galerie[j] = x; save(); }
         return { ok: true, galerie: clone(c.galerie) };
       }
+      /* ---- boutique (démo) : produits + commandes fictifs, nefs shape dyal Code.gs ---- */
+      case 'getshop': { const x = shopx_(); return { ok: true, shop: x.shop, produits: x.produits }; }
+      case 'saveproducts': {
+        if (!Array.isArray(b.produits)) return { ok: false, error: 'produits' };
+        const x = shopx_(), str = (v, n) => String(v == null ? '' : v).trim().slice(0, n), num = (v, m) => Math.max(0, Math.min(m, Math.round(Number(v) || 0)));
+        x.produits = b.produits.slice(0, 200).map((p, i) => ({ id: str(p.id, 40) || ('p' + Date.now().toString(36) + i), nom: str(p.nom, 70), cat: str(p.cat, 30), prix: num(p.prix, 100000), ancien: num(p.ancien, 100000),
+          desc: str(p.desc, 400), photo: str(p.photo, 300), stock: p.stock === '' || p.stock == null ? null : num(p.stock, 99999), actif: p.actif !== false, ordre: i + 1 })).filter(p => p.nom);
+        save(); return { ok: true, produits: clone(x.produits) };
+      }
+      case 'saveshop': { const x = shopx_(), o = b.shop || {}; x.shop = Object.assign(x.shop, { actif: o.actif !== false, whatsapp: o.whatsapp !== false, salon: o.salon !== false, livraison: o.livraison !== false, frais: Math.max(0, Math.round(Number(o.frais) || 0)), gratuitDes: Math.max(0, Math.round(Number(o.gratuitDes) || 0)), delai: String(o.delai || '').slice(0, 30), villes: String(o.villes || '').slice(0, 300) }); save(); return { ok: true, shop: clone(x.shop) }; }
+      case 'orders': return { ok: true, list: clone(shopx_().orders) };
+      case 'orderstatus': {
+        if (['nouvelle', 'confirmée', 'prête', 'livrée', 'annulée'].indexOf(String(b.statut)) < 0) return { ok: false, error: 'statut' };
+        const o = shopx_().orders.find(z => z.id === String(b.id)); if (!o) return { ok: false, error: 'notfound' };
+        o.statut = b.statut; save(); return { ok: true };
+      }
       default: return { ok: false, error: 'op' };
     }
+  }
+  function shopx_(){
+    if (!DB.shopx){
+      const P = (id, nom, cat, prix, ancien, stock) => ({ id, nom, cat, prix, ancien, desc: '', photo: '', stock, actif: true, ordre: 0 });
+      const d = new Date(), f = n => { const x = new Date(d); x.setHours(x.getHours() - n); return iso(x) + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes()); };
+      DB.shopx = {
+        shop: { actif: true, whatsapp: true, salon: true, livraison: true, frais: 30, gratuitDes: 300, delai: '24–48h', villes: '' },
+        produits: [P('p1', 'Cire coiffante mate', 'Coiffage', 90, 110, 12), P('p2', 'Huile à barbe', 'Barbe', 120, 0, 8), P('p3', 'Shampoing anti-chute', 'Soin', 75, 0, null), P('p4', 'Peigne en bois', 'Accessoires', 35, 0, 20)].map((p, i) => (p.ordre = i + 1, p)),
+        orders: [
+          { id: 'C1A2B3', date: f(2), nom: 'Karim T.', tel: '0661001122', mode: 'livraison', ville: 'Casablanca', adresse: 'Rue 12, Maarif', produits: '1× Cire coiffante mate + 1× Huile à barbe', sousTotal: 210, livraison: 0, total: 210, statut: 'nouvelle', note: '', items: [{ id: 'p1', n: 'Cire coiffante mate', p: 90, q: 1 }, { id: 'p2', n: 'Huile à barbe', p: 120, q: 1 }] },
+          { id: 'C4D5E6', date: f(30), nom: 'Salma R.', tel: '0662003344', mode: 'salon', ville: '', adresse: '', produits: '2× Peigne en bois', sousTotal: 70, livraison: 0, total: 70, statut: 'confirmée', note: 'Je passe samedi', items: [{ id: 'p4', n: 'Peigne en bois', p: 35, q: 2 }] }
+        ]
+      };
+      save();
+    }
+    return DB.shopx;
   }
   function doPost(b){
     switch (b.action || 'book'){

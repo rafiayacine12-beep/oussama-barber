@@ -35,7 +35,7 @@ def common(s):
     s = s.replace('href="icons/', 'href="../icons/').replace('src="icons/', 'src="../icons/').replace('icon:"icons/', 'icon:"../icons/')
     # /demo (bla "/" f lekher): mock-api.js w admin.html kaykhrjo men racine -> khass redirect 9bel ma ytcharja 7ta chi 7aja
     REDIRECT = '<script>if(/\\/demo$/.test(location.pathname))location.replace(location.pathname+"/"+location.search+location.hash)</script>'
-    s = sub(s, '<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + REDIRECT + '\n<meta name="robots" content="noindex">\n<script src="mock-api.js?v=5"></script>')
+    s = sub(s, '<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + REDIRECT + '\n<meta name="robots" content="noindex">\n<script src="mock-api.js?v=6"></script>')
     return s
 
 
